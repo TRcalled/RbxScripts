@@ -1,4 +1,4 @@
-local SCRIPT_VERSION = "3.3.0"
+local SCRIPT_VERSION = "3.4.0"
 local TARGET_PLACE_ID = 89346234653070
 
 if not game:IsLoaded() then
@@ -61,38 +61,38 @@ end)
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui", 10)
 
 local THEME = {
-    WindowColor = ColorSequence.new(Color3.fromRGB(0, 0, 0), Color3.fromRGB(4, 9, 22)),
+    WindowColor = ColorSequence.new(Color3.fromRGB(0, 0, 0), Color3.fromRGB(8, 8, 8)),
     ShadowColor = Color3.fromRGB(0, 0, 0),
-    SurfaceStroke = Color3.fromRGB(20, 95, 215),
+    SurfaceStroke = Color3.fromRGB(58, 58, 58),
     LiveAnimation = true,
-    TitlingColor = Color3.fromRGB(245, 249, 255),
-    ContentColor = Color3.fromRGB(224, 234, 248),
+    TitlingColor = Color3.fromRGB(255, 255, 255),
+    ContentColor = Color3.fromRGB(232, 232, 232),
     ElementTextHoverColor = Color3.fromRGB(255, 255, 255),
-    ActionColor = Color3.fromRGB(64, 156, 255),
+    ActionColor = Color3.fromRGB(215, 215, 215),
     TabColor = Color3.fromRGB(255, 255, 255),
-    TabBackground = ColorSequence.new(Color3.fromRGB(16, 118, 255), Color3.fromRGB(0, 72, 212)),
-    TabStroke = ColorSequence.new(Color3.fromRGB(96, 184, 255), Color3.fromRGB(16, 118, 255)),
-    ElementGradient = ColorSequence.new(Color3.fromRGB(7, 9, 15), Color3.fromRGB(11, 15, 26)),
-    ElementTransparency = 0.08,
-    ElementStroke = Color3.fromRGB(22, 54, 112),
-    ElementStrokeTransparency = 0.4,
-    ElementStrokeHover = Color3.fromRGB(28, 134, 255),
-    ElementStrokeHoverTransparency = 0.08,
-    StatBackground = Color3.fromRGB(7, 11, 19),
-    AccentColor = Color3.fromRGB(20, 132, 255),
-    AccentStroke = Color3.fromRGB(92, 178, 255),
-    AccentGlow = 0.65,
-    SliderBackground = Color3.fromRGB(11, 15, 24),
-    SliderBackgroundHover = Color3.fromRGB(16, 24, 40),
-    SliderProgress = ColorSequence.new(Color3.fromRGB(10, 96, 245), Color3.fromRGB(56, 182, 255)),
-    SliderStroke = Color3.fromRGB(28, 96, 200),
+    TabBackground = ColorSequence.new(Color3.fromRGB(64, 64, 64), Color3.fromRGB(30, 30, 30)),
+    TabStroke = ColorSequence.new(Color3.fromRGB(235, 235, 235), Color3.fromRGB(105, 105, 105)),
+    ElementGradient = ColorSequence.new(Color3.fromRGB(10, 10, 10), Color3.fromRGB(16, 16, 16)),
+    ElementTransparency = 0.06,
+    ElementStroke = Color3.fromRGB(38, 38, 38),
+    ElementStrokeTransparency = 0.35,
+    ElementStrokeHover = Color3.fromRGB(220, 220, 220),
+    ElementStrokeHoverTransparency = 0.12,
+    StatBackground = Color3.fromRGB(10, 10, 10),
+    AccentColor = Color3.fromRGB(235, 235, 235),
+    AccentStroke = Color3.fromRGB(255, 255, 255),
+    AccentGlow = 0.55,
+    SliderBackground = Color3.fromRGB(14, 14, 14),
+    SliderBackgroundHover = Color3.fromRGB(24, 24, 24),
+    SliderProgress = ColorSequence.new(Color3.fromRGB(175, 175, 175), Color3.fromRGB(255, 255, 255)),
+    SliderStroke = Color3.fromRGB(72, 72, 72),
     SliderHandle = Color3.fromRGB(255, 255, 255),
-    ToggleTrack = Color3.fromRGB(18, 22, 34),
-    ToggleKnobOff = Color3.fromRGB(110, 126, 152),
-    DropdownHighlight = Color3.fromRGB(16, 118, 255),
-    FieldBackground = Color3.fromRGB(5, 7, 13),
-    FieldGlow = Color3.fromRGB(20, 132, 255),
-    PlaceholderColor = Color3.fromRGB(115, 134, 164),
+    ToggleTrack = Color3.fromRGB(24, 24, 24),
+    ToggleKnobOff = Color3.fromRGB(110, 110, 110),
+    DropdownHighlight = Color3.fromRGB(56, 56, 56),
+    FieldBackground = Color3.fromRGB(6, 6, 6),
+    FieldGlow = Color3.fromRGB(210, 210, 210),
+    PlaceholderColor = Color3.fromRGB(120, 120, 120),
 }
 
 local CONST = {
@@ -100,8 +100,6 @@ local CONST = {
         StartingProgress = 0.4,
         MinSecondsPerTap = 0.06,
         AutoSecondsPerTap = 0.1,
-        AutoExtraTaps = 2,
-        CastCooldown = 0.6,
     },
     DEFAULT_FISH_XP = {
         Common = 5,
@@ -164,18 +162,18 @@ local CONST = {
         PrimordialMasterIII = 12,
     },
     ENHANCE_TARGETS = {
-        ["SecretMaster I+ (4+)"] = 4,
-        ["SecretMaster III+ (6+)"] = 6,
-        ["SupremacyMaster I+ (7+)"] = 7,
-        ["SupremacyMaster III+ (9+)"] = 9,
-        ["PrimordialMaster I+ (10+)"] = 10,
-        ["PrimordialMaster III (12)"] = 12,
+        ["SecretMaster I+"] = 4,
+        ["SecretMaster III+"] = 6,
+        ["SupremacyMaster I+"] = 7,
+        ["SupremacyMaster III+"] = 9,
+        ["PrimordialMaster I+"] = 10,
+        ["PrimordialMaster III"] = 12,
     },
     BLESS_CODES = {
         ["None"] = 0,
-        ["Blessing I (3 Azure)"] = 101,
-        ["Blessing II (6 Azure)"] = 102,
-        ["Blessing III (12 Azure)"] = 103,
+        ["Blessing I (3 Az)"] = 101,
+        ["Blessing II (6 Az)"] = 102,
+        ["Blessing III (12 Az)"] = 103,
     },
     RESERVE_MAP = {
         ["0 (Spend All)"] = 0,
@@ -187,11 +185,16 @@ local CONST = {
     },
     AUTO_SELL_MAX_RANK = {
         ["Common Only"] = 1,
-        ["Common - Uncommon"] = 2,
-        ["Common - Rare (Keep Epic+)"] = 3,
-        ["Common - Epic (Keep Mythic+)"] = 4,
-        ["Common - Mythic (Keep Secret+)"] = 5,
-        ["Common - Secret (Keep Supremacy+)"] = 6,
+        ["Keep Rare+"] = 2,
+        ["Keep Epic+"] = 3,
+        ["Keep Mythic+"] = 4,
+        ["Keep Secret+"] = 5,
+        ["Keep Supremacy+"] = 6,
+    },
+    MAZE_TIMING_EXTRA = {
+        ["Instant (+0.08s)"] = 0.08,
+        ["Turbo (+0.35s)"] = 0.35,
+        ["Safe (+0.9s)"] = 0.9,
     },
     PERSONAL_BOOST_IDS = { "Coin", "Exp", "Supremacy", "Primordial" },
     FPS_ATTRS = {
@@ -224,7 +227,7 @@ local CONST = {
         Galatama = 0x38BDF8,
         Crystal = 0x2DD4BF,
         Magnet = 0x818CF8,
-        Report = 0x1484FF,
+        Report = 0xD4D4D8,
         Alert = 0xEF4444,
         Resume = 0x22C55E,
         Coffee = 0xD97706,
@@ -743,12 +746,8 @@ end
 function Util.formatNum(n)
     local num = math.floor((tonumber(n) or 0) + 0.5)
     local neg = num < 0
-    local s = tostring(math.abs(num))
-    local formatted = s:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
-    if neg then
-        return "-" .. formatted
-    end
-    return formatted
+    local formatted = tostring(math.abs(num)):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
+    return neg and ("-" .. formatted) or formatted
 end
 
 function Util.formatShort(n)
@@ -766,7 +765,7 @@ end
 function Util.formatDur(seconds)
     local secNum = tonumber(seconds)
     if not secNum or secNum ~= secNum or secNum == math.huge then
-        return "--"
+        return "N/A"
     end
     if secNum <= 0 then
         return "Now"
@@ -794,7 +793,7 @@ end
 function Util.formatOneIn(prob)
     local pNum = tonumber(prob)
     if not pNum or pNum <= 0 then
-        return "--"
+        return "N/A"
     end
     return "1 in " .. Util.formatNum(math.max(1, math.floor((1 / pNum) + 0.5)))
 end
@@ -802,20 +801,16 @@ end
 function Util.getExecutorFunc(name)
     local fenv: { [string]: any } = (type(getfenv) == "function" and getfenv()) or {}
     local fn = envGlobal[name] or fenv[name]
-    if type(fn) == "function" then
-        return fn
-    end
-    return nil
+    return type(fn) == "function" and fn or nil
 end
 
 function Util.canUseContainerInSpawn(target)
     if typeof(target) ~= "Instance" then
         return false
     end
-    local finished = false
-    local passed = false
+    local finished, passed = false, false
     task.spawn(function()
-        local ok = pcall(function()
+        passed = pcall(function()
             local sg = Instance.new("ScreenGui")
             sg.Name = "_CapProbe"
             sg.Enabled = false
@@ -829,8 +824,7 @@ function Util.canUseContainerInSpawn(target)
             end
             local _ = target:FindFirstChild("_CapProbe")
             sg:Destroy()
-        end)
-        passed = ok == true
+        end) == true
         finished = true
     end)
     local t0 = os.clock()
@@ -848,9 +842,7 @@ function Util.getSafeUiContainer(forceRefresh)
 
     local getHuiFn = Util.getExecutorFunc("gethui")
     if getHuiFn then
-        local okH, hui = pcall(function()
-            return getHuiFn()
-        end)
+        local okH, hui = pcall(getHuiFn)
         if okH and Util.canUseContainerInSpawn(hui) then
             Cache.SafeUiContainer = hui
             return hui, false
@@ -876,9 +868,7 @@ function Util.fireSignals(signalObj, ...)
     local fireSigFn = Util.getExecutorFunc("firesignal")
 
     if getConnsFn then
-        local okConns, conns = pcall(function()
-            return getConnsFn(signalObj)
-        end)
+        local okConns, conns = pcall(getConnsFn, signalObj)
         if okConns and type(conns) == "table" and #conns > 0 then
             for _, conn in ipairs(conns) do
                 local okFire = pcall(function()
@@ -1047,6 +1037,7 @@ local Remotes: { [string]: any } = {
     GalatamaNotify = nil,
     GalatamaResult = nil,
     WeatherBuy = nil,
+    ChangeAvatar = nil,
 }
 
 local Conns: { [string]: any } = {
@@ -1104,7 +1095,7 @@ local State: { [string]: any } = {
     CastMode = "Smart Cast",
     EnabledFastSafeReel = true,
     EnabledSell = false,
-    AutoSellFilter = "Common - Epic (Keep Mythic+)",
+    AutoSellFilter = "Keep Mythic+",
     EnabledGameAutoCast = false,
     EnabledAutoEquip = true,
     EnabledAutoEquipBait = true,
@@ -1260,6 +1251,10 @@ local State: { [string]: any } = {
         LowestGraphics = true,
         DisableCutscenes = true,
         HideCatchToast = false,
+        StripAnimOnTp = true,
+        MorphOnTp = true,
+        LastMorphAt = 0,
+        LastMorphUserId = 0,
         AutoDismissLoading = true,
         MusicGenre = Util.normalizeGenre(envGlobal.AutoFishMusicGenre),
         LoadingHandled = false,
@@ -1293,7 +1288,7 @@ local State: { [string]: any } = {
 
     Maze = {
         AutoDaily = false,
-        TimingMode = "Safe (+1.6s)",
+        TimingMode = "Turbo (+0.35s)",
         VisitHoneymoon = true,
         IsRunning = false,
         StartedAt = 0,
@@ -1325,7 +1320,7 @@ local State: { [string]: any } = {
         LastProgressionAt = 0,
         LastAscendAt = 0,
         EnhanceSlot = 1,
-        EnhanceTarget = "SupremacyMaster I+ (7+)",
+        EnhanceTarget = "SupremacyMaster I+",
         EnhanceBlessing = "None",
         AllowFishForEnhance = false,
         IsRollingEnhance = false,
@@ -1359,8 +1354,7 @@ local State: { [string]: any } = {
 }
 
 do
-    local envRaw = envGlobal.AutoFishWebhook or ""
-    local envUrl = Util.trim(envRaw)
+    local envUrl = Util.trim(envGlobal.AutoFishWebhook or "")
     local envValid = Util.isValidWebhookUrl(envUrl)
     State.Webhook = {
         Active = true,
@@ -1431,29 +1425,10 @@ envGlobal._AutoFishCleanup = function()
     end
     table.clear(Conns.DisabledFxConns)
     for _, k in ipairs({
-        "Heartbeat",
-        "Server",
-        "CrystalFx",
-        "CrystalDrop",
-        "GalatamaBoard",
-        "GalatamaNotify",
-        "GalatamaResult",
-        "MazeChalEvent",
-        "SoreKrakenKicked",
-        "SoreKrakenHit",
-        "ZoneGuardNotice",
-        "Gradient",
-        "WorkspaceFx",
-        "LightingFx",
-        "CameraFx",
-        "CameraType",
-        "QuestPlaytime",
-        "QuestWeekly",
-        "QuestAdv",
-        "EventClaimable",
-        "InAfkServer",
-        "MagnetLevel",
-        "GalaState",
+        "Heartbeat", "Server", "CrystalFx", "CrystalDrop", "GalatamaBoard", "GalatamaNotify",
+        "GalatamaResult", "MazeChalEvent", "SoreKrakenKicked", "SoreKrakenHit", "ZoneGuardNotice",
+        "Gradient", "WorkspaceFx", "LightingFx", "CameraFx", "CameraType", "QuestPlaytime",
+        "QuestWeekly", "QuestAdv", "EventClaimable", "InAfkServer", "MagnetLevel", "GalaState",
     }) do
         if Conns[k] then
             Conns[k]:Disconnect()
@@ -1491,9 +1466,9 @@ function Util.updateStatusTag()
         elseif State.IsFarmPausedNoWater then
             UI.StatusTag:Set({ text = "PAUSED", color = Color3.fromRGB(239, 68, 68) })
         elseif State.EnabledCast then
-            UI.StatusTag:Set({ text = "ACTIVE", color = Color3.fromRGB(20, 132, 255) })
+            UI.StatusTag:Set({ text = "ACTIVE", color = Color3.fromRGB(235, 235, 235) })
         else
-            UI.StatusTag:Set({ text = "IDLE", color = Color3.fromRGB(100, 116, 139) })
+            UI.StatusTag:Set({ text = "IDLE", color = Color3.fromRGB(100, 100, 100) })
         end
     end)
 end
@@ -1507,7 +1482,7 @@ function Util.waitIdleCast()
         pcall(function()
             Remotes.Cancel:FireServer()
         end)
-        task.wait(0.15)
+        task.wait(0.12)
     end
     State.WaitingForBite = false
     State.BiteActive = false
@@ -1515,7 +1490,51 @@ function Util.waitIdleCast()
     State.ConsecutiveBusyFails = 0
 end
 
-function Util.stealthTeleport(targetCF, lookAtPos, jitterXZ)
+function Util.morphRandomServerAvatar(forceNotify)
+    local avRem = Remotes.ChangeAvatar
+    if not avRem or not avRem.Parent then
+        return false
+    end
+    local pool, filtered = {}, {}
+    for _, plr in ipairs(Svc.Players:GetPlayers()) do
+        if plr ~= LocalPlayer and plr.UserId > 0 then
+            table.insert(pool, plr)
+            if plr.UserId ~= State.Perf.LastMorphUserId then
+                table.insert(filtered, plr)
+            end
+        end
+    end
+    if #pool == 0 then
+        return false
+    end
+    local pickList = #filtered > 0 and filtered or pool
+    local chosen = pickList[math.random(1, #pickList)]
+    State.Perf.LastMorphUserId = chosen.UserId
+    State.Perf.LastMorphAt = os.clock()
+
+    local done, okRes = false, false
+    task.spawn(function()
+        local ok, res = pcall(function()
+            return avRem:InvokeServer(chosen.UserId)
+        end)
+        okRes = ok and (res ~= false)
+        done = true
+    end)
+    local t0 = os.clock()
+    while not done and (os.clock() - t0) < 0.75 do
+        task.wait(0.05)
+    end
+    if forceNotify and UI.Window then
+        UI.Window:Notify({
+            title = "Avatar Disguise",
+            content = string.format("Morphed to @%s (%d)", chosen.Name, chosen.UserId),
+            duration = 3,
+        })
+    end
+    return okRes
+end
+
+function Util.stealthTeleport(targetCF, lookAtPos, jitterXZ, opts)
     local char = LocalPlayer.Character
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
     local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -1529,20 +1548,24 @@ function Util.stealthTeleport(targetCF, lookAtPos, jitterXZ)
     end
     if hum.Sit then
         hum.Sit = false
-        task.wait(0.06)
+        task.wait(0.05)
+    end
+
+    if State.Perf.StripAnimOnTp then
+        Perf.stripCharAnimations(char, hum)
     end
 
     local destCF = targetCF
     local j = tonumber(jitterXZ) or 0
     if j > 0 then
-        local ox = (math.random() - 0.5) * 2 * j
-        local oz = (math.random() - 0.5) * 2 * j
-        destCF = targetCF + Vector3.new(ox, 0, oz)
+        destCF = targetCF + Vector3.new((math.random() - 0.5) * 2 * j, 0, (math.random() - 0.5) * 2 * j)
     end
 
-    pcall(function()
-        LocalPlayer:RequestStreamAroundAsync(destCF.Position)
-    end)
+    if (destCF.Position - hrp.Position).Magnitude > 60 then
+        pcall(function()
+            LocalPlayer:RequestStreamAroundAsync(destCF.Position)
+        end)
+    end
 
     if not char.Parent or not hrp.Parent or hum.Health <= 0 then
         return false
@@ -1558,16 +1581,38 @@ function Util.stealthTeleport(targetCF, lookAtPos, jitterXZ)
     hrp.AssemblyAngularVelocity = Vector3.zero
     char:PivotTo(destCF)
     hrp.CFrame = destCF
-    task.wait(0.25)
 
-    if not char.Parent or not hrp.Parent or hum.Health <= 0 then
+    if State.Perf.StripAnimOnTp then
+        Perf.stripCharAnimations(char, hum)
+    end
+
+    local fastMode = type(opts) == "table" and opts.fast == true
+    local skipMorph = type(opts) == "table" and opts.noMorph == true
+    if State.Perf.MorphOnTp and not skipMorph and Remotes.ChangeAvatar and Remotes.ChangeAvatar.Parent then
+        local morphCD = (type(opts) == "table" and opts.forceMorph) and 2.5 or 10
+        if (os.clock() - State.Perf.LastMorphAt) >= morphCD then
+            Util.morphRandomServerAvatar(false)
+        end
+    end
+
+    task.wait(fastMode and 0.08 or 0.2)
+
+    char = LocalPlayer.Character
+    hrp = char and char:FindFirstChild("HumanoidRootPart")
+    hum = char and char:FindFirstChildOfClass("Humanoid")
+    if not char or not char.Parent or not hrp or not hrp.Parent or not hum or hum.Health <= 0 then
         return false
     end
 
     hrp.Anchored = wasAnchored
     hrp.AssemblyLinearVelocity = Vector3.zero
     hrp.AssemblyAngularVelocity = Vector3.zero
-    task.wait(0.32)
+
+    if State.Perf.StripAnimOnTp then
+        Perf.stripCharAnimations(char, hum)
+    end
+
+    task.wait(fastMode and 0.06 or 0.22)
     return char.Parent ~= nil and hrp.Parent ~= nil and hum.Health > 0
 end
 
@@ -1744,8 +1789,8 @@ function Monitor.getBoostTelemetry()
     end
 
     return {
-        ServerSummary = #srvParts > 0 and table.concat(srvParts, " • ") or "None",
-        PersonalSummary = #pParts > 0 and table.concat(pParts, " • ") or "None",
+        ServerSummary = #srvParts > 0 and table.concat(srvParts, " | ") or "None",
+        PersonalSummary = #pParts > 0 and table.concat(pParts, " | ") or "None",
     }
 end
 
@@ -1768,8 +1813,7 @@ function Monitor.extractRodMods(rodName, tool)
     local enhanceCfg = Cfg.get("RodEnhanceConfig")
     local ascCfg = Cfg.get("RodAscensionConfig")
     local rd = State.RodData
-    local ascLv = 0
-    local ascLuck = 0
+    local ascLv, ascLuck = 0, 0
 
     if type(rodName) == "string" and type(rd.rodAsc) == "table" and rd.rodAsc[rodName] then
         ascLv = math.max(0, math.floor(tonumber(rd.rodAsc[rodName]) or 0))
@@ -1807,12 +1851,7 @@ function Monitor.extractRodMods(rodName, tool)
     end
 
     local directLuck = tool and tonumber(tool:GetAttribute("EnhanceLuck")) or nil
-    local res = {
-        AscLevel = ascLv,
-        AscLuck = ascLuck,
-        EnhanceLuck = directLuck or 0,
-        PrimordialMult = 1,
-    }
+    local res = { AscLevel = ascLv, AscLuck = ascLuck, EnhanceLuck = directLuck or 0, PrimordialMult = 1 }
 
     if enhanceCfg and #slots > 0 and type(enhanceCfg.combine) == "function" then
         local comb = enhanceCfg.combine(slots)
@@ -1957,19 +1996,15 @@ end
 function Webhook.getHttpFuncs()
     local list, seen = {}, {}
     local fenv: { [string]: any } = (type(getfenv) == "function" and getfenv()) or {}
-    local httpTbl = envGlobal.http or fenv.http
-    local synTbl = envGlobal.syn or fenv.syn
-    local fluxTbl = envGlobal.fluxus or fenv.fluxus
+    local httpTbl, synTbl, fluxTbl = envGlobal.http or fenv.http, envGlobal.syn or fenv.syn, envGlobal.fluxus or fenv.fluxus
 
-    local candidates = {
+    for _, fn in ipairs({
         envGlobal.request or fenv.request,
         envGlobal.http_request or fenv.http_request,
         type(httpTbl) == "table" and httpTbl.request or nil,
         type(synTbl) == "table" and synTbl.request or nil,
         type(fluxTbl) == "table" and fluxTbl.request or nil,
-    }
-    for i = 1, 5 do
-        local fn = candidates[i]
+    }) do
         if type(fn) == "function" and not seen[fn] then
             seen[fn] = true
             table.insert(list, fn)
@@ -1983,10 +2018,7 @@ function Webhook.extractStatus(res)
         return 0, "Non-table response"
     end
     local raw = res.StatusCode or res.status_code or res.statusCode or res.Status or res.status or res.code or res.Code
-    local code = tonumber(raw) or 0
-    if code == 0 and res.Success == true then
-        code = 200
-    end
+    local code = tonumber(raw) or (res.Success == true and 200 or 0)
     local detail = res.StatusMessage or res.status_message or res.Error or res.error or res.Body or res.body or ""
     if type(detail) ~= "string" then
         detail = tostring(detail)
@@ -2006,7 +2038,7 @@ function Webhook.enqueue(embed)
         table.remove(w.Queue, 1)
     end
     embed.timestamp = embed.timestamp or os.date("!%Y-%m-%dT%H:%M:%SZ")
-    embed.footer = embed.footer or { text = string.format("Saujana Hub v%s • %s", SCRIPT_VERSION, LocalPlayer.Name) }
+    embed.footer = embed.footer or { text = string.format("Saujana Hub v%s | %s", SCRIPT_VERSION, LocalPlayer.Name) }
     table.insert(w.Queue, { embeds = { embed } })
 end
 
@@ -2057,11 +2089,8 @@ function Webhook.sendNow(payload)
                         local okDec, dec = pcall(function()
                             return Svc.Http:JSONDecode(res.Body)
                         end)
-                        if okDec and type(dec) == "table" then
-                            local parsedRetry = tonumber(dec.retry_after)
-                            if parsedRetry then
-                                retryAfter = math.clamp(parsedRetry, 1, 15)
-                            end
+                        if okDec and type(dec) == "table" and tonumber(dec.retry_after) then
+                            retryAfter = math.clamp(tonumber(dec.retry_after), 1, 15)
                         end
                     end
                     task.wait(retryAfter)
@@ -2105,17 +2134,17 @@ function Webhook.buildReport(titleOverride, colorOverride)
         local cfg = sp and Cfg.get(sp.CfgName)
         local leftSec = (cfg and type(cfg.secondsLeft) == "function") and cfg.secondsLeft(Util.serverNow()) or 0
         local evCaught = tonumber(Svc.ReplicatedStorage:GetAttribute(sp.CaughtAttr)) or 0
-        locText = string.format("%s (%s left • Server %dx)", sp.Name, Util.formatDur(leftSec), evCaught)
+        locText = string.format("%s (%s left | Server %dx)", sp.Name, Util.formatDur(leftSec), evCaught)
     elseif State.Magnet.InCrystalHollow then
         locText = "Crystal Hollow (Standby)"
     end
 
     local coffeeStr = Coffee.getStatusSummary()
     local magStr = Magnet.getStatusSummary()
-    local bagText = bagCnt ~= nil and string.format("%d / %d", bagCnt, bagLim) or string.format("-- / %d", bagLim)
-    local ascStr = gear.AscLevel > 0 and string.format(" ★%d", gear.AscLevel) or ""
+    local bagText = bagCnt ~= nil and string.format("%d / %d", bagCnt, bagLim) or string.format("N/A / %d", bagLim)
+    local ascStr = gear.AscLevel > 0 and string.format(" +%d", gear.AscLevel) or ""
 
-    local levelText, etaNext = "N/A", "--"
+    local levelText, etaNext = "N/A", "N/A"
     if snap.curLevel and lvlCfg then
         local rInfo = type(lvlCfg.rankFor) == "function" and lvlCfg.rankFor(snap.curLevel) or nil
         local rTitle = rInfo and rInfo.Title or ""
@@ -2145,22 +2174,20 @@ function Webhook.buildReport(titleOverride, colorOverride)
         rarText = rarText .. string.format("\nCrystals (Sess): V:%d | A:%d | Am:%d", sc.Verdant or 0, sc.Azure or 0, sc.Amethyst or 0)
     end
     if State.Social.SessionLikesSent > 0 or State.MazeChal.ChallengesWon > 0 then
-        rarText = rarText .. string.format("\nLikes Sent: %d • PvP Mazes: %d (+%s)", State.Social.SessionLikesSent, State.MazeChal.ChallengesWon, Util.formatShort(State.MazeChal.CoinsEarned))
+        rarText = rarText .. string.format("\nLikes Sent: %d | PvP Mazes: %d (+%s)", State.Social.SessionLikesSent, State.MazeChal.ChallengesWon, Util.formatShort(State.MazeChal.CoinsEarned))
     end
 
-    local pityStr = "--"
+    local pityStr = "N/A"
     if type(srvStats) == "table" then
         local mP, mG = math.floor(tonumber(srvStats.mythicPity) or 0), math.floor(tonumber(srvStats.mythicGuarantee) or 350)
         local sP, sG = math.floor(tonumber(srvStats.secretPity) or 0), math.floor(tonumber(srvStats.secretGuarantee) or 2600)
         local uP, uG = math.floor(tonumber(srvStats.supremacyPity) or 0), math.floor(tonumber(srvStats.supremacyGuarantee) or 5000)
-        local mCh = (tonumber(srvStats.mythicChance) or 0) * 100
-        local sCh = (tonumber(srvStats.secretChance) or 0) * 100
-        local uCh = (tonumber(srvStats.supremacyChance) or 0) * 100
+        local mCh, sCh, uCh = (tonumber(srvStats.mythicChance) or 0) * 100, (tonumber(srvStats.secretChance) or 0) * 100, (tonumber(srvStats.supremacyChance) or 0) * 100
         local idxC, idxT = math.floor(tonumber(srvStats.indexCount) or 0), math.floor(tonumber(srvStats.indexTotal) or 0)
         local petPct = math.floor((tonumber(srvStats.petLuck) or 0) * 100 + 0.5)
         local permPct = math.floor((tonumber(srvStats.permLuck) or 0) * 100 + 0.5)
         pityStr = string.format(
-            "Mythic: %d/%d (%.2f%%) | Secret: %d/%d (%.3f%%) | Sup: %d/%d (%.3f%%)\nIndex: %d/%d • Pet +%d%% • Pass +%d%% • Coins: %s",
+            "Mythic: %d/%d (%.2f%%) | Secret: %d/%d (%.3f%%) | Sup: %d/%d (%.3f%%)\nIndex: %d/%d | Pet +%d%% | Pass +%d%% | Coins: %s",
             math.min(mP, mG), mG, mCh,
             math.min(sP, sG), sG, sCh,
             math.min(uP, uG), uG, uCh,
@@ -2172,14 +2199,14 @@ function Webhook.buildReport(titleOverride, colorOverride)
         title = titleOverride or "Overnight Farm Report",
         color = colorOverride or CONST.RARITY_COLORS.Report,
         fields = {
-            { name = "Player & Status", value = string.format("%s (@%s)\n%s • Uptime: %s\nLocation: %s", LocalPlayer.DisplayName, LocalPlayer.Name, statusText, Util.formatClock(snap.elapsed), locText), inline = true },
-            { name = "Gear, Bag & Coffee", value = string.format("%s%s • %s (Luck %.1fx)\nBag: %s • Coffee: %s", gear.RodName, ascStr, gear.BaitName, gear.TotalLuck, bagText, coffeeStr), inline = true },
+            { name = "Player & Status", value = string.format("%s (@%s)\n%s | Uptime: %s\nLocation: %s", LocalPlayer.DisplayName, LocalPlayer.Name, statusText, Util.formatClock(snap.elapsed), locText), inline = true },
+            { name = "Gear, Bag & Coffee", value = string.format("%s%s | %s (Luck %.1fx)\nBag: %s | Coffee: %s", gear.RodName, ascStr, gear.BaitName, gear.TotalLuck, bagText, coffeeStr), inline = true },
             { name = "Pity, Index & Wallet", value = pityStr, inline = false },
             { name = "Magnet & Crystals", value = magStr, inline = false },
             { name = "Active Boosts", value = string.format("Server: %s\nPersonal: %s", boosts.ServerSummary, boosts.PersonalSummary), inline = false },
             { name = "Catch Rates", value = string.format("Live: **%s/hr** (%.1f/m)\nAvg: %s/hr | Cycle: %.2fs", Util.formatNum(snap.liveFishPerHr), snap.liveFishPerMin, Util.formatNum(snap.sessionFishPerHr), snap.avgCycle), inline = true },
-            { name = "Session Totals", value = string.format("Caught: **%s**\nFailed: %d (Inv: %d) • %.1f%%", Util.formatNum(m.TotalCaught), m.TotalFailed, m.InvalidFails, snap.successPct), inline = true },
-            { name = "Level & XP", value = string.format("%s\n%s XP/hr (%.2f Lv/hr) • Next: %s", levelText, Util.formatNum(snap.xpPerHr), snap.levelsPerHr, etaNext), inline = true },
+            { name = "Session Totals", value = string.format("Caught: **%s**\nFailed: %d (Inv: %d) | %.1f%%", Util.formatNum(m.TotalCaught), m.TotalFailed, m.InvalidFails, snap.successPct), inline = true },
+            { name = "Level & XP", value = string.format("%s\n%s XP/hr (%.2f Lv/hr) | Next: %s", levelText, Util.formatNum(snap.xpPerHr), snap.levelsPerHr, etaNext), inline = true },
             { name = "Rarity Breakdown", value = rarText, inline = false },
         },
     }
@@ -2198,7 +2225,7 @@ function Webhook.rareCatch(fishName, rarity, weightKg, rawChance)
     end
     local chanceText = (oneInVal and oneInVal > 0) and ("1 in " .. Util.formatNum(oneInVal)) or "Rare Drop"
     if weightKg then
-        chanceText = string.format("%s • %.1f kg", chanceText, weightKg)
+        chanceText = string.format("%s | %.1f kg", chanceText, weightKg)
     end
 
     local snap = Monitor.snapshot()
@@ -2214,7 +2241,7 @@ function Webhook.rareCatch(fishName, rarity, weightKg, rawChance)
             { name = "Odds / Info", value = chanceText, inline = true },
             { name = "Live Rate", value = string.format("%s fish/hr (%.1f/m)", Util.formatNum(snap.liveFishPerHr), snap.liveFishPerMin), inline = true },
             { name = "Level & XP", value = levelStr, inline = true },
-            { name = "Session Stats", value = string.format("Caught: %s | Fails: %d (%.1f%%)\nUptime: %s • %s (%.1fx)", Util.formatNum(State.Monitor.TotalCaught), State.Monitor.TotalFailed, snap.successPct, Util.formatClock(snap.elapsed), gear.RodName, gear.TotalLuck), inline = false },
+            { name = "Session Stats", value = string.format("Caught: %s | Fails: %d (%.1f%%)\nUptime: %s | %s (%.1fx)", Util.formatNum(State.Monitor.TotalCaught), State.Monitor.TotalFailed, snap.successPct, Util.formatClock(snap.elapsed), gear.RodName, gear.TotalLuck), inline = false },
         },
     })
 end
@@ -2238,34 +2265,28 @@ function Webhook.connected()
         color = CONST.RARITY_COLORS.Resume,
         fields = {
             { name = "Player", value = string.format("%s (@%s)", LocalPlayer.DisplayName, LocalPlayer.Name), inline = true },
-            { name = "Level & Server", value = string.format("%s • Job `%s`", lvlStr, shortJob), inline = true },
-            { name = "Gear & Location", value = string.format("%s • %s (%.1fx)\nLocation: %s", gear.RodName, gear.BaitName, gear.TotalLuck, evStr), inline = false },
+            { name = "Level & Server", value = string.format("%s | Job `%s`", lvlStr, shortJob), inline = true },
+            { name = "Gear & Location", value = string.format("%s | %s (%.1fx)\nLocation: %s", gear.RodName, gear.BaitName, gear.TotalLuck, evStr), inline = false },
         },
     })
 end
 
 function Webhook.primordial(title, desc, color)
-    local w = State.Webhook
-    if not w.Enabled or not w.NotifyPrimordial then
-        return
+    if State.Webhook.Enabled and State.Webhook.NotifyPrimordial then
+        Webhook.enqueue({ title = title, description = desc, color = color or CONST.RARITY_COLORS.Primordial })
     end
-    Webhook.enqueue({ title = title, description = desc, color = color or CONST.RARITY_COLORS.Primordial })
 end
 
 function Webhook.galatamaMagnet(title, desc, color)
-    local w = State.Webhook
-    if not w.Enabled or not w.NotifyGalatamaMagnet then
-        return
+    if State.Webhook.Enabled and State.Webhook.NotifyGalatamaMagnet then
+        Webhook.enqueue({ title = title, description = desc, color = color or CONST.RARITY_COLORS.Galatama })
     end
-    Webhook.enqueue({ title = title, description = desc, color = color or CONST.RARITY_COLORS.Galatama })
 end
 
 function Webhook.quest(title, desc, color)
-    local w = State.Webhook
-    if not w.Enabled or not State.Quests.NotifyWebhook then
-        return
+    if State.Quests.NotifyWebhook then
+        Webhook.enqueue({ title = title, description = desc, color = color or CONST.RARITY_COLORS.Quest })
     end
-    Webhook.enqueue({ title = title, description = desc, color = color or CONST.RARITY_COLORS.Quest })
 end
 
 function Webhook.alert(title, message, color, force)
@@ -2313,15 +2334,8 @@ function Water.isHit(hit)
             return true
         end
         local lower = string.lower(inst.Name)
-        if lower == "fishwater"
-            or lower == "water"
-            or lower == "air"
-            or lower == "lava"
-            or lower == "magma"
-            or lower == "sea"
-            or lower == "ocean"
-            or lower == "pond"
-            or lower == "lake" then
+        if lower == "fishwater" or lower == "water" or lower == "air" or lower == "lava"
+            or lower == "magma" or lower == "sea" or lower == "ocean" or lower == "pond" or lower == "lake" then
             return true
         end
         inst = inst.Parent
@@ -2446,15 +2460,9 @@ function Water.refresh(forceNotify, forceFullScan)
 
         if not found and nearSafeSpot then
             found = true
-            if State.Primordial.CurrentEvent then
-                local spot = CONST.PRIMORDIAL_SPOTS[State.Primordial.CurrentEvent]
-                local flatLook = Vector3.new(spot.CFrame.LookVector.X, 0, spot.CFrame.LookVector.Z)
-                dir = flatLook.Magnitude > 0.01 and flatLook.Unit or nil
-            else
-                local lv = hrp.CFrame.LookVector
-                local flatLook = Vector3.new(lv.X, 0, lv.Z)
-                dir = flatLook.Magnitude > 0.01 and flatLook.Unit or nil
-            end
+            local refVec = State.Primordial.CurrentEvent and CONST.PRIMORDIAL_SPOTS[State.Primordial.CurrentEvent].CFrame.LookVector or hrp.CFrame.LookVector
+            local flatLook = Vector3.new(refVec.X, 0, refVec.Z)
+            dir = flatLook.Magnitude > 0.01 and flatLook.Unit or nil
         end
 
         State.LastWaterScanPos = originPos
@@ -2475,7 +2483,7 @@ function Water.refresh(forceNotify, forceFullScan)
             Webhook.alert("Farm Paused (Away From Water)", "Character moved away from water. Rod unequipped until returning.", CONST.RARITY_COLORS.Alert)
             if UI.Window and forceNotify ~= false then
                 task.defer(function()
-                    UI.Window:Notify({ title = "Farm Paused", content = "Moved away from water — rod unequipped", duration = 3 })
+                    UI.Window:Notify({ title = "Farm Paused", content = "Moved away from water - rod unequipped", duration = 3 })
                 end)
             end
         elseif found and State.IsFarmPausedNoWater then
@@ -2484,10 +2492,10 @@ function Water.refresh(forceNotify, forceFullScan)
                 task.defer(RodSys.equip)
             end
             Util.updateStatusTag()
-            Webhook.alert("Farm Resumed", "Water detected nearby — rod equipped & casting resumed.", CONST.RARITY_COLORS.Resume)
+            Webhook.alert("Farm Resumed", "Water detected nearby - rod equipped & casting resumed.", CONST.RARITY_COLORS.Resume)
             if UI.Window and forceNotify ~= false then
                 task.defer(function()
-                    UI.Window:Notify({ title = "Farm Resumed", content = "Water detected nearby — casting resumed", duration = 3 })
+                    UI.Window:Notify({ title = "Farm Resumed", content = "Water detected nearby - casting resumed", duration = 3 })
                 end)
             end
         end
@@ -2774,19 +2782,13 @@ function Reel.favoriteEligibleFish()
     if mode == "Off" then
         return 0
     end
-    local minRank = 99
-    if mode == "Primordial Only" then
-        minRank = 8
-    elseif mode == "Supremacy+" then
-        minRank = 7
-    elseif mode == "Secret+" then
-        minRank = 6
-    elseif mode == "Mythic+" then
-        minRank = 5
-    end
+    local minRank = mode == "Primordial Only" and 8
+        or mode == "Supremacy+" and 7
+        or mode == "Secret+" and 6
+        or mode == "Mythic+" and 5
+        or 99
 
-    local gf = Remotes.GetFish
-    local tf = Remotes.ToggleFavorite
+    local gf, tf = Remotes.GetFish, Remotes.ToggleFavorite
     if not gf or not gf.Parent or not tf or not tf.Parent then
         return 0
     end
@@ -2824,8 +2826,7 @@ function Reel.favoriteEligibleFish()
 end
 
 function Reel.sellFilteredBatch(isProactive, forceTrip)
-    local gf = Remotes.GetFish
-    local sf = Remotes.SellFish
+    local gf, sf = Remotes.GetFish, Remotes.SellFish
     if not gf or not gf.Parent or not sf or not sf.Parent then
         State.IsSelling = false
         return
@@ -2861,8 +2862,7 @@ function Reel.sellFilteredBatch(isProactive, forceTrip)
         return
     end
 
-    local needTp = false
-    local soldAny = false
+    local needTp, soldAny = false, false
     local maxBatch = math.min(#toSell, 30)
 
     for i = 1, maxBatch do
@@ -2879,7 +2879,7 @@ function Reel.sellFilteredBatch(isProactive, forceTrip)
             soldAny = true
         end
         if i < maxBatch then
-            task.wait(0.04)
+            task.wait(0.03)
         end
     end
 
@@ -2898,7 +2898,7 @@ function Reel.sellFilteredBatch(isProactive, forceTrip)
                     local hum = char and char:FindFirstChildOfClass("Humanoid")
                     if char and hrp and hum and hum.Health > 0 then
                         local savedCF = Coordinator.getResumeCFrame(hrp.CFrame)
-                        if Util.stealthTeleport(sCF * CFrame.new(0, 0, -4), sCF.Position, 0) then
+                        if Util.stealthTeleport(sCF * CFrame.new(0, 0, -4), sCF.Position, 0, { forceMorph = true }) then
                             for _, uid in ipairs(toSell) do
                                 if not State.Monitor.Active or not char.Parent or not hrp.Parent then
                                     break
@@ -2911,9 +2911,9 @@ function Reel.sellFilteredBatch(isProactive, forceTrip)
                                 elseif okS and res == false and info == "TooFar" then
                                     break
                                 end
-                                task.wait(0.03)
+                                task.wait(0.025)
                             end
-                            Util.stealthTeleport(savedCF, nil, 0.35)
+                            Util.stealthTeleport(savedCF, nil, 0.35, { noMorph = true })
                         end
                     end
                 end)
@@ -2947,7 +2947,7 @@ function Reel.invokeSellAll(isProactive, forceTrip)
     State.LastSellTime = os.clock()
     State.IsSelling = true
 
-    if State.AutoSellFilter ~= "All Unfavorited (SellAll)" and Remotes.SellFish and Remotes.SellFish.Parent and Remotes.GetFish and Remotes.GetFish.Parent then
+    if State.AutoSellFilter ~= "Sell All (Unfav)" and Remotes.SellFish and Remotes.SellFish.Parent and Remotes.GetFish and Remotes.GetFish.Parent then
         task.spawn(Reel.sellFilteredBatch, isProactive, forceTrip)
         return
     end
@@ -2982,12 +2982,12 @@ function Reel.invokeSellAll(isProactive, forceTrip)
                         local hum = char and char:FindFirstChildOfClass("Humanoid")
                         if char and hrp and hum and hum.Health > 0 then
                             local savedCF = Coordinator.getResumeCFrame(hrp.CFrame)
-                            if Util.stealthTeleport(sCF * CFrame.new(0, 0, -4), sCF.Position, 0) then
+                            if Util.stealthTeleport(sCF * CFrame.new(0, 0, -4), sCF.Position, 0, { forceMorph = true }) then
                                 pcall(function()
                                     sellRem:InvokeServer()
                                 end)
-                                task.wait(0.2)
-                                Util.stealthTeleport(savedCF, nil, 0.35)
+                                task.wait(0.15)
+                                Util.stealthTeleport(savedCF, nil, 0.35, { noMorph = true })
                             end
                         end
                     end)
@@ -3149,10 +3149,9 @@ function Reel.onServerEvent(eventName, data)
                 State.ConsecutiveBusyFails += 1
                 if State.ConsecutiveBusyFails >= 12 then
                     State.ConsecutiveBusyFails = 0
-                    local cancelRem = Remotes.Cancel
-                    if cancelRem and cancelRem.Parent then
+                    if Remotes.Cancel and Remotes.Cancel.Parent then
                         pcall(function()
-                            cancelRem:FireServer()
+                            Remotes.Cancel:FireServer()
                         end)
                     end
                 end
@@ -3177,9 +3176,7 @@ function Coffee.utcDay()
     local cc = Cfg.syncCoffeeCache()
     local nowEp = Util.serverNow()
     if cc and type(cc.dayNumber) == "function" then
-        local okD, d = pcall(function()
-            return cc.dayNumber(nowEp)
-        end)
+        local okD, d = pcall(cc.dayNumber, nowEp)
         if okD and type(d) == "number" then
             return d
         end
@@ -3195,8 +3192,7 @@ function Coffee.isCoffeeTool(tool)
         return true
     end
     Cfg.syncCoffeeCache()
-    local namesTbl = Cache.CoffeeNames or CONST.COFFEE_NAMES
-    return namesTbl[tool.Name] == true
+    return (Cache.CoffeeNames or CONST.COFFEE_NAMES)[tool.Name] == true
 end
 
 function Coffee.syncHeldFlag()
@@ -3231,8 +3227,7 @@ function Coffee.getActiveInfo()
 
     if type(activeId) == "string" and activeId ~= "" and endEpoch > nowEp then
         local info = (cc and cc.ById) and cc.ById[activeId] or nil
-        local display = (info and info.Name) or activeId
-        return activeId, display, (endEpoch - nowEp)
+        return activeId, (info and info.Name) or activeId, (endEpoch - nowEp)
     end
     return nil, nil, 0
 end
@@ -3241,20 +3236,14 @@ function Coffee.getItemsFrame()
     if Cache.ItemsFrame and Cache.ItemsFrame.Parent then
         return Cache.ItemsFrame
     end
-    if not PlayerGui then
-        return nil
-    end
-    local bp = PlayerGui:FindFirstChild("Backpack")
+    local bp = PlayerGui and PlayerGui:FindFirstChild("Backpack")
     local inv = bp and bp:FindFirstChild("Inventory")
     Cache.ItemsFrame = inv and inv:FindFirstChild("Frame")
     return Cache.ItemsFrame
 end
 
 function Coffee.isHotbarFull()
-    if not PlayerGui then
-        return false
-    end
-    local bp = PlayerGui:FindFirstChild("Backpack")
+    local bp = PlayerGui and PlayerGui:FindFirstChild("Backpack")
     local hotBar = bp and bp:FindFirstChild("hotBar")
     if not hotBar then
         return false
@@ -3276,18 +3265,16 @@ function Coffee.getInvCount(coffeeId)
         return attrCount
     end
     local frame = Coffee.getItemsFrame()
-    if frame then
-        local tile = frame:FindFirstChild("Coffee_" .. coffeeId)
-        if tile then
-            local amtLbl = tile:FindFirstChild("Amount")
-            if amtLbl and (amtLbl:IsA("TextLabel") or amtLbl:IsA("TextButton")) then
-                local amtNum = tonumber(string.match(amtLbl.Text or "", "(%d+)"))
-                if amtNum and amtNum > 0 then
-                    return amtNum
-                end
+    local tile = frame and frame:FindFirstChild("Coffee_" .. coffeeId)
+    if tile then
+        local amtLbl = tile:FindFirstChild("Amount")
+        if amtLbl and (amtLbl:IsA("TextLabel") or amtLbl:IsA("TextButton")) then
+            local amtNum = tonumber(string.match(amtLbl.Text or "", "(%d+)"))
+            if amtNum and amtNum > 0 then
+                return amtNum
             end
-            return 1
         end
+        return 1
     end
     return 0
 end
@@ -3298,18 +3285,16 @@ function Coffee.hasTicket(coffeeId)
         return true, attrCount
     end
     local frame = Coffee.getItemsFrame()
-    if frame then
-        local tile = frame:FindFirstChild("CoffeeTicket_" .. coffeeId)
-        if tile then
-            local amtLbl = tile:FindFirstChild("Amount")
-            if amtLbl and (amtLbl:IsA("TextLabel") or amtLbl:IsA("TextButton")) then
-                local amtNum = tonumber(string.match(amtLbl.Text or "", "(%d+)"))
-                if amtNum and amtNum > 0 then
-                    return true, amtNum
-                end
+    local tile = frame and frame:FindFirstChild("CoffeeTicket_" .. coffeeId)
+    if tile then
+        local amtLbl = tile:FindFirstChild("Amount")
+        if amtLbl and (amtLbl:IsA("TextLabel") or amtLbl:IsA("TextButton")) then
+            local amtNum = tonumber(string.match(amtLbl.Text or "", "(%d+)"))
+            if amtNum and amtNum > 0 then
+                return true, amtNum
             end
-            return true, 1
         end
+        return true, 1
     end
     return false, 0
 end
@@ -3334,9 +3319,7 @@ function Coffee.tradesRemaining()
     local attrLimit = tonumber(LocalPlayer:GetAttribute("CoffeeLimit"))
     local cfgLimit = nil
     if cc and type(cc.limitFor) == "function" then
-        local okL, lim = pcall(function()
-            return cc.limitFor(LocalPlayer)
-        end)
+        local okL, lim = pcall(cc.limitFor, LocalPlayer)
         if okL and tonumber(lim) then
             cfgLimit = tonumber(lim)
         end
@@ -3387,10 +3370,7 @@ function Coffee.canAffordFishRecipe(cid, counts)
     local cc = Cfg.syncCoffeeCache()
     local isMember = (LocalPlayer:GetAttribute("CoffeeMember") == true)
     local entry = (cc and cc.ById and cc.ById[cid]) or CONST.COFFEE_DEFAULT_COSTS[cid]
-    if not entry then
-        return false
-    end
-    local costTbl = (isMember and entry.MemberCost) or entry.Cost
+    local costTbl = entry and ((isMember and entry.MemberCost) or entry.Cost)
     if type(costTbl) ~= "table" then
         return false
     end
@@ -3414,8 +3394,7 @@ function Coffee.getStatusSummary()
         local _, tix = Coffee.hasTicket(cid)
         if inv > 0 or tix > 0 then
             local info = (cc and cc.ById) and cc.ById[cid] or nil
-            local nm = (info and info.Name) or cid
-            table.insert(parts, string.format("%s (%d bag, %d tix)", nm, inv, tix))
+            table.insert(parts, string.format("%s (%d bag, %d tix)", (info and info.Name) or cid, inv, tix))
         end
     end
     if #parts > 0 then
@@ -3533,7 +3512,7 @@ function Coffee.pullAndDrink(cid)
         if Coffee.isHotbarFull() then
             if not State.Coffee.WarnedHotbar and UI.Window then
                 State.Coffee.WarnedHotbar = true
-                UI.Window:Notify({ title = "Coffee Blocked", content = "Hotbar full — free 1 slot for Coffee", duration = 4 })
+                UI.Window:Notify({ title = "Coffee Blocked", content = "Hotbar full - free 1 slot for Coffee", duration = 4 })
             end
             return false
         end
@@ -3547,7 +3526,7 @@ function Coffee.pullAndDrink(cid)
                 if holdReason == "HotbarFull" and not State.Coffee.WarnedHotbar then
                     State.Coffee.WarnedHotbar = true
                     if UI.Window then
-                        UI.Window:Notify({ title = "Coffee Blocked", content = "Hotbar full — free 1 tool slot for Coffee", duration = 4 })
+                        UI.Window:Notify({ title = "Coffee Blocked", content = "Hotbar full - free 1 tool slot for Coffee", duration = 4 })
                     end
                 end
                 return false
@@ -3570,11 +3549,7 @@ function Coffee.pullAndDrink(cid)
             task.wait(0.1)
         end
 
-        if not tool then
-            return false
-        end
-
-        return Coffee.drinkExistingTool(tool, cid)
+        return tool and Coffee.drinkExistingTool(tool, cid) or false
     end)
 
     State.Coffee.IsDrinking = false
@@ -3612,16 +3587,9 @@ end
 
 function Coffee.tryInvokeBrew(brewRem, cid, useTicket)
     local okB, res = pcall(function()
-        if useTicket then
-            return brewRem:InvokeServer(cid, "ticket")
-        else
-            return brewRem:InvokeServer(cid)
-        end
+        return useTicket and brewRem:InvokeServer(cid, "ticket") or brewRem:InvokeServer(cid)
     end)
-    if okB and type(res) == "table" then
-        return res
-    end
-    return { ok = false, reason = "Error" }
+    return (okB and type(res) == "table") and res or { ok = false, reason = "Error" }
 end
 
 function Coffee.brewBatchAndDrink(tasksToTry, syncBeforeReturn)
@@ -3633,7 +3601,7 @@ function Coffee.brewBatchAndDrink(tasksToTry, syncBeforeReturn)
     if Coffee.isHotbarFull() then
         if not State.Coffee.WarnedHotbar and UI.Window then
             State.Coffee.WarnedHotbar = true
-            UI.Window:Notify({ title = "Coffee Skipped", content = "Hotbar full — free 1 tool slot before brewing", duration = 4 })
+            UI.Window:Notify({ title = "Coffee Skipped", content = "Hotbar full - free 1 tool slot before brewing", duration = 4 })
         end
         State.Coffee.BrewCooldownUntil = os.clock() + 30
         return false
@@ -3644,14 +3612,10 @@ function Coffee.brewBatchAndDrink(tasksToTry, syncBeforeReturn)
     State.Coffee.LastAttemptAt = os.clock() + 12
 
     local brewedId = nil
-
     pcall(function()
         Util.waitIdleCast()
 
-        local needVisitFellicia = false
-        local sawDailyLimit = false
-        local sawLevelLock = false
-
+        local needVisitFellicia, sawDailyLimit, sawLevelLock = false, false, false
         for _, item in ipairs(tasksToTry) do
             local cid, useTicket = item[1], item[2]
             if useTicket or (not sawDailyLimit and Coffee.tradesRemaining() > 0) then
@@ -3683,19 +3647,15 @@ function Coffee.brewBatchAndDrink(tasksToTry, syncBeforeReturn)
                 State.Coffee.NoFelliciaUntil = os.clock() + 120
             elseif char and hrp and hum and hum.Health > 0 then
                 local savedCF = Coordinator.getResumeCFrame(hrp.CFrame)
-
-                if Util.stealthTeleport(fCF * CFrame.new(0, 0, -4), fCF.Position, 0) then
-                    local qStep = tonumber(LocalPlayer:GetAttribute("CoffeeQuestStep")) or 0
-                    if qStep < 1 and Remotes.CoffeeMeet and Remotes.CoffeeMeet.Parent then
+                if Util.stealthTeleport(fCF * CFrame.new(0, 0, -4), fCF.Position, 0, { forceMorph = true }) then
+                    if (tonumber(LocalPlayer:GetAttribute("CoffeeQuestStep")) or 0) < 1 and Remotes.CoffeeMeet and Remotes.CoffeeMeet.Parent then
                         pcall(function()
                             Remotes.CoffeeMeet:InvokeServer()
                         end)
-                        task.wait(0.3)
+                        task.wait(0.2)
                     end
 
-                    sawDailyLimit = false
-                    sawLevelLock = false
-
+                    sawDailyLimit, sawLevelLock = false, false
                     for _, item in ipairs(tasksToTry) do
                         local cid, useTicket = item[1], item[2]
                         if useTicket or (not sawDailyLimit and Coffee.tradesRemaining() > 0) then
@@ -3703,9 +3663,9 @@ function Coffee.brewBatchAndDrink(tasksToTry, syncBeforeReturn)
                             for retry = 1, 3 do
                                 res2 = Coffee.tryInvokeBrew(brewRem, cid, useTicket)
                                 if res2.reason == "Busy" and retry < 3 then
-                                    task.wait(0.6)
+                                    task.wait(0.5)
                                 elseif res2.reason == "Far" and retry < 3 then
-                                    Util.stealthTeleport(fCF * CFrame.new(0, 0, -3.5), fCF.Position, 0)
+                                    Util.stealthTeleport(fCF * CFrame.new(0, 0, -3.5), fCF.Position, 0, { fast = true, noMorph = true })
                                 else
                                     break
                                 end
@@ -3726,7 +3686,7 @@ function Coffee.brewBatchAndDrink(tasksToTry, syncBeforeReturn)
                         end
                     end
 
-                    Util.stealthTeleport(savedCF, nil, 0.35)
+                    Util.stealthTeleport(savedCF, nil, 0.35, { noMorph = true })
                 end
             end
         end
@@ -3765,10 +3725,7 @@ end
 
 function Coffee.prepareBeforeEvent()
     local c = State.Coffee
-    if not c.Enabled or c.IsDrinking or State.InAfkServer then
-        return
-    end
-    if Coffee.getActiveInfo() then
+    if not c.Enabled or c.IsDrinking or State.InAfkServer or Coffee.getActiveInfo() then
         return
     end
     local existingTool, existingId = Coffee.findHeldOrBackpackTool(nil)
@@ -3776,8 +3733,7 @@ function Coffee.prepareBeforeEvent()
         Coffee.pullAndDrink(existingId)
         return
     end
-    local candidates = Coffee.getCandidateOrder()
-    for _, cid in ipairs(candidates) do
+    for _, cid in ipairs(Coffee.getCandidateOrder()) do
         if Coffee.getInvCount(cid) > 0 then
             Coffee.pullAndDrink(cid)
             return
@@ -3805,18 +3761,9 @@ function Coffee.evaluate()
         return
     end
     local now = os.clock()
-    if (now - c.LastAttemptAt) < 4 then
+    if (now - c.LastAttemptAt) < 4 or not Coffee.shouldTriggerNow() or Coffee.getActiveInfo() then
         return
     end
-
-    if not Coffee.shouldTriggerNow() then
-        return
-    end
-
-    if Coffee.getActiveInfo() then
-        return
-    end
-
     c.LastAttemptAt = now
 
     local existingTool, existingId = Coffee.findHeldOrBackpackTool(nil)
@@ -3825,8 +3772,7 @@ function Coffee.evaluate()
         return
     end
 
-    local candidates = Coffee.getCandidateOrder()
-    for _, cid in ipairs(candidates) do
+    for _, cid in ipairs(Coffee.getCandidateOrder()) do
         if Coffee.getInvCount(cid) > 0 then
             task.spawn(Coffee.pullAndDrink, cid)
             return
@@ -3836,13 +3782,11 @@ function Coffee.evaluate()
     if now < c.BrewCooldownUntil or now < c.LevelLockedUntil or now < c.NoFelliciaUntil then
         return
     end
-
     local cc = Cfg.syncCoffeeCache()
     local curLvl = Monitor.readLevelXp()
     if cc and cc.RequireLevel and curLvl and curLvl < cc.RequireLevel then
         return
     end
-
     local tasksToTry = Coffee.buildBrewTasks()
     if #tasksToTry > 0 then
         c.BrewCooldownUntil = now + 15
@@ -3859,6 +3803,127 @@ function Quests.notify(title, text, color)
     Webhook.quest(title, text, color)
 end
 
+function Quests.collectWorldNodes(opts)
+    local folder = opts.getFolder()
+    if not folder then
+        return 0
+    end
+
+    local char = LocalPlayer.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    if not char or not hrp or not hum or hum.Health <= 0 then
+        return 0
+    end
+
+    local savedCF = Coordinator.getResumeCFrame(hrp.CFrame)
+    if opts.beforeStart then
+        opts.beforeStart()
+    end
+
+    local takenSet = {}
+    for v in string.gmatch(tostring(LocalPlayer:GetAttribute(opts.takenAttr) or ""), "[^,]+") do
+        takenSet[tonumber(v) or v] = true
+    end
+
+    local targets, seen = {}, {}
+    for _, ch in ipairs(folder:GetChildren()) do
+        local id = ch:GetAttribute(opts.idAttr)
+        if opts.matchChild(ch) and id and not takenSet[id] and not seen[id] then
+            seen[id] = true
+            local pos = opts.posOfChild(ch)
+            if pos then
+                table.insert(targets, { id = id, pos = pos, inst = ch })
+            end
+        end
+    end
+    for k, v in pairs(folder:GetAttributes()) do
+        local idNum = tonumber(string.match(k, opts.posAttrPattern))
+        if idNum and typeof(v) == "Vector3" and not takenSet[idNum] and not seen[idNum] then
+            seen[idNum] = true
+            table.insert(targets, { id = idNum, pos = v, inst = nil })
+        end
+    end
+
+    if #targets == 0 then
+        return 0
+    end
+
+    local collected = 0
+    local firePromptFn = Util.getExecutorFunc("fireproximityprompt")
+
+    for i, item in ipairs(targets) do
+        if not State.Monitor.Active or State.InAfkServer or not char.Parent or not hrp.Parent or hum.Health <= 0 then
+            break
+        end
+        if opts.abortIf and opts.abortIf() then
+            break
+        end
+
+        local curTaken = "," .. tostring(LocalPlayer:GetAttribute(opts.takenAttr) or "") .. ","
+        if string.find(curTaken, "," .. tostring(item.id) .. ",", 1, true) then
+            continue
+        end
+
+        if Util.stealthTeleport(CFrame.new(item.pos + Vector3.new(0, 3, 0)), item.pos, 0, { fast = true, noMorph = (i > 1) }) then
+            local inst = item.inst
+            if not inst or not inst.Parent then
+                for _, ch in ipairs(folder:GetChildren()) do
+                    if opts.matchChild(ch) and ch:GetAttribute(opts.idAttr) == item.id then
+                        inst = ch
+                        break
+                    end
+                end
+            end
+            local prompt = inst and (inst:FindFirstChild(opts.promptName or "") or inst:FindFirstChildWhichIsA("ProximityPrompt", true))
+            if prompt and prompt:IsA("ProximityPrompt") then
+                prompt.Enabled = true
+                local gotIt = false
+                if firePromptFn then
+                    pcall(function()
+                        firePromptFn(prompt)
+                    end)
+                    task.wait(0.22)
+                    local checkStr = "," .. tostring(LocalPlayer:GetAttribute(opts.takenAttr) or "") .. ","
+                    if string.find(checkStr, "," .. tostring(item.id) .. ",", 1, true) then
+                        gotIt = true
+                    end
+                end
+                if not gotIt then
+                    pcall(function()
+                        prompt:InputHoldBegin()
+                    end)
+                    task.wait((tonumber(prompt.HoldDuration) or 0.5) + 0.14)
+                    pcall(function()
+                        prompt:InputHoldEnd()
+                    end)
+                    local t0 = os.clock()
+                    while (os.clock() - t0) < 0.9 do
+                        local checkStr = "," .. tostring(LocalPlayer:GetAttribute(opts.takenAttr) or "") .. ","
+                        if string.find(checkStr, "," .. tostring(item.id) .. ",", 1, true) then
+                            gotIt = true
+                            break
+                        end
+                        task.wait(0.08)
+                    end
+                end
+                if gotIt then
+                    collected += 1
+                end
+            end
+        end
+    end
+
+    if opts.afterCollect then
+        opts.afterCollect()
+    end
+
+    if char.Parent and hrp.Parent and hum.Health > 0 then
+        Util.stealthTeleport(savedCF, nil, 0.35, { fast = true, noMorph = true })
+    end
+    return collected
+end
+
 function Quests.checkPlaytime()
     local q = State.Quests
     if q.Mode == "Disabled" or q.IsClaiming then
@@ -3869,7 +3934,6 @@ function Quests.checkPlaytime()
         q.LastPlaytimeAlert = ""
         return
     end
-
     if q.Mode == "Notify Only" then
         local key = tostring(claimable)
         if q.LastPlaytimeAlert ~= key then
@@ -3879,8 +3943,7 @@ function Quests.checkPlaytime()
         return
     end
 
-    local getRem = Remotes.QuestGetState
-    local claimRem = Remotes.QuestClaim
+    local getRem, claimRem = Remotes.QuestGetState, Remotes.QuestClaim
     if not getRem or not getRem.Parent or not claimRem or not claimRem.Parent then
         return
     end
@@ -3898,13 +3961,10 @@ function Quests.checkPlaytime()
         local list = (dqCfg and type(dqCfg.Quests) == "table" and dqCfg.Quests) or CONST.DEFAULT_PLAYTIME_QUESTS
         local secs = tonumber(st.seconds) or 0
         local claimedTbl = type(st.claimed) == "table" and st.claimed or {}
-
-        local claimedCount = 0
-        local totalCoins = 0
+        local claimedCount, totalCoins = 0, 0
 
         for idx, milestone in ipairs(list) do
-            local reqSec = (tonumber(milestone.Minutes) or 99999) * 60
-            if not claimedTbl[idx] and secs >= reqSec then
+            if not claimedTbl[idx] and secs >= (tonumber(milestone.Minutes) or 99999) * 60 then
                 local okC, okRes, newSt = pcall(function()
                     return claimRem:InvokeServer(idx)
                 end)
@@ -3917,7 +3977,7 @@ function Quests.checkPlaytime()
                     else
                         claimedTbl[idx] = true
                     end
-                    task.wait(0.15)
+                    task.wait(0.12)
                 end
             end
         end
@@ -3939,7 +3999,6 @@ function Quests.checkWeekly()
         q.LastWeeklyAlert = ""
         return
     end
-
     if q.Mode == "Notify Only" then
         local key = tostring(claimable)
         if q.LastWeeklyAlert ~= key then
@@ -3949,9 +4008,7 @@ function Quests.checkWeekly()
         return
     end
 
-    local wGet = Remotes.QuestWeeklyGet
-    local wClaim = Remotes.QuestWeeklyClaim
-    local wBonus = Remotes.QuestWeeklyBonus
+    local wGet, wClaim, wBonus = Remotes.QuestWeeklyGet, Remotes.QuestWeeklyClaim, Remotes.QuestWeeklyBonus
     if not wGet or not wGet.Parent or not wClaim or not wClaim.Parent then
         return
     end
@@ -3965,14 +4022,9 @@ function Quests.checkWeekly()
             return
         end
 
-        local claimedCount = 0
-        local totalCoins = 0
-        local bonusTickets = 0
-
+        local claimedCount, totalCoins, bonusTickets = 0, 0, 0
         for idx, mission in ipairs(st.quests) do
-            local prog = tonumber(mission.progress) or 0
-            local goal = math.max(1, tonumber(mission.goal) or 1)
-            if not mission.claimed and prog >= goal then
+            if not mission.claimed and (tonumber(mission.progress) or 0) >= math.max(1, tonumber(mission.goal) or 1) then
                 local okC, okRes, newSt = pcall(function()
                     return wClaim:InvokeServer(idx)
                 end)
@@ -3982,7 +4034,7 @@ function Quests.checkWeekly()
                     if type(newSt) == "table" and newSt.loaded then
                         st = newSt
                     end
-                    task.wait(0.15)
+                    task.wait(0.12)
                 end
             end
         end
@@ -4032,7 +4084,7 @@ function Quests.checkAdventure()
                         if type(rewardTbl) == "table" then
                             totalCoins += (tonumber(rewardTbl.Coins) or 0)
                         end
-                        task.wait(0.15)
+                        task.wait(0.12)
                     end
                 end
             end
@@ -4050,15 +4102,14 @@ function Quests.checkAdventure()
                 local obMod = ob and ob:FindFirstChild("OnboardingUI")
                 local obUI = obMod and require(obMod)
                 if type(obUI) == "table" and type(obUI.goalList) == "function" and type(obUI.claimGoal) == "function" then
-                    local goals = obUI.goalList()
                     local gCount, gCoins = 0, 0
-                    for idx, g in ipairs(goals or {}) do
+                    for idx, g in ipairs(obUI.goalList() or {}) do
                         if type(g) == "table" and g.done and not g.claimed then
                             local okG, rew = obUI.claimGoal(idx)
                             if okG then
                                 gCount += 1
                                 gCoins += (tonumber(rew) or 0)
-                                task.wait(0.15)
+                                task.wait(0.12)
                             end
                         end
                     end
@@ -4078,11 +4129,7 @@ function Quests.checkSakuraExchange(st)
         return
     end
     local exRem = Remotes.EventExchange
-    if not exRem or not exRem.Parent then
-        return
-    end
-    local now = os.clock()
-    if now < q.ExchangeCooldownUntil then
+    if not exRem or not exRem.Parent or os.clock() < q.ExchangeCooldownUntil then
         return
     end
     local evCfg = Cfg.get("EventConfig")
@@ -4110,26 +4157,22 @@ function Quests.checkSakuraExchange(st)
 
     local pts = tonumber(st.pts) or 0
     local shopState = type(st.shop) == "table" and st.shop or {}
-    local order = (q.AutoSakuraExchange == "Limited First -> Tickets")
+    local order = (q.AutoSakuraExchange == "Limited First -> Tix")
         and { "rod", "border", "theme", "t_enhance", "t_signature", "t_lucky", "t_fortune" }
         or { "t_enhance", "t_signature", "t_lucky", "t_fortune" }
 
-    q.ExchangeCooldownUntil = now + 20
+    q.ExchangeCooldownUntil = os.clock() + 20
     local boughtNames = {}
     for _, itemId in ipairs(order) do
-        local def = curEv.ShopById[itemId]
-        local sEntry = shopState[itemId]
+        local def, sEntry = curEv.ShopById[itemId], shopState[itemId]
         if def and sEntry and sEntry.ready and not sEntry.owned then
-            local limit = tonumber(def.Limit) or 1
-            local bought = tonumber(sEntry.bought) or 0
-            local cost = tonumber(def.Cost) or 999999
+            local limit, bought, cost = tonumber(def.Limit) or 1, tonumber(sEntry.bought) or 0, tonumber(def.Cost) or 999999
             if bought < limit and pts >= cost then
                 local okEx, exRes, _, newSt = pcall(function()
                     return exRem:InvokeServer(itemId)
                 end)
                 if okEx and exRes then
-                    local nm = type(def.Name) == "table" and (def.Name[2] or def.Name[1]) or itemId
-                    table.insert(boughtNames, nm)
+                    table.insert(boughtNames, type(def.Name) == "table" and (def.Name[2] or def.Name[1]) or itemId)
                     if type(newSt) == "table" and newSt.ok then
                         st = newSt
                         pts = tonumber(st.pts) or (pts - cost)
@@ -4137,11 +4180,11 @@ function Quests.checkSakuraExchange(st)
                     else
                         pts -= cost
                     end
-                    task.wait(0.2)
+                    task.wait(0.15)
                 else
                     break
                 end
-            elseif q.AutoSakuraExchange == "Limited First -> Tickets" and (itemId == "rod" or itemId == "border" or itemId == "theme") then
+            elseif q.AutoSakuraExchange == "Limited First -> Tix" and (itemId == "rod" or itemId == "border" or itemId == "theme") then
                 break
             end
         end
@@ -4176,8 +4219,7 @@ function Quests.checkSakuraEvent()
         return
     end
 
-    local eGet = Remotes.EventGet
-    local eClaim = Remotes.EventClaim
+    local eGet, eClaim = Remotes.EventGet, Remotes.EventClaim
     if not eGet or not eGet.Parent or not eClaim or not eClaim.Parent then
         return
     end
@@ -4202,13 +4244,9 @@ function Quests.checkSakuraEvent()
             _, byId = evCfg.forTier(dList, st.tier)
         end
 
-        local claimedCount = 0
-        local totalPts = 0
-
+        local claimedCount, totalPts = 0, 0
         for _, mission in ipairs(st.daily) do
-            local prog = tonumber(mission.progress) or 0
-            local goal = math.max(1, tonumber(mission.goal) or 1)
-            if not mission.claimed and prog >= goal then
+            if not mission.claimed and (tonumber(mission.progress) or 0) >= math.max(1, tonumber(mission.goal) or 1) then
                 local okC, okRes, gainPts, newSt = pcall(function()
                     return eClaim:InvokeServer("d", mission.id)
                 end)
@@ -4219,13 +4257,12 @@ function Quests.checkSakuraEvent()
                     if type(newSt) == "table" and newSt.ok then
                         st = newSt
                     end
-                    task.wait(0.15)
+                    task.wait(0.12)
                 end
             end
         end
 
-        local reqTotal = 0
-        local reqDone = 0
+        local reqTotal, reqDone = 0, 0
         for _, mission in ipairs(st.daily or {}) do
             local def = byId and byId[mission.id]
             if not def or not def.Optional then
@@ -4250,8 +4287,7 @@ function Quests.checkSakuraEvent()
         end
 
         if claimedCount > 0 then
-            local bal = tonumber(st.pts) or 0
-            Quests.notify("Sakura Event Claimed", string.format("Claimed %d Event reward(s) (+%d • Total: %s)", claimedCount, totalPts, Util.formatNum(bal)), CONST.RARITY_COLORS.Event)
+            Quests.notify("Sakura Event Claimed", string.format("Claimed %d Event reward(s) (+%d | Total: %s)", claimedCount, totalPts, Util.formatNum(tonumber(st.pts) or 0)), CONST.RARITY_COLORS.Event)
         end
 
         if q.AutoSakuraExchange ~= "Off" then
@@ -4283,9 +4319,8 @@ function Quests.collectSakuraBlooms()
     local folderName = (bloomDef and bloomDef.Folder) or "SakuraBloom"
     local dailyGoal = (bloomDef and tonumber(bloomDef.Goal)) or 12
 
-    local collectedStr = tostring(LocalPlayer:GetAttribute("EventBlooms") or "")
     local collectedCount = 0
-    for _ in string.gmatch(collectedStr, "%d+") do
+    for _ in string.gmatch(tostring(LocalPlayer:GetAttribute("EventBlooms") or ""), "%d+") do
         collectedCount += 1
     end
     if collectedCount >= dailyGoal then
@@ -4299,122 +4334,35 @@ function Quests.collectSakuraBlooms()
         return
     end
 
-    local candidates = {}
-    local seen = {}
-    for _, part in ipairs(folder:GetChildren()) do
-        if part:IsA("BasePart") then
-            local id = tonumber(part:GetAttribute("BloomId"))
-            if id and not seen[id] and not string.find(collectedStr, "," .. tostring(id) .. ",", 1, true) then
-                seen[id] = true
-                table.insert(candidates, { id = id, pos = part.Position, part = part })
-            end
-        end
-    end
-    for attrName, attrVal in pairs(folder:GetAttributes()) do
-        local idStr = string.match(attrName, "^Bloom(%d+)$")
-        local id = idStr and tonumber(idStr)
-        if id and typeof(attrVal) == "Vector3" and not seen[id] and not string.find(collectedStr, "," .. tostring(id) .. ",", 1, true) then
-            seen[id] = true
-            table.insert(candidates, { id = id, pos = attrVal, part = nil })
-        end
-    end
-
-    if #candidates == 0 then
-        q.BloomCooldownUntil = now + 90
-        return
-    end
-
     q.IsCollectingBlooms = true
     local picked = 0
-
     pcall(function()
         Util.waitIdleCast()
-
-        local char = LocalPlayer.Character
-        local hrp = char and char:FindFirstChild("HumanoidRootPart")
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if not char or not hrp or not hum or hum.Health <= 0 then
-            return
-        end
-
-        local savedCF = Coordinator.getResumeCFrame(hrp.CFrame)
-        local firePromptFn = Util.getExecutorFunc("fireproximityprompt")
-
-        for _, item in ipairs(candidates) do
-            if not State.Monitor.Active or State.InAfkServer or not char.Parent or not hrp.Parent or hum.Health <= 0 then
-                break
-            end
-            if Galatama.isReadyToJoin() then
-                break
-            end
-
-            local latestStr = tostring(LocalPlayer:GetAttribute("EventBlooms") or "")
-            if string.find(latestStr, "," .. tostring(item.id) .. ",", 1, true) then
-                continue
-            end
-
-            if Util.stealthTeleport(CFrame.new(item.pos + Vector3.new(0, 3, 0)), item.pos, 0) then
-                local part = item.part
-                if not part or not part.Parent then
-                    for _, c in ipairs(folder:GetChildren()) do
-                        if c:IsA("BasePart") and tonumber(c:GetAttribute("BloomId")) == item.id then
-                            part = c
-                            break
-                        end
-                    end
-                end
-
-                local prompt = part and part:FindFirstChild("BloomPrompt")
-                if prompt and prompt:IsA("ProximityPrompt") then
-                    if not prompt.Enabled then
-                        prompt.Enabled = true
-                    end
-                    local gotIt = false
-                    if firePromptFn then
-                        pcall(function()
-                            firePromptFn(prompt)
-                        end)
-                        task.wait(0.3)
-                        local curStr = tostring(LocalPlayer:GetAttribute("EventBlooms") or "")
-                        if string.find(curStr, "," .. tostring(item.id) .. ",", 1, true) then
-                            gotIt = true
-                        end
-                    end
-                    if not gotIt then
-                        pcall(function()
-                            prompt:InputHoldBegin()
-                        end)
-                        task.wait((tonumber(prompt.HoldDuration) or 0.5) + 0.18)
-                        pcall(function()
-                            prompt:InputHoldEnd()
-                        end)
-                        local waitPick = os.clock()
-                        while (os.clock() - waitPick) < 1.2 do
-                            local curStr = tostring(LocalPlayer:GetAttribute("EventBlooms") or "")
-                            if string.find(curStr, "," .. tostring(item.id) .. ",", 1, true) then
-                                gotIt = true
-                                break
-                            end
-                            task.wait(0.1)
-                        end
-                    end
-                    if gotIt then
-                        picked += 1
-                    end
-                end
-            end
-        end
-
-        if char.Parent and hrp.Parent and hum.Health > 0 then
-            Util.stealthTeleport(savedCF, nil, 0.35)
-        end
+        picked = Quests.collectWorldNodes({
+            getFolder = function()
+                return folder
+            end,
+            takenAttr = "EventBlooms",
+            idAttr = "BloomId",
+            posAttrPattern = "^Bloom(%d+)$",
+            promptName = "BloomPrompt",
+            matchChild = function(ch)
+                return ch:IsA("BasePart")
+            end,
+            posOfChild = function(ch)
+                return ch.Position
+            end,
+            abortIf = function()
+                return Galatama.isReadyToJoin()
+            end,
+        })
     end)
 
     q.IsCollectingBlooms = false
     q.BloomCooldownUntil = os.clock() + (picked > 0 and 45 or 90)
     Water.refresh(false, true)
     if RodSys.canAutoEquip() then
-        task.delay(0.2, RodSys.equip)
+        task.delay(0.15, RodSys.equip)
     end
     if picked > 0 then
         Quests.notify("Sakura Blooms Collected", string.format("Collected %d Sakura Bloom(s)!", picked), CONST.RARITY_COLORS.Event)
@@ -4427,8 +4375,7 @@ function Quests.checkDailyLogin(forceCheck)
     if not q.AutoDailyLogin or q.Mode == "Disabled" or q.IsCheckingDaily then
         return
     end
-    local dlGet = Remotes.DailyLoginGetState
-    local dlClaim = Remotes.DailyLoginClaim
+    local dlGet, dlClaim = Remotes.DailyLoginGetState, Remotes.DailyLoginClaim
     if not dlGet or not dlGet.Parent or not dlClaim or not dlClaim.Parent then
         return
     end
@@ -4437,12 +4384,8 @@ function Quests.checkDailyLogin(forceCheck)
     local tzOff = (dlCfg and tonumber(dlCfg.TimezoneOffsetHours)) or 7
     local nowEp = Util.serverNow()
     local curDay = math.floor((nowEp + tzOff * 3600) / 86400)
-    if not forceCheck then
-        local dayDone = (q.LastDailyLoginDay == curDay)
-        local timerReady = (q.DailyLoginNextCheckAt > 0 and nowEp >= q.DailyLoginNextCheckAt)
-        if dayDone and not timerReady then
-            return
-        end
+    if not forceCheck and q.LastDailyLoginDay == curDay and (q.DailyLoginNextCheckAt <= 0 or nowEp < q.DailyLoginNextCheckAt) then
+        return
     end
 
     q.IsCheckingDaily = true
@@ -4453,7 +4396,6 @@ function Quests.checkDailyLogin(forceCheck)
         if not okS or type(st) ~= "table" or not st.ready then
             return
         end
-
         q.LastDailyLoginDay = curDay
 
         if st.canClaim == true then
@@ -4466,12 +4408,9 @@ function Quests.checkDailyLogin(forceCheck)
                 if okC and okRes and type(payload) == "table" then
                     local rwd = type(payload.reward) == "table" and payload.reward or {}
                     local dayNum = tonumber(payload.index) or tonumber(st.cycle) or 1
-                    local desc
-                    if rwd.Type == "Egg" then
-                        desc = string.format("Day %d: %dx %s Egg", dayNum, tonumber(rwd.Count) or 1, tostring(rwd.Egg or "Daily"))
-                    else
-                        desc = string.format("Day %d: +%s coins", dayNum, Util.formatShort(tonumber(rwd.Amount) or 0))
-                    end
+                    local desc = (rwd.Type == "Egg")
+                        and string.format("Day %d: %dx %s Egg", dayNum, tonumber(rwd.Count) or 1, tostring(rwd.Egg or "Daily"))
+                        or string.format("Day %d: +%s coins", dayNum, Util.formatShort(tonumber(rwd.Amount) or 0))
                     local bonusCoins = tonumber(payload.bonus) or 0
                     if bonusCoins > 0 then
                         desc = desc .. string.format(" (+%s streak)", Util.formatShort(bonusCoins))
@@ -4482,11 +4421,7 @@ function Quests.checkDailyLogin(forceCheck)
         end
 
         local left = tonumber(st.secondsLeft)
-        if left and left > 0 then
-            q.DailyLoginNextCheckAt = nowEp + math.floor(left) + 3
-        else
-            q.DailyLoginNextCheckAt = 0
-        end
+        q.DailyLoginNextCheckAt = (left and left > 0) and (nowEp + math.floor(left) + 3) or 0
     end)
     q.IsCheckingDaily = false
 end
@@ -4518,19 +4453,20 @@ function Maze.getMinSeconds(startRes)
     if not minSec then
         local skCfg = Cfg.get("SoreKrakenConfig")
         local mazeTbl = skCfg and type(skCfg.Maze) == "table" and skCfg.Maze[diff] or nil
-        minSec = mazeTbl and tonumber(mazeTbl.MinSeconds) or nil
+        minSec = mazeTbl and tonumber(mazeTbl.MinSeconds) or CONST.DEFAULT_MAZE_MIN_SECONDS[diff] or 6
     end
-    if not minSec then
-        minSec = CONST.DEFAULT_MAZE_MIN_SECONDS[diff] or 6
-    end
+    return minSec + (CONST.MAZE_TIMING_EXTRA[State.Maze.TimingMode] or 0.35)
+end
 
-    local extra = 1.6
-    if State.Maze.TimingMode == "Ultra Safe (+2.2s)" then
-        extra = 2.2
-    elseif State.Maze.TimingMode == "Fast (+0.9s)" then
-        extra = 0.9
+function Maze.waitExact(waitSec, char, hrp, hum)
+    local waitEnd = os.clock() + waitSec
+    while State.Monitor.Active and char.Parent and hrp.Parent and hum.Health > 0 do
+        local rem = waitEnd - os.clock()
+        if rem <= 0 then
+            break
+        end
+        task.wait(math.min(rem, 0.25))
     end
-    return minSec + extra
 end
 
 function Maze.solve(mode, isManual)
@@ -4542,10 +4478,7 @@ function Maze.solve(mode, isManual)
         return false
     end
     if State.InAfkServer then
-        mz.LastStatus = "Blocked (In AFK Server)"
-        if isManual and UI.Window then
-            UI.Window:Notify({ title = "AutoMaze", content = "Cannot run inside AFK Server.", duration = 3 })
-        end
+        mz.LastStatus = "Blocked (AFK Server)"
         return false
     end
 
@@ -4566,8 +4499,7 @@ function Maze.solve(mode, isManual)
         return false
     end
 
-    local curLvl = tonumber(LocalPlayer:GetAttribute("Level")) or 0
-    if curLvl < 70 then
+    if (tonumber(LocalPlayer:GetAttribute("Level")) or 0) < 70 then
         mz.LastStatus = "Need Lv. 70+"
         if isManual and UI.Window then
             UI.Window:Notify({ title = "AutoMaze Locked", content = "Honeymoon Eternal unlocks at Level 70.", duration = 3 })
@@ -4576,32 +4508,25 @@ function Maze.solve(mode, isManual)
     end
 
     if mode == "Daily" then
-        if LocalPlayer:GetAttribute("HoneymoonDailyDone") == true then
-            mz.LastStatus = "Daily Already Done"
+        if LocalPlayer:GetAttribute("HoneymoonDailyDone") == true or LocalPlayer:GetAttribute("HoneymoonDailyFailed") == true then
+            mz.LastStatus = "Daily Already Used"
             if isManual and UI.Window then
-                UI.Window:Notify({ title = "Daily Maze", content = "Already cleared today's maze!", duration = 3 })
-            end
-            return false
-        end
-        if LocalPlayer:GetAttribute("HoneymoonDailyFailed") == true then
-            mz.LastStatus = "Daily Attempt Used"
-            if isManual and UI.Window then
-                UI.Window:Notify({ title = "Daily Maze", content = "Today's daily attempt is already used.", duration = 3 })
+                UI.Window:Notify({ title = "Daily Maze", content = "Today's daily maze is already finished/used.", duration = 3 })
             end
             return false
         end
     elseif mode == "Quest" then
         local skStep = tonumber(LocalPlayer:GetAttribute("SoreKrakenStep")) or 0
         if skStep >= 3 then
-            mz.LastStatus = "4 Quest Mazes Already Done"
+            mz.LastStatus = "4 Quest Mazes Done"
             if isManual and UI.Window then
-                UI.Window:Notify({ title = "Quest Mazes", content = "All 4 Sore Kraken mazes are already cleared!", duration = 3 })
+                UI.Window:Notify({ title = "Quest Mazes", content = "All 4 Sore Kraken mazes already cleared!", duration = 3 })
             end
             return false
         elseif skStep < 2 then
             mz.LastStatus = "Need SoreKrakenStep 2"
             if isManual and UI.Window then
-                UI.Window:Notify({ title = "Quest Mazes Locked", content = "Complete 1 Daily Maze, then talk to Luna & Ryota first (Step: " .. tostring(skStep) .. ").", duration = 4 })
+                UI.Window:Notify({ title = "Quest Mazes Locked", content = "Clear 1 Daily Maze, then talk to Luna & Ryota first (Step: " .. tostring(skStep) .. ").", duration = 4 })
             end
             return false
         end
@@ -4622,46 +4547,33 @@ function Maze.solve(mode, isManual)
             return
         end
 
-        local savedCF = nil
-        local hopped = false
-
+        local savedCF, hopped = nil, false
         local function ensureNearHoneymoon()
-            if hopped then
-                return true
-            end
-            if not mz.VisitHoneymoon then
-                return false
+            if hopped or not mz.VisitHoneymoon then
+                return hopped
             end
             Maze.cacheHoneymoon()
             if not mz.HoneymoonCFrame and State.Coordinator.HomeCFrame then
                 pcall(function()
                     LocalPlayer:RequestStreamAroundAsync(State.Coordinator.HomeCFrame.Position)
                 end)
-                task.wait(0.35)
+                task.wait(0.2)
                 Maze.cacheHoneymoon()
             end
-
             local hCF = mz.HoneymoonCFrame
             if not hCF then
                 mz.LastStatus = "Honeymoon Not Found"
                 if UI.Window then
-                    UI.Window:Notify({ title = "AutoMaze", content = "Honeymoon Eternal not streamed — walk near her once.", duration = 4 })
+                    UI.Window:Notify({ title = "AutoMaze", content = "Honeymoon Eternal not streamed - walk near her once.", duration = 4 })
                 end
                 return false
             end
-
             savedCF = Coordinator.getResumeCFrame(hrp.CFrame)
-
-            if Util.stealthTeleport(hCF * CFrame.new(0, 0, -4), hCF.Position, 0) then
+            if Util.stealthTeleport(hCF * CFrame.new(0, 0, -4), hCF.Position, 0, { fast = true, forceMorph = true }) then
                 hopped = true
                 return true
             end
             return false
-        end
-
-        Maze.cacheHoneymoon()
-        if mz.VisitHoneymoon and mz.HoneymoonCFrame and (hrp.Position - mz.HoneymoonCFrame.Position).Magnitude > 20 then
-            ensureNearHoneymoon()
         end
 
         if LocalPlayer:GetAttribute("HoneymoonMet") ~= true then
@@ -4673,10 +4585,7 @@ function Maze.solve(mode, isManual)
                     pcall(function()
                         questRem:InvokeServer("MeetHoneymoon")
                     end)
-                    task.wait(0.3)
                 end
-            elseif okM and type(metRes) == "table" and metRes.ok then
-                task.wait(0.3)
             end
         end
 
@@ -4704,7 +4613,7 @@ function Maze.solve(mode, isManual)
                             break
                         end
                         if retry < 3 and mz.HoneymoonCFrame then
-                            Util.stealthTeleport(mz.HoneymoonCFrame * CFrame.new(0, 0, -3.5), mz.HoneymoonCFrame.Position, 0)
+                            Util.stealthTeleport(mz.HoneymoonCFrame * CFrame.new(0, 0, -3.5), mz.HoneymoonCFrame.Position, 0, { fast = true, noMorph = true })
                         end
                     end
                 end
@@ -4713,11 +4622,7 @@ function Maze.solve(mode, isManual)
             if not startRes or not startRes.ok or startRes.token == nil then
                 local rsn = (startRes and tostring(startRes.reason)) or "Failed"
                 mz.LastStatus = "Start: " .. rsn
-                if rsn == "DoneToday" or rsn == "Level" then
-                    mz.CooldownUntil = os.clock() + 300
-                else
-                    mz.CooldownUntil = os.clock() + 120
-                end
+                mz.CooldownUntil = os.clock() + ((rsn == "DoneToday" or rsn == "Level") and 300 or 120)
                 if UI.Window and clearedCount == 0 then
                     UI.Window:Notify({ title = "AutoMaze Start Failed", content = "Server rejected MazeStart: " .. rsn, duration = 4 })
                 end
@@ -4726,15 +4631,12 @@ function Maze.solve(mode, isManual)
 
             local waitSec = Maze.getMinSeconds(startRes)
             local diffLabel = tostring(startRes.diff or "Maze")
-            mz.LastStatus = string.format("Solving %s (%.1fs)", diffLabel, waitSec)
+            mz.LastStatus = string.format("Solving %s (%.2fs)", diffLabel, waitSec)
             if UI.Window then
-                UI.Window:Notify({ title = "AutoMaze Started", content = string.format("%s (%s) — finishing in %.1fs...", mode, diffLabel, waitSec), duration = 3 })
+                UI.Window:Notify({ title = "AutoMaze Started", content = string.format("%s (%s) - %.2fs...", mode, diffLabel, waitSec), duration = 2.5 })
             end
 
-            local waitEnd = os.clock() + waitSec
-            while os.clock() < waitEnd and State.Monitor.Active and char.Parent and hrp.Parent and hum.Health > 0 do
-                task.wait(0.2)
-            end
+            Maze.waitExact(waitSec, char, hrp, hum)
 
             if not State.Monitor.Active or not char.Parent or not hrp.Parent or hum.Health <= 0 then
                 break
@@ -4748,20 +4650,16 @@ function Maze.solve(mode, isManual)
                 clearedCount += 1
                 local rewardCoins = tonumber(finRes.reward) or 0
                 local tix = tonumber(finRes.tickets) or 0
-                local rewardStr = "+" .. Util.formatShort(rewardCoins) .. " coins"
-                if tix > 0 then
-                    rewardStr = rewardStr .. " + " .. tostring(tix) .. " Ticket(s)"
-                end
+                local rewardStr = "+" .. Util.formatShort(rewardCoins) .. " coins" .. (tix > 0 and (" + " .. tostring(tix) .. " Tix") or "")
                 mz.LastStatus = string.format("Cleared %s (%s)", diffLabel, rewardStr)
                 if UI.Window then
-                    UI.Window:Notify({ title = "Maze Cleared!", content = string.format("%s (%s): %s", mode, diffLabel, rewardStr), duration = 4 })
+                    UI.Window:Notify({ title = "Maze Cleared!", content = string.format("%s (%s): %s", mode, diffLabel, rewardStr), duration = 3.5 })
                 end
                 Webhook.quest(string.format("Maze Cleared (%s - %s)", mode, diffLabel), rewardStr, CONST.RARITY_COLORS.Quest)
 
                 if mode ~= "Quest" or finRes.next == nil then
                     break
                 end
-                task.wait(0.35)
             else
                 local errReason = (okF and type(finRes) == "table" and tostring(finRes.reason)) or "Rejected"
                 mz.LastStatus = "Finish Failed: " .. errReason
@@ -4775,7 +4673,7 @@ function Maze.solve(mode, isManual)
         end
 
         if hopped and savedCF and char.Parent and hrp.Parent then
-            Util.stealthTeleport(savedCF, nil, 0.35)
+            Util.stealthTeleport(savedCF, nil, 0.35, { fast = true, noMorph = true })
         end
     end)
 
@@ -4785,7 +4683,7 @@ function Maze.solve(mode, isManual)
     end
     Water.refresh(false, true)
     if RodSys.canAutoEquip() then
-        task.delay(0.2, RodSys.equip)
+        task.delay(0.15, RodSys.equip)
     end
     return okRun
 end
@@ -4830,12 +4728,9 @@ function Maze.onChallengeEvent(evName, data)
                 pcall(function()
                     reqRem:InvokeServer("Respond", cid, false)
                 end)
-                if PlayerGui then
-                    local mg = PlayerGui:FindFirstChild("MazeChallengeGui")
-                    local ask = mg and mg:FindFirstChild("Ask")
-                    if ask then
-                        ask:Destroy()
-                    end
+                local ask = PlayerGui and PlayerGui:FindFirstChild("MazeChallengeGui") and PlayerGui.MazeChallengeGui:FindFirstChild("Ask")
+                if ask then
+                    ask:Destroy()
                 end
             end)
         end
@@ -4843,12 +4738,9 @@ function Maze.onChallengeEvent(evName, data)
     end
 
     task.spawn(function()
-        if PlayerGui then
-            local mg = PlayerGui:FindFirstChild("MazeChallengeGui")
-            local ask = mg and mg:FindFirstChild("Ask")
-            if ask then
-                ask:Destroy()
-            end
+        local ask = PlayerGui and PlayerGui:FindFirstChild("MazeChallengeGui") and PlayerGui.MazeChallengeGui:FindFirstChild("Ask")
+        if ask then
+            ask:Destroy()
         end
 
         local okR, acc, chalData = pcall(function()
@@ -4862,11 +4754,9 @@ function Maze.onChallengeEvent(evName, data)
         State.Maze.StartedAt = os.clock()
 
         pcall(function()
-            if PlayerGui then
-                local sm = PlayerGui:FindFirstChild("SoreMazeUI")
-                if sm then
-                    sm:Destroy()
-                end
+            local sm = PlayerGui and PlayerGui:FindFirstChild("SoreMazeUI")
+            if sm then
+                sm:Destroy()
             end
 
             local diff = tostring(chalData.diff or "Easy")
@@ -4875,23 +4765,21 @@ function Maze.onChallengeEvent(evName, data)
                 or (mcCfg and mcCfg.Diffs and mcCfg.Diffs[diff] and tonumber(mcCfg.Diffs[diff].MinSeconds))
                 or CONST.DEFAULT_CHALLENGE_MIN[diff]
                 or 5
-            local extra = (State.Maze.TimingMode == "Ultra Safe (+2.2s)" and 2.2)
-                or (State.Maze.TimingMode == "Fast (+0.9s)" and 0.9)
-                or 1.6
+            local extra = CONST.MAZE_TIMING_EXTRA[State.Maze.TimingMode] or 0.35
             local timeLimit = tonumber(chalData.timeLimit) or tonumber(data.seconds) or 90
-            local waitSec = math.min(math.max(2, timeLimit - 2), diffMin + extra)
+            local waitSec = math.min(math.max(1.5, timeLimit - 1.5), diffMin + extra)
 
             if UI.Window then
-                UI.Window:Notify({
-                    title = "Maze Challenge Accepted!",
-                    content = string.format("%s (%s coins) — solving in %.1fs...", diff, Util.formatShort(rew), waitSec),
-                    duration = 3,
-                })
+                UI.Window:Notify({ title = "Maze Challenge Accepted!", content = string.format("%s (%s coins) - %.2fs...", diff, Util.formatShort(rew), waitSec), duration = 2.5 })
             end
 
-            local waitEnd = os.clock() + waitSec
-            while os.clock() < waitEnd and State.Monitor.Active and not State.InAfkServer do
-                task.wait(0.2)
+            local char = LocalPlayer.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            local hum = char and char:FindFirstChildOfClass("Humanoid")
+            if char and hrp and hum then
+                Maze.waitExact(waitSec, char, hrp, hum)
+            else
+                task.wait(waitSec)
             end
 
             local okFin, resFin, stFin = pcall(function()
@@ -4900,7 +4788,7 @@ function Maze.onChallengeEvent(evName, data)
             if okFin and resFin then
                 local msg = (stFin == "Fled")
                     and "Solved, but challenger fled without paying!"
-                    or string.format("Solved %s Challenge (%s coins) — awaiting payout!", diff, Util.formatShort(rew))
+                    or string.format("Solved %s Challenge (%s coins) - awaiting payout!", diff, Util.formatShort(rew))
                 Quests.notify("Maze Challenge Cleared!", msg, CONST.RARITY_COLORS.Quest)
             end
         end)
@@ -4921,8 +4809,7 @@ function Extras.checkAqualith()
     if now < ex.AqualithCooldownUntil then
         return
     end
-    local stRem = Remotes.AqualithState
-    local wishRem = Remotes.AqualithWish
+    local stRem, wishRem = Remotes.AqualithState, Remotes.AqualithWish
     if not stRem or not stRem.Parent or not wishRem or not wishRem.Parent then
         return
     end
@@ -4938,9 +4825,7 @@ function Extras.checkAqualith()
     local aqCfg = Cfg.get("AqualithConfig")
     local dailyLim = tonumber(st.limit) or (aqCfg and tonumber(aqCfg.DailyLimit)) or 20
     local remWishes = math.max(0, dailyLim - (tonumber(st.used) or 0))
-    local secretCnt = tonumber(st.secretCount) or 0
-    local reserve = math.max(0, tonumber(ex.AqualithReserveSecret) or 0)
-    local avail = math.max(0, secretCnt - reserve)
+    local avail = math.max(0, (tonumber(st.secretCount) or 0) - math.max(0, tonumber(ex.AqualithReserveSecret) or 0))
 
     if remWishes <= 0 or avail <= 0 then
         ex.AqualithCooldownUntil = now + 180
@@ -4959,19 +4844,17 @@ function Extras.checkAqualith()
         return best
     end
 
-    local firstBatch = pickBatch(avail, remWishes)
-    if firstBatch <= 0 then
+    if pickBatch(avail, remWishes) <= 0 then
         ex.AqualithCooldownUntil = now + 180
         return
     end
 
     ex.IsBusy = true
     ex.BusyStartedAt = now
-    local totalWished, totalCoins, totalTix, totalCoffeTix = 0, 0, 0, 0
+    local totalWished, totalCoins, totalTix, totalCoffeeTix = 0, 0, 0, 0
 
     pcall(function()
         Util.waitIdleCast()
-
         local char = LocalPlayer.Character
         local hrp = char and char:FindFirstChild("HumanoidRootPart")
         local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -4979,21 +4862,18 @@ function Extras.checkAqualith()
             return
         end
 
-        local savedCF = nil
-        local hopped = false
-
+        local savedCF, hopped = nil, false
         local function moveToAqualith()
             if hopped then
                 return true
             end
-            local npcName = (aqCfg and aqCfg.NpcModel) or "Aqualith"
-            local aCF = Util.findNpcCFrame(npcName, ex, "AqualithCFrame")
+            local aCF = Util.findNpcCFrame((aqCfg and aqCfg.NpcModel) or "Aqualith", ex, "AqualithCFrame")
             if not aCF then
                 ex.AqualithCooldownUntil = os.clock() + 180
                 return false
             end
             savedCF = Coordinator.getResumeCFrame(hrp.CFrame)
-            if Util.stealthTeleport(aCF * CFrame.new(0, 0, -5), aCF.Position, 0) then
+            if Util.stealthTeleport(aCF * CFrame.new(0, 0, -5), aCF.Position, 0, { forceMorph = true }) then
                 hopped = true
                 return true
             end
@@ -5025,10 +4905,10 @@ function Extras.checkAqualith()
                     if rw.kind == "Ticket" then
                         totalTix += (tonumber(rw.count) or 1)
                     elseif rw.kind == "CoffeeTicket" then
-                        totalCoffeTix += (tonumber(rw.count) or 1)
+                        totalCoffeeTix += (tonumber(rw.count) or 1)
                     end
                 end
-                task.wait(0.35)
+                task.wait(0.25)
             else
                 ex.AqualithCooldownUntil = os.clock() + 120
                 break
@@ -5036,7 +4916,7 @@ function Extras.checkAqualith()
         end
 
         if hopped and savedCF and char.Parent and hrp.Parent then
-            Util.stealthTeleport(savedCF, nil, 0.35)
+            Util.stealthTeleport(savedCF, nil, 0.35, { noMorph = true })
         end
     end)
 
@@ -5046,10 +4926,10 @@ function Extras.checkAqualith()
         State.BagFishCounts = nil
         local summary = string.format("Wished x%d Secret -> +%s coins", totalWished, Util.formatShort(totalCoins))
         if totalTix > 0 then
-            summary = summary .. " + " .. tostring(totalTix) .. " Enh Ticket"
+            summary = summary .. " + " .. tostring(totalTix) .. " Enh Tix"
         end
-        if totalCoffeTix > 0 then
-            summary = summary .. " + " .. tostring(totalCoffeTix) .. " Coffee Ticket"
+        if totalCoffeeTix > 0 then
+            summary = summary .. " + " .. tostring(totalCoffeeTix) .. " Coffee Tix"
         end
         Quests.notify("Aqualith Wishes Complete", summary, CONST.RARITY_COLORS.Crystal)
     elseif ex.AqualithCooldownUntil <= now then
@@ -5057,7 +4937,7 @@ function Extras.checkAqualith()
     end
     Water.refresh(false, true)
     if RodSys.canAutoEquip() then
-        task.delay(0.2, RodSys.equip)
+        task.delay(0.15, RodSys.equip)
     end
 end
 
@@ -5073,8 +4953,7 @@ function Extras.checkDexter()
     if now < ex.DexterCooldownUntil then
         return
     end
-    local gambleRem = Remotes.DexterGamble
-    local gf = Remotes.GetFish
+    local gambleRem, gf = Remotes.DexterGamble, Remotes.GetFish
     if not gambleRem or not gambleRem.Parent or not gf or not gf.Parent then
         return
     end
@@ -5098,14 +4977,10 @@ function Extras.checkDexter()
     local needCount = (offerType == "Supremacy") and 1 or 3
     local fc = Cfg.get("FishConfig")
     local byName = fc and fc.ByName
-
     local pool = {}
     for _, item in ipairs(fishList) do
-        if type(item) == "table" and not item.f and item.u ~= nil then
-            local info = byName and byName[item.n]
-            if info and info.Rarity == offerType then
-                table.insert(pool, item)
-            end
+        if type(item) == "table" and not item.f and item.u ~= nil and byName and byName[item.n] and byName[item.n].Rarity == offerType then
+            table.insert(pool, item)
         end
     end
     if #pool < needCount then
@@ -5116,7 +4991,6 @@ function Extras.checkDexter()
     table.sort(pool, function(a, b)
         return (tonumber(a.w) or 0) < (tonumber(b.w) or 0)
     end)
-
     local uids = {}
     for i = 1, needCount do
         table.insert(uids, pool[i].u)
@@ -5124,12 +4998,10 @@ function Extras.checkDexter()
 
     ex.IsBusy = true
     ex.BusyStartedAt = now
-    local gambledOk = false
-    local rewardDesc = "Nothing"
+    local gambledOk, rewardDesc = false, "Nothing"
 
     pcall(function()
         Util.waitIdleCast()
-
         local char = LocalPlayer.Character
         local hrp = char and char:FindFirstChild("HumanoidRootPart")
         local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -5141,14 +5013,13 @@ function Extras.checkDexter()
             return gambleRem:InvokeServer(uids, offerType)
         end)
 
-        local savedCF = nil
-        local hopped = false
+        local savedCF, hopped = nil, false
         if okG and type(resG) == "table" and not resG.ok and resG.reason == "Far" then
             local npcName = (dxCfg and dxCfg.NpcModel) or "Dexter"
             local dCF = Util.findNpcCFrame(npcName, ex, "DexterCFrame") or Util.findNpcCFrame("Minez Dexter", ex, "DexterCFrame")
             if dCF then
                 savedCF = Coordinator.getResumeCFrame(hrp.CFrame)
-                if Util.stealthTeleport(dCF * CFrame.new(0, 0, -4), dCF.Position, 0) then
+                if Util.stealthTeleport(dCF * CFrame.new(0, 0, -4), dCF.Position, 0, { forceMorph = true }) then
                     hopped = true
                     okG, resG = pcall(function()
                         return gambleRem:InvokeServer(uids, offerType)
@@ -5169,7 +5040,7 @@ function Extras.checkDexter()
         end
 
         if hopped and savedCF and char.Parent and hrp.Parent then
-            Util.stealthTeleport(savedCF, nil, 0.35)
+            Util.stealthTeleport(savedCF, nil, 0.35, { noMorph = true })
         end
     end)
 
@@ -5181,7 +5052,7 @@ function Extras.checkDexter()
     end
     Water.refresh(false, true)
     if RodSys.canAutoEquip() then
-        task.delay(0.2, RodSys.equip)
+        task.delay(0.15, RodSys.equip)
     end
 end
 
@@ -5204,19 +5075,14 @@ function Extras.checkWeatherBuy()
         return
     end
     local curWeather = tostring(workspace:GetAttribute("Weather") or "Clear")
-    if curWeather ~= "Clear" and curWeather ~= "" then
-        ex.WeatherCooldownUntil = now + 20
-        return
-    end
     local qAttr = tostring(workspace:GetAttribute("WeatherQueue") or "[]")
-    if qAttr ~= "[]" and qAttr ~= "" then
+    if (curWeather ~= "Clear" and curWeather ~= "") or (qAttr ~= "[]" and qAttr ~= "") then
         ex.WeatherCooldownUntil = now + 20
         return
     end
     local wCfg = Cfg.get("WeatherConfig")
     local price = (wCfg and wCfg.Price and wCfg.Price[wKey] and tonumber(wCfg.Price[wKey].Coins)) or CONST.DEFAULT_WEATHER_PRICES[wKey]
-    local myCoins = tonumber(LocalPlayer:GetAttribute("Coins")) or 0
-    if (myCoins - State.Progression.ReserveCoins) < price then
+    if ((tonumber(LocalPlayer:GetAttribute("Coins")) or 0) - State.Progression.ReserveCoins) < price then
         ex.WeatherCooldownUntil = now + 30
         return
     end
@@ -5236,16 +5102,14 @@ function Extras.checkProfileLikes()
     if not soc.AutoLikeProfiles or soc.IsLiking or State.InAfkServer then
         return
     end
-    local getLikeRem = Remotes.ProfileGetLikeStatus
-    local likeRem = Remotes.ProfileLike
+    local getLikeRem, likeRem = Remotes.ProfileGetLikeStatus, Remotes.ProfileLike
     if not getLikeRem or not getLikeRem.Parent or not likeRem or not likeRem.Parent then
         return
     end
 
     local now = os.clock()
     soc.IsLiking = true
-    local sentCount = 0
-    local checked = 0
+    local sentCount, checked = 0, 0
 
     task.spawn(function()
         for _, plr in ipairs(Svc.Players:GetPlayers()) do
@@ -5254,8 +5118,7 @@ function Extras.checkProfileLikes()
             end
             if plr ~= LocalPlayer and plr.Parent then
                 local uid = plr.UserId
-                local readyAt = soc.LikeCooldowns[uid] or 0
-                if now >= readyAt then
+                if now >= (soc.LikeCooldowns[uid] or 0) then
                     checked += 1
                     local okS, resS = pcall(function()
                         return getLikeRem:InvokeServer(uid)
@@ -5266,8 +5129,7 @@ function Extras.checkProfileLikes()
                                 return likeRem:InvokeServer(uid)
                             end)
                             if okL and type(resL) == "table" then
-                                local secLeft = tonumber(resL.secondsLeft) or 3600
-                                soc.LikeCooldowns[uid] = os.clock() + math.max(30, secLeft)
+                                soc.LikeCooldowns[uid] = os.clock() + math.max(60, tonumber(resL.secondsLeft) or 3600)
                                 if resL.ok then
                                     sentCount += 1
                                     soc.SessionLikesSent += 1
@@ -5276,13 +5138,12 @@ function Extras.checkProfileLikes()
                                 soc.LikeCooldowns[uid] = os.clock() + 180
                             end
                         else
-                            local secLeft = tonumber(resS.secondsLeft) or 300
-                            soc.LikeCooldowns[uid] = os.clock() + math.max(30, secLeft)
+                            soc.LikeCooldowns[uid] = os.clock() + math.max(60, tonumber(resS.secondsLeft) or 300)
                         end
                     else
                         soc.LikeCooldowns[uid] = os.clock() + 120
                     end
-                    task.wait(0.35)
+                    task.wait(0.3)
                     if checked >= 4 then
                         break
                     end
@@ -5290,15 +5151,65 @@ function Extras.checkProfileLikes()
             end
         end
 
-        if sentCount > 0 and UI.Window then
-            UI.Window:Notify({
-                title = "Profile Likes Sent",
-                content = string.format("Liked %d player(s) (Session total: %d)", sentCount, soc.SessionLikesSent),
-                duration = 3,
-            })
+        if sentCount > 0 then
+            if UI.Window then
+                UI.Window:Notify({ title = "Profile Likes Sent", content = string.format("Liked %d player(s) (Total: %d)", sentCount, soc.SessionLikesSent), duration = 3 })
+            end
+            task.delay(0.8, function()
+                if State.Quests.Mode ~= "Disabled" then
+                    Quests.checkWeekly()
+                    Quests.checkSakuraEvent()
+                end
+            end)
         end
         soc.IsLiking = false
     end)
+end
+
+function Extras.buyBestShopGear(cfgName, tableKey, ownedList, buyRem, spendable, labelPrefix, onBought)
+    if not buyRem or not buyRem.Parent then
+        return spendable
+    end
+    local cfg = Cfg.get(cfgName)
+    local items = cfg and cfg[tableKey]
+    if type(items) ~= "table" then
+        return spendable
+    end
+    local ownedMap, bestOwnedLuck = {}, 0
+    for _, nm in ipairs(ownedList or {}) do
+        ownedMap[nm] = true
+        local info = cfg.get and cfg.get(nm)
+        if info and tonumber(info.Luck) and tonumber(info.Luck) > bestOwnedLuck then
+            bestOwnedLuck = tonumber(info.Luck)
+        end
+    end
+
+    local pickName, pickInfo = nil, nil
+    for nm, info in pairs(items) do
+        if type(info) == "table" and info.Access == "Shop" and not ownedMap[nm] then
+            local price = tonumber(info.Price) or math.huge
+            local luck = tonumber(info.Luck) or 0
+            if spendable >= price and luck > bestOwnedLuck and (not pickInfo or luck > (tonumber(pickInfo.Luck) or 0)) then
+                pickName, pickInfo = nm, info
+            end
+        end
+    end
+
+    if pickName and pickInfo then
+        local okB, resB = pcall(function()
+            return buyRem:InvokeServer(pickName)
+        end)
+        if okB and resB then
+            local price = tonumber(pickInfo.Price) or 0
+            spendable -= price
+            Monitor.refreshState()
+            Quests.notify(labelPrefix .. " Purchased!", string.format("Bought %s (Luck %g) for %s coins!", pickName, pickInfo.Luck, Util.formatShort(price)), CONST.RARITY_COLORS.Resume)
+            if onBought then
+                task.delay(0.45, onBought)
+            end
+        end
+    end
+    return spendable
 end
 
 function Extras.checkProgression()
@@ -5336,7 +5247,7 @@ function Extras.checkProgression()
         local curLv = tonumber(State.RodData.invLevel) or 0
         if type(upgs) == "table" and upgs[curLv + 1] then
             local nextUpg = upgs[curLv + 1]
-            local price = tonumber(nextUpg.Price) or 999999999
+            local price = tonumber(nextUpg.Price) or math.huge
             if spendable >= price then
                 local okU, resU, newSize = pcall(function()
                     return Remotes.BuyInventoryUpgrade:InvokeServer()
@@ -5350,85 +5261,11 @@ function Extras.checkProgression()
         end
     end
 
-    if pr.AutoBuyBetterRod and Remotes.BuyRod and Remotes.BuyRod.Parent then
-        local rc = Cfg.get("RodConfig")
-        if rc and type(rc.Rods) == "table" then
-            local ownedMap = {}
-            local bestOwnedLuck = 1
-            for _, rn in ipairs(State.RodData.rods or {}) do
-                ownedMap[rn] = true
-                local info = rc.get and rc.get(rn)
-                if info and tonumber(info.Luck) and tonumber(info.Luck) > bestOwnedLuck then
-                    bestOwnedLuck = tonumber(info.Luck)
-                end
-            end
-
-            local pickName, pickInfo = nil, nil
-            for rName, info in pairs(rc.Rods) do
-                if type(info) == "table" and info.Access == "Shop" and not ownedMap[rName] then
-                    local price = tonumber(info.Price) or math.huge
-                    local luck = tonumber(info.Luck) or 0
-                    if spendable >= price and luck > bestOwnedLuck then
-                        if not pickInfo or luck > (tonumber(pickInfo.Luck) or 0) then
-                            pickName = rName
-                            pickInfo = info
-                        end
-                    end
-                end
-            end
-
-            if pickName and pickInfo then
-                local okR, resR = pcall(function()
-                    return Remotes.BuyRod:InvokeServer(pickName)
-                end)
-                if okR and resR then
-                    spendable -= (tonumber(pickInfo.Price) or 0)
-                    Monitor.refreshState()
-                    Quests.notify("Rod Purchased!", string.format("Bought %s (x%g Luck) for %s coins!", pickName, pickInfo.Luck, Util.formatShort(pickInfo.Price)), CONST.RARITY_COLORS.Resume)
-                    task.delay(0.5, RodSys.recheckBestRod)
-                end
-            end
-        end
+    if pr.AutoBuyBetterRod then
+        spendable = Extras.buyBestShopGear("RodConfig", "Rods", State.RodData.rods, Remotes.BuyRod, spendable, "Rod", RodSys.recheckBestRod)
     end
-
-    if pr.AutoBuyBetterBait and Remotes.BuyBait and Remotes.BuyBait.Parent then
-        local bc = Cfg.get("BaitConfig")
-        if bc and type(bc.Baits) == "table" then
-            local ownedMap = {}
-            local bestOwnedLuck = 0
-            for _, bn in ipairs(State.RodData.baits or {}) do
-                ownedMap[bn] = true
-                local info = bc.get and bc.get(bn)
-                if info and tonumber(info.Luck) and tonumber(info.Luck) > bestOwnedLuck then
-                    bestOwnedLuck = tonumber(info.Luck)
-                end
-            end
-
-            local pickName, pickInfo = nil, nil
-            for bName, info in pairs(bc.Baits) do
-                if type(info) == "table" and info.Access == "Shop" and not ownedMap[bName] then
-                    local price = tonumber(info.Price) or math.huge
-                    local luck = tonumber(info.Luck) or 0
-                    if spendable >= price and luck > bestOwnedLuck then
-                        if not pickInfo or luck > (tonumber(pickInfo.Luck) or 0) then
-                            pickName = bName
-                            pickInfo = info
-                        end
-                    end
-                end
-            end
-
-            if pickName and pickInfo then
-                local okB, resB = pcall(function()
-                    return Remotes.BuyBait:InvokeServer(pickName)
-                end)
-                if okB and resB then
-                    Monitor.refreshState()
-                    Quests.notify("Bait Purchased!", string.format("Bought %s (+%g Luck) for %s coins!", pickName, pickInfo.Luck, Util.formatShort(pickInfo.Price)), CONST.RARITY_COLORS.Resume)
-                    task.delay(0.5, RodSys.checkBestBait)
-                end
-            end
-        end
+    if pr.AutoBuyBetterBait then
+        Extras.buyBestShopGear("BaitConfig", "Baits", State.RodData.baits, Remotes.BuyBait, spendable, "Bait", RodSys.checkBestBait)
     end
 end
 
@@ -5438,8 +5275,7 @@ function Extras.checkAscend(isManual)
         return false
     end
     local ascCfg = Cfg.get("RodAscensionConfig")
-    local getEnhRem = Remotes.GetEnhanceState
-    local ascRem = Remotes.AscendRod
+    local getEnhRem, ascRem = Remotes.GetEnhanceState, Remotes.AscendRod
     if not ascCfg or not getEnhRem or not getEnhRem.Parent or not ascRem or not ascRem.Parent then
         if isManual and UI.Window then
             UI.Window:Notify({ title = "Ascension", content = "Ascension remotes not ready yet.", duration = 3 })
@@ -5479,8 +5315,7 @@ function Extras.checkAscend(isManual)
         return false
     end
 
-    local vHave = math.max(0, math.floor(tonumber(LocalPlayer:GetAttribute("VerdantCrystals")) or 0))
-    local vUse = math.clamp(vHave, 0, tonumber(ascCfg.MaxCrystals) or 10)
+    local vUse = math.clamp(math.max(0, math.floor(tonumber(LocalPlayer:GetAttribute("VerdantCrystals")) or 0)), 0, tonumber(ascCfg.MaxCrystals) or 10)
     local coinCost = ascCfg.discounted(baseCost, vUse)
     local needTix = (ascCfg.ticketsFor and ascCfg.ticketsFor(nextLv)) or 1
     local needAz = (ascCfg.azureFor and ascCfg.azureFor(nextLv)) or 0
@@ -5534,13 +5369,12 @@ function Extras.checkAscend(isManual)
             return ascRem:InvokeServer(rodName, curAsc, vUse)
         end)
 
-        local savedCF = nil
-        local hopped = false
+        local savedCF, hopped = nil, false
         if okA and resA == false and payloadA == "TooFar" then
             local kCF = Util.findNpcCFrame("Kapten Saujana", Cache, "KaptenCFrame")
             if kCF then
                 savedCF = Coordinator.getResumeCFrame(hrp.CFrame)
-                if Util.stealthTeleport(kCF * CFrame.new(0, 0, -4), kCF.Position, 0) then
+                if Util.stealthTeleport(kCF * CFrame.new(0, 0, -4), kCF.Position, 0, { forceMorph = true }) then
                     hopped = true
                     okA, resA, payloadA = pcall(function()
                         return ascRem:InvokeServer(rodName, curAsc, vUse)
@@ -5559,13 +5393,13 @@ function Extras.checkAscend(isManual)
         end
 
         if hopped and savedCF and char.Parent and hrp.Parent then
-            Util.stealthTeleport(savedCF, nil, 0.35)
+            Util.stealthTeleport(savedCF, nil, 0.35, { noMorph = true })
         end
     end)
     pr.IsRollingEnhance = false
     Water.refresh(false, true)
     if RodSys.canAutoEquip() then
-        task.delay(0.2, RodSys.equip)
+        task.delay(0.15, RodSys.equip)
     end
     return ascended
 end
@@ -5577,10 +5411,7 @@ function Extras.rollEnhanceToTarget()
     end
 
     local enhCfg = Cfg.get("RodEnhanceConfig")
-    local getEnhRem = Remotes.GetEnhanceState
-    local enhRem = Remotes.EnhanceRod
-    local rerollRem = Remotes.RerollEnhance
-    local resolveRem = Remotes.ResolveEnhance
+    local getEnhRem, enhRem, rerollRem, resolveRem = Remotes.GetEnhanceState, Remotes.EnhanceRod, Remotes.RerollEnhance, Remotes.ResolveEnhance
     if not enhCfg or not getEnhRem or not getEnhRem.Parent or not rerollRem or not rerollRem.Parent or not resolveRem or not resolveRem.Parent then
         if UI.Window then
             UI.Window:Notify({ title = "Enhance Roller", content = "Enhance remotes not ready yet.", duration = 3 })
@@ -5602,12 +5433,10 @@ function Extras.rollEnhanceToTarget()
     end
 
     pr.IsRollingEnhance = true
-    local rollsDone = 0
-    local stopReason = ""
+    local rollsDone, stopReason = 0, ""
 
     pcall(function()
         Util.waitIdleCast()
-
         local char = LocalPlayer.Character
         local hrp = char and char:FindFirstChild("HumanoidRootPart")
         local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -5616,8 +5445,7 @@ function Extras.rollEnhanceToTarget()
             return
         end
 
-        local savedCF = nil
-        local hopped = false
+        local savedCF, hopped = nil, false
         local function moveToKapten()
             if hopped then
                 return true
@@ -5628,7 +5456,7 @@ function Extras.rollEnhanceToTarget()
                 return false
             end
             savedCF = Coordinator.getResumeCFrame(hrp.CFrame)
-            if Util.stealthTeleport(kCF * CFrame.new(0, 0, -4), kCF.Position, 0) then
+            if Util.stealthTeleport(kCF * CFrame.new(0, 0, -4), kCF.Position, 0, { forceMorph = true }) then
                 hopped = true
                 return true
             end
@@ -5649,12 +5477,10 @@ function Extras.rollEnhanceToTarget()
             local okD, resD = pcall(function()
                 return resolveRem:InvokeServer(dec)
             end)
-            if okD and resD == false then
-                if moveToKapten() then
-                    pcall(function()
-                        resolveRem:InvokeServer(dec)
-                    end)
-                end
+            if okD and resD == false and moveToKapten() then
+                pcall(function()
+                    resolveRem:InvokeServer(dec)
+                end)
             end
             okS, st = pcall(function()
                 return getEnhRem:InvokeServer()
@@ -5671,19 +5497,16 @@ function Extras.rollEnhanceToTarget()
             return
         end
 
-        local curIds = (rInfo and type(rInfo.ids) == "table" and rInfo.ids) or {}
-        local curId = curIds[slotIdx]
+        local curId = ((rInfo and type(rInfo.ids) == "table" and rInfo.ids) or {})[slotIdx]
         if rankOf(curId) >= targetRank then
             stopReason = string.format("Slot %d already has %s!", slotIdx, tostring(curId))
             return
         end
 
         if not curId and enhRem and enhRem.Parent then
-            local tix = tonumber(st.tickets) or 0
             local fishUid, useTix = nil, false
-            if tix > 0 then
-                fishUid = -1
-                useTix = true
+            if (tonumber(st.tickets) or 0) > 0 then
+                fishUid, useTix = -1, true
             elseif pr.AllowFishForEnhance and Remotes.GetFish and Remotes.GetFish.Parent then
                 local okF, fList = pcall(function()
                     return Remotes.GetFish:InvokeServer()
@@ -5704,12 +5527,10 @@ function Extras.rollEnhanceToTarget()
                 local okE, resE, payE = pcall(function()
                     return enhRem:InvokeServer(fishUid, rodName, slotIdx, blessCode, useTix, nil)
                 end)
-                if okE and resE == false and payE == "TooFar" then
-                    if moveToKapten() then
-                        okE, resE, payE = pcall(function()
-                            return enhRem:InvokeServer(fishUid, rodName, slotIdx, blessCode, useTix, nil)
-                        end)
-                    end
+                if okE and resE == false and payE == "TooFar" and moveToKapten() then
+                    okE, resE, payE = pcall(function()
+                        return enhRem:InvokeServer(fishUid, rodName, slotIdx, blessCode, useTix, nil)
+                    end)
                 end
                 if okE and resE and type(payE) == "table" then
                     rollsDone += 1
@@ -5742,12 +5563,10 @@ function Extras.rollEnhanceToTarget()
             local okR, resR, payR = pcall(function()
                 return rerollRem:InvokeServer(rodName, slotIdx, price)
             end)
-            if okR and resR == false and payR == "TooFar" then
-                if moveToKapten() then
-                    okR, resR, payR = pcall(function()
-                        return rerollRem:InvokeServer(rodName, slotIdx, price)
-                    end)
-                end
+            if okR and resR == false and payR == "TooFar" and moveToKapten() then
+                okR, resR, payR = pcall(function()
+                    return rerollRem:InvokeServer(rodName, slotIdx, price)
+                end)
             end
 
             if okR and resR and type(payR) == "table" then
@@ -5756,9 +5575,8 @@ function Extras.rollEnhanceToTarget()
                 local newId = payR.id
                 local keepNew = rankOf(newId) > rankOf(curId) or rankOf(newId) >= targetRank
                 if payR.applied == false then
-                    local dec = keepNew and "replace" or "keep"
                     local okD, resD = pcall(function()
-                        return resolveRem:InvokeServer(dec)
+                        return resolveRem:InvokeServer(keepNew and "replace" or "keep")
                     end)
                     if okD and resD and keepNew then
                         curId = newId
@@ -5766,7 +5584,7 @@ function Extras.rollEnhanceToTarget()
                 elseif keepNew then
                     curId = newId
                 end
-                task.wait(0.25)
+                task.wait(0.2)
             else
                 local err = tostring(okR and payR or "Reroll error")
                 if err == "PriceChanged" then
@@ -5783,13 +5601,13 @@ function Extras.rollEnhanceToTarget()
         end
 
         if hopped and savedCF and char.Parent and hrp.Parent then
-            Util.stealthTeleport(savedCF, nil, 0.35)
+            Util.stealthTeleport(savedCF, nil, 0.35, { noMorph = true })
         end
 
         if rankOf(curId) >= targetRank then
             stopReason = string.format("Hit %s on %s Slot %d!", tostring(curId), rodName, slotIdx)
         elseif stopReason == "" then
-            stopReason = string.format("Stopped at %s after %d roll(s)", tostring(curId or "-"), rollsDone)
+            stopReason = string.format("Stopped at %s after %d roll(s)", tostring(curId or "N/A"), rollsDone)
         end
     end)
 
@@ -5797,7 +5615,7 @@ function Extras.rollEnhanceToTarget()
     Monitor.refreshState()
     Water.refresh(false, true)
     if RodSys.canAutoEquip() then
-        task.delay(0.2, RodSys.equip)
+        task.delay(0.15, RodSys.equip)
     end
     if stopReason ~= "" then
         Quests.notify("Enhance Roller", stopReason, CONST.RARITY_COLORS.Magnet)
@@ -5808,8 +5626,7 @@ function Extras.collectPyrostones()
     if State.InAfkServer or Util.isActionLocked() or State.Extras.IsBusy then
         return
     end
-    local curLvl = tonumber(LocalPlayer:GetAttribute("Level")) or 0
-    if curLvl < 150 then
+    if (tonumber(LocalPlayer:GetAttribute("Level")) or 0) < 150 then
         if UI.Window then
             UI.Window:Notify({ title = "Pyrostones Locked", content = "Crimson Volcano requires Level 150+.", duration = 3 })
         end
@@ -5828,112 +5645,51 @@ function Extras.collectPyrostones()
 
     pcall(function()
         Util.waitIdleCast()
-        local char = LocalPlayer.Character
-        local hrp = char and char:FindFirstChild("HumanoidRootPart")
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if not char or not hrp or not hum or hum.Health <= 0 then
-            return
-        end
-
-        local savedCF = Coordinator.getResumeCFrame(hrp.CFrame)
-        if LocalPlayer:GetAttribute("CrimsonStarted") ~= true and Remotes.CrimsonAction and Remotes.CrimsonAction.Parent then
-            local aCF = Util.findNpcCFrame("Audy Valtheris", Cache, "AudyCFrame")
-            if aCF then
-                Util.stealthTeleport(aCF * CFrame.new(0, 0, -4), aCF.Position, 0)
-                pcall(function()
-                    Remotes.CrimsonAction:InvokeServer("Start", nil)
-                end)
-                task.wait(0.4)
-            end
-        end
-
-        local thalFolder = workspace:FindFirstChild("THALVYRA")
-        local pyroFolder = thalFolder and thalFolder:FindFirstChild("Pyrostones")
-        if not pyroFolder then
-            Util.stealthTeleport(savedCF, nil, 0.35)
-            return
-        end
-
-        local taken = {}
-        for v in string.gmatch(tostring(LocalPlayer:GetAttribute("CrimsonTaken") or ""), "[^,]+") do
-            taken[tonumber(v) or v] = true
-        end
-
-        local targets = {}
-        local seen = {}
-        for _, ch in ipairs(pyroFolder:GetChildren()) do
-            if ch:IsA("BasePart") then
-                local id = ch:GetAttribute("PyroId")
-                if id and not taken[id] and not seen[id] then
-                    seen[id] = true
-                    table.insert(targets, { id = id, pos = ch.Position, part = ch })
-                end
-            end
-        end
-        for k, v in pairs(pyroFolder:GetAttributes()) do
-            local idNum = tonumber(string.match(k, "^Pos(%d+)$"))
-            if idNum and typeof(v) == "Vector3" and not taken[idNum] and not seen[idNum] then
-                seen[idNum] = true
-                table.insert(targets, { id = idNum, pos = v, part = nil })
-            end
-        end
-
-        local firePromptFn = Util.getExecutorFunc("fireproximityprompt")
-        for _, item in ipairs(targets) do
-            if not State.Monitor.Active or State.InAfkServer or not char.Parent or not hrp.Parent then
-                break
-            end
-            if Util.stealthTeleport(CFrame.new(item.pos + Vector3.new(0, 3, 0)), item.pos, 0) then
-                local part = item.part
-                if not part or not part.Parent then
-                    for _, ch in ipairs(pyroFolder:GetChildren()) do
-                        if ch:IsA("BasePart") and ch:GetAttribute("PyroId") == item.id then
-                            part = ch
-                            break
-                        end
-                    end
-                end
-                local prompt = part and part:FindFirstChildWhichIsA("ProximityPrompt", true)
-                if prompt then
-                    prompt.Enabled = true
-                    if firePromptFn then
+        collected = Quests.collectWorldNodes({
+            getFolder = function()
+                local t = workspace:FindFirstChild("THALVYRA")
+                return t and t:FindFirstChild("Pyrostones")
+            end,
+            takenAttr = "CrimsonTaken",
+            idAttr = "PyroId",
+            posAttrPattern = "^Pos(%d+)$",
+            matchChild = function(ch)
+                return ch:IsA("BasePart")
+            end,
+            posOfChild = function(ch)
+                return ch.Position
+            end,
+            beforeStart = function()
+                if LocalPlayer:GetAttribute("CrimsonStarted") ~= true and Remotes.CrimsonAction and Remotes.CrimsonAction.Parent then
+                    local aCF = Util.findNpcCFrame("Audy Valtheris", Cache, "AudyCFrame")
+                    if aCF then
+                        Util.stealthTeleport(aCF * CFrame.new(0, 0, -4), aCF.Position, 0, { fast = true, forceMorph = true })
                         pcall(function()
-                            firePromptFn(prompt)
+                            Remotes.CrimsonAction:InvokeServer("Start", nil)
                         end)
                         task.wait(0.25)
                     end
-                    if not string.find("," .. tostring(LocalPlayer:GetAttribute("CrimsonTaken") or "") .. ",", "," .. tostring(item.id) .. ",", 1, true) then
-                        pcall(function()
-                            prompt:InputHoldBegin()
-                        end)
-                        task.wait((tonumber(prompt.HoldDuration) or 0.5) + 0.18)
-                        pcall(function()
-                            prompt:InputHoldEnd()
-                        end)
-                    end
-                    collected += 1
                 end
-            end
-        end
-
-        if (tonumber(LocalPlayer:GetAttribute("CrimsonStones")) or 0) >= 10 and Remotes.CrimsonAction and Remotes.CrimsonAction.Parent then
-            local aCF = Util.findNpcCFrame("Audy Valtheris", Cache, "AudyCFrame")
-            if aCF then
-                Util.stealthTeleport(aCF * CFrame.new(0, 0, -4), aCF.Position, 0)
-                pcall(function()
-                    Remotes.CrimsonAction:InvokeServer("Deliver", nil)
-                end)
-                task.wait(0.2)
-            end
-        end
-
-        Util.stealthTeleport(savedCF, nil, 0.35)
+            end,
+            afterCollect = function()
+                if (tonumber(LocalPlayer:GetAttribute("CrimsonStones")) or 0) >= 10 and Remotes.CrimsonAction and Remotes.CrimsonAction.Parent then
+                    local aCF = Util.findNpcCFrame("Audy Valtheris", Cache, "AudyCFrame")
+                    if aCF then
+                        Util.stealthTeleport(aCF * CFrame.new(0, 0, -4), aCF.Position, 0, { fast = true, noMorph = true })
+                        pcall(function()
+                            Remotes.CrimsonAction:InvokeServer("Deliver", nil)
+                        end)
+                        task.wait(0.15)
+                    end
+                end
+            end,
+        })
     end)
 
     State.Extras.IsBusy = false
     Water.refresh(false, true)
     if RodSys.canAutoEquip() then
-        task.delay(0.2, RodSys.equip)
+        task.delay(0.15, RodSys.equip)
     end
     if UI.Window then
         UI.Window:Notify({ title = "Pyrostones Helper", content = string.format("Collected %d Pyrostone(s)! Total: %d/10", collected, tonumber(LocalPlayer:GetAttribute("CrimsonStones")) or 0), duration = 4 })
@@ -5963,114 +5719,52 @@ function Extras.collectSoreJewels()
 
     pcall(function()
         Util.waitIdleCast()
-        local char = LocalPlayer.Character
-        local hrp = char and char:FindFirstChild("HumanoidRootPart")
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if not char or not hrp or not hum or hum.Health <= 0 then
-            return
-        end
-
-        local savedCF = Coordinator.getResumeCFrame(hrp.CFrame)
-        if LocalPlayer:GetAttribute("SoreJewelStarted") ~= true and Remotes.SoreKrakenQuest and Remotes.SoreKrakenQuest.Parent then
-            local rCF = Util.findNpcCFrame("Sorealist Ryota", Cache, "RyotaCFrame")
-            if rCF then
-                Util.stealthTeleport(rCF * CFrame.new(0, 0, -4), rCF.Position, 0)
-                pcall(function()
-                    Remotes.SoreKrakenQuest:InvokeServer("StartJewels", nil)
-                end)
-                task.wait(0.4)
-            end
-        end
-
-        local skFolder = workspace:FindFirstChild("SORE KRAKEN")
-        local jFolder = skFolder and skFolder:FindFirstChild("SoreJewellery")
-        if not jFolder then
-            Util.stealthTeleport(savedCF, nil, 0.35)
-            return
-        end
-
-        local taken = {}
-        for v in string.gmatch(tostring(LocalPlayer:GetAttribute("SoreJewelTaken") or ""), "[^,]+") do
-            taken[tonumber(v) or v] = true
-        end
-
-        local targets = {}
-        local seen = {}
-        for _, ch in ipairs(jFolder:GetChildren()) do
-            if ch:IsA("Model") then
-                local id = ch:GetAttribute("JewelId")
-                if id and not taken[id] and not seen[id] then
-                    seen[id] = true
-                    local hitPart = ch:FindFirstChild("JewelHit")
-                    local pos = (hitPart and hitPart:IsA("BasePart")) and hitPart.Position or ch:GetPivot().Position
-                    table.insert(targets, { id = id, pos = pos, model = ch })
-                end
-            end
-        end
-        for k, v in pairs(jFolder:GetAttributes()) do
-            local idNum = tonumber(string.match(k, "^Pos(%d+)$"))
-            if idNum and typeof(v) == "Vector3" and not taken[idNum] and not seen[idNum] then
-                seen[idNum] = true
-                table.insert(targets, { id = idNum, pos = v, model = nil })
-            end
-        end
-
-        local firePromptFn = Util.getExecutorFunc("fireproximityprompt")
-        for _, item in ipairs(targets) do
-            if not State.Monitor.Active or State.InAfkServer or not char.Parent or not hrp.Parent then
-                break
-            end
-            if Util.stealthTeleport(CFrame.new(item.pos + Vector3.new(0, 3, 0)), item.pos, 0) then
-                local mdl = item.model
-                if not mdl or not mdl.Parent then
-                    for _, ch in ipairs(jFolder:GetChildren()) do
-                        if ch:GetAttribute("JewelId") == item.id then
-                            mdl = ch
-                            break
-                        end
-                    end
-                end
-                local prompt = mdl and mdl:FindFirstChildWhichIsA("ProximityPrompt", true)
-                if prompt then
-                    prompt.Enabled = true
-                    if firePromptFn then
+        collected = Quests.collectWorldNodes({
+            getFolder = function()
+                local sk = workspace:FindFirstChild("SORE KRAKEN")
+                return sk and sk:FindFirstChild("SoreJewellery")
+            end,
+            takenAttr = "SoreJewelTaken",
+            idAttr = "JewelId",
+            posAttrPattern = "^Pos(%d+)$",
+            matchChild = function(ch)
+                return ch:IsA("Model")
+            end,
+            posOfChild = function(ch)
+                local hp = ch:FindFirstChild("JewelHit")
+                return (hp and hp:IsA("BasePart")) and hp.Position or ch:GetPivot().Position
+            end,
+            beforeStart = function()
+                if LocalPlayer:GetAttribute("SoreJewelStarted") ~= true and Remotes.SoreKrakenQuest and Remotes.SoreKrakenQuest.Parent then
+                    local rCF = Util.findNpcCFrame("Sorealist Ryota", Cache, "RyotaCFrame")
+                    if rCF then
+                        Util.stealthTeleport(rCF * CFrame.new(0, 0, -4), rCF.Position, 0, { fast = true, forceMorph = true })
                         pcall(function()
-                            firePromptFn(prompt)
+                            Remotes.SoreKrakenQuest:InvokeServer("StartJewels", nil)
                         end)
                         task.wait(0.25)
                     end
-                    if not string.find("," .. tostring(LocalPlayer:GetAttribute("SoreJewelTaken") or "") .. ",", "," .. tostring(item.id) .. ",", 1, true) then
-                        pcall(function()
-                            prompt:InputHoldBegin()
-                        end)
-                        task.wait((tonumber(prompt.HoldDuration) or 0.5) + 0.18)
-                        pcall(function()
-                            prompt:InputHoldEnd()
-                        end)
-                    end
-                    collected += 1
                 end
-            end
-        end
-
-        if (tonumber(LocalPlayer:GetAttribute("SoreJewels")) or 0) >= 12 and Remotes.SoreKrakenQuest and Remotes.SoreKrakenQuest.Parent then
-            local rCF = Util.findNpcCFrame("Sorealist Ryota", Cache, "RyotaCFrame")
-            if rCF then
-                Util.stealthTeleport(rCF * CFrame.new(0, 0, -4), rCF.Position, 0)
-                pcall(function()
-                    Remotes.SoreKrakenQuest:InvokeServer("DeliverJewels", nil)
-                end)
-                task.wait(0.2)
-            end
-        end
-
-        Util.stealthTeleport(savedCF, nil, 0.35)
+            end,
+            afterCollect = function()
+                if (tonumber(LocalPlayer:GetAttribute("SoreJewels")) or 0) >= 12 and Remotes.SoreKrakenQuest and Remotes.SoreKrakenQuest.Parent then
+                    local rCF = Util.findNpcCFrame("Sorealist Ryota", Cache, "RyotaCFrame")
+                    if rCF then
+                        Util.stealthTeleport(rCF * CFrame.new(0, 0, -4), rCF.Position, 0, { fast = true, noMorph = true })
+                        pcall(function()
+                            Remotes.SoreKrakenQuest:InvokeServer("DeliverJewels", nil)
+                        end)
+                        task.wait(0.15)
+                    end
+                end
+            end,
+        })
     end)
 
     State.Extras.IsBusy = false
     Water.refresh(false, true)
     if RodSys.canAutoEquip() then
-        task.delay(0.2, RodSys.equip)
+        task.delay(0.15, RodSys.equip)
     end
     if UI.Window then
         UI.Window:Notify({ title = "Sore Jewellery Helper", content = string.format("Collected %d Jewel(s)! Total: %d/12", collected, tonumber(LocalPlayer:GetAttribute("SoreJewels")) or 0), duration = 4 })
@@ -6083,9 +5777,7 @@ function Primordial.isSpotActive(spot)
 
     local cfg = Cfg.get(spot.CfgName)
     if cfg and type(cfg.isActive) == "function" then
-        local okA, res = pcall(function()
-            return cfg.isActive(nowEp)
-        end)
+        local okA, res = pcall(cfg.isActive, nowEp)
         if okA and res == true then
             active = true
         end
@@ -6094,9 +5786,7 @@ function Primordial.isSpotActive(spot)
     if not active then
         local stMod = Cfg.sharedMod(spot.StateName)
         if stMod and type(stMod.isActive) == "function" then
-            local okS, resS = pcall(function()
-                return stMod.isActive()
-            end)
+            local okS, resS = pcall(stMod.isActive)
             if okS and resS == true then
                 active = true
             end
@@ -6108,9 +5798,7 @@ function Primordial.isSpotActive(spot)
     end
 
     if active then
-        if not State.Primordial.ActivatedAt[spot.Key] then
-            State.Primordial.ActivatedAt[spot.Key] = os.clock()
-        end
+        State.Primordial.ActivatedAt[spot.Key] = State.Primordial.ActivatedAt[spot.Key] or os.clock()
     else
         State.Primordial.ActivatedAt[spot.Key] = nil
         State.Primordial.NotifUntil[spot.Key] = nil
@@ -6126,16 +5814,12 @@ function Primordial.isRodValidForSpot(rodName, cfg, spot)
         return true
     end
     if type(cfg.rodAllowed) == "function" then
-        local okR, allowed = pcall(function()
-            return cfg.rodAllowed(rodName)
-        end)
+        local okR, allowed = pcall(cfg.rodAllowed, rodName)
         if okR and not allowed then
             return false
         end
-    elseif rInfo then
-        if rInfo.MaxRarity ~= "Supremacy" or (tonumber(rInfo.Luck) or 0) < 8 then
-            return false
-        end
+    elseif rInfo and (rInfo.MaxRarity ~= "Supremacy" or (tonumber(rInfo.Luck) or 0) < 8) then
+        return false
     end
     if rInfo and spot.MinKg and (tonumber(rInfo.MaxKg) or 0) < spot.MinKg then
         return false
@@ -6152,11 +5836,8 @@ function Primordial.hasEligibleRod(cfg, spot)
     local bp = LocalPlayer:FindFirstChild("Backpack")
     if bp then
         for _, item in ipairs(bp:GetChildren()) do
-            if RodSys.isRod(item) then
-                local rn = item:GetAttribute("RodName") or item.Name
-                if Primordial.isRodValidForSpot(rn, cfg, spot) then
-                    return true
-                end
+            if RodSys.isRod(item) and Primordial.isRodValidForSpot(item:GetAttribute("RodName") or item.Name, cfg, spot) then
+                return true
             end
         end
     end
@@ -6165,11 +5846,9 @@ function Primordial.hasEligibleRod(cfg, spot)
         for _, entry in ipairs(rcCont:GetChildren()) do
             if entry:IsA("GuiObject") and entry.Visible then
                 local lower = string.lower(entry.Name)
-                if lower ~= "template" and lower ~= "example" and lower ~= "placeholder" then
-                    local rName = entry:GetAttribute("RodName") or entry.Name
-                    if Primordial.isRodValidForSpot(rName, cfg, spot) then
-                        return true
-                    end
+                if lower ~= "template" and lower ~= "example" and lower ~= "placeholder"
+                    and Primordial.isRodValidForSpot(entry:GetAttribute("RodName") or entry.Name, cfg, spot) then
+                    return true
                 end
             end
         end
@@ -6181,29 +5860,20 @@ function Primordial.isSpotEligible(spot, curLvl, gear)
     if State.Primordial.BlockedUntil[spot.Key] and os.clock() < State.Primordial.BlockedUntil[spot.Key] then
         return false, "Snapback cooldown"
     end
-
     local cfg = Cfg.get(spot.CfgName)
     if not cfg then
         return false, "Config loading"
     end
-
-    if State.Primordial.CheckUnlocks and spot.UnlockAttr then
-        if LocalPlayer:GetAttribute(spot.UnlockAttr) ~= true then
-            return false, "Not Unlocked"
-        end
+    if State.Primordial.CheckUnlocks and spot.UnlockAttr and LocalPlayer:GetAttribute(spot.UnlockAttr) ~= true then
+        return false, "Not Unlocked"
     end
-
     local reqLvl = tonumber(cfg.RequireLevel) or 0
     if curLvl and curLvl < reqLvl then
         return false, "Need Lv." .. reqLvl
     end
-
-    if not Primordial.isRodValidForSpot(gear.RodName, cfg, spot) then
-        if not Primordial.hasEligibleRod(cfg, spot) then
-            return false, "Need Stronger Rod"
-        end
+    if not Primordial.isRodValidForSpot(gear.RodName, cfg, spot) and not Primordial.hasEligibleRod(cfg, spot) then
+        return false, "Need Stronger Rod"
     end
-
     return true, "Eligible"
 end
 
@@ -6214,11 +5884,8 @@ function Primordial.pickBestEvent()
 
     for _, key in ipairs(CONST.PRIMORDIAL_ORDER) do
         local spot = CONST.PRIMORDIAL_SPOTS[key]
-        if Primordial.isSpotActive(spot) then
-            local okElig = Primordial.isSpotEligible(spot, curLvl, gear)
-            if okElig then
-                table.insert(candidates, spot)
-            end
+        if Primordial.isSpotActive(spot) and Primordial.isSpotEligible(spot, curLvl, gear) then
+            table.insert(candidates, spot)
         end
     end
 
@@ -6228,8 +5895,7 @@ function Primordial.pickBestEvent()
 
     table.sort(candidates, function(a, b)
         if State.Primordial.PriorityMode == "Newest First" then
-            local tA = State.Primordial.ActivatedAt[a.Key] or 0
-            local tB = State.Primordial.ActivatedAt[b.Key] or 0
+            local tA, tB = State.Primordial.ActivatedAt[a.Key] or 0, State.Primordial.ActivatedAt[b.Key] or 0
             if tA ~= tB then
                 return tA > tB
             end
@@ -6255,7 +5921,6 @@ function Primordial.bindNotifUI(gui)
     if not matchedKey or not gui:IsA("LayerCollector") then
         return
     end
-
     local function onEnabled()
         if gui.Enabled then
             State.Primordial.NotifUntil[matchedKey] = os.clock() + 60
@@ -6265,7 +5930,6 @@ function Primordial.bindNotifUI(gui)
             end
         end
     end
-
     table.insert(Conns.PrimNotif, gui:GetPropertyChangedSignal("Enabled"):Connect(onEnabled))
     if gui.Enabled then
         onEnabled()
@@ -6276,20 +5940,17 @@ function Galatama.getLiveInfo()
     local gState = tostring(Svc.ReplicatedStorage:GetAttribute("GalaState") or "Idle")
     local gArea = tostring(Svc.ReplicatedStorage:GetAttribute("GalaArea") or "")
     local gMode = tostring(Svc.ReplicatedStorage:GetAttribute("GalaMode") or "")
-    local gStartsAt = tonumber(Svc.ReplicatedStorage:GetAttribute("GalaStartsAt")) or 0
     local gEndsAt = tonumber(Svc.ReplicatedStorage:GetAttribute("GalaEndsAt")) or 0
-    local gScale = tonumber(Svc.ReplicatedStorage:GetAttribute("GalaPrizeScale")) or 1
     local nowEp = Util.serverNow()
-    local isLive = (gState == "Live" and gArea ~= "" and (gEndsAt <= 0 or nowEp < gEndsAt))
     return {
         State = gState,
         Area = gArea,
         Mode = gMode,
-        StartsAt = gStartsAt,
+        StartsAt = tonumber(Svc.ReplicatedStorage:GetAttribute("GalaStartsAt")) or 0,
         EndsAt = gEndsAt,
         LeftSec = math.max(0, gEndsAt - nowEp),
-        PrizeScale = gScale,
-        IsLive = isLive,
+        PrizeScale = tonumber(Svc.ReplicatedStorage:GetAttribute("GalaPrizeScale")) or 1,
+        IsLive = (gState == "Live" and gArea ~= "" and (gEndsAt <= 0 or nowEp < gEndsAt)),
     }
 end
 
@@ -6299,9 +5960,7 @@ function Galatama.getBox(areaName)
     end
     local locCfg = Cfg.get("LocationConfig")
     if locCfg and type(locCfg.box) == "function" then
-        local okB, box = pcall(function()
-            return locCfg.box(areaName)
-        end)
+        local okB, box = pcall(locCfg.box, areaName)
         if okB and typeof(box) == "Instance" and box:IsA("BasePart") then
             return box
         end
@@ -6313,10 +5972,7 @@ function Galatama.getBox(areaName)
     end
     local locFolder = workspace:FindFirstChild("Location")
     local wsBox = (locFolder and locFolder:FindFirstChild(areaName)) or workspace:FindFirstChild(areaName, true)
-    if wsBox and wsBox:IsA("BasePart") then
-        return wsBox
-    end
-    return nil
+    return (wsBox and wsBox:IsA("BasePart")) and wsBox or nil
 end
 
 function Galatama.isInsideBox(box, pos)
@@ -6325,9 +5981,7 @@ function Galatama.isInsideBox(box, pos)
     end
     local locCfg = Cfg.get("LocationConfig")
     if locCfg and type(locCfg.inside) == "function" then
-        local okI, res = pcall(function()
-            return locCfg.inside(box, pos)
-        end)
+        local okI, res = pcall(locCfg.inside, box, pos)
         if okI then
             return res == true
         end
@@ -6346,8 +6000,7 @@ function Galatama.getPlayerCount(areaName, box)
 
     if box then
         for _, plr in ipairs(Svc.Players:GetPlayers()) do
-            local pLvl = tonumber(plr:GetAttribute("Level")) or 0
-            if pLvl >= minLvl then
+            if (tonumber(plr:GetAttribute("Level")) or 0) >= minLvl then
                 local ch = plr.Character
                 local pHrp = ch and ch:FindFirstChild("HumanoidRootPart")
                 if pHrp and Galatama.isInsideBox(box, pHrp.Position) then
@@ -6356,7 +6009,6 @@ function Galatama.getPlayerCount(areaName, box)
             end
         end
     end
-
     return math.max(boardCount, boxCount)
 end
 
@@ -6400,7 +6052,7 @@ function Galatama.isEligible(areaName)
 end
 
 function Galatama.isReadyToJoin()
-    if not State.Galatama.Enabled then
+    if not State.Galatama.Enabled or State.Galatama.Priority == "Primordial Only" then
         return false
     end
     local info = Galatama.getLiveInfo()
@@ -6415,7 +6067,7 @@ function Galatama.findSafeFishingSpot(areaName, box)
     pcall(function()
         LocalPlayer:RequestStreamAroundAsync(guideCF.Position)
     end)
-    task.wait(0.25)
+    task.wait(0.2)
 
     local exclude = {}
     for _, plr in ipairs(Svc.Players:GetPlayers()) do
@@ -6426,8 +6078,7 @@ function Galatama.findSafeFishingSpot(areaName, box)
 
     local topY = box.Position.Y + (box.Size.Y * 0.5) + 18
     local rayLen = box.Size.Y + 55
-    local maxX = math.min(box.Size.X * 0.42, 90)
-    local maxZ = math.min(box.Size.Z * 0.42, 90)
+    local maxX, maxZ = math.min(box.Size.X * 0.42, 90), math.min(box.Size.Z * 0.42, 90)
 
     local function probeGroundAndWater(worldXZ)
         local params = RaycastParams.new()
@@ -6435,8 +6086,7 @@ function Galatama.findSafeFishingSpot(areaName, box)
         params.FilterDescendantsInstances = exclude
         params.IgnoreWater = false
 
-        local origin = Vector3.new(worldXZ.X, topY, worldXZ.Z)
-        local hit = workspace:Raycast(origin, Vector3.new(0, -rayLen, 0), params)
+        local hit = workspace:Raycast(Vector3.new(worldXZ.X, topY, worldXZ.Z), Vector3.new(0, -rayLen, 0), params)
         if not hit then
             return nil, nil
         end
@@ -6446,10 +6096,7 @@ function Galatama.findSafeFishingSpot(areaName, box)
                 local wHit = Water.findNearestHit(standPos, 30)
                 if wHit then
                     local lookFlat = Vector3.new(wHit.Position.X, standPos.Y, wHit.Position.Z)
-                    if (lookFlat - standPos).Magnitude > 0.2 then
-                        return CFrame.lookAt(standPos, lookFlat), nil
-                    end
-                    return CFrame.new(standPos), nil
+                    return (lookFlat - standPos).Magnitude > 0.2 and CFrame.lookAt(standPos, lookFlat) or CFrame.new(standPos), nil
                 end
                 return nil, CFrame.new(standPos)
             end
@@ -6467,27 +6114,19 @@ function Galatama.findSafeFishingSpot(areaName, box)
         return bestWaterCF
     end
 
-    local step = 18
-    for r = step, math.max(maxX, maxZ), step do
+    for r = 18, math.max(maxX, maxZ), 18 do
         for angIdx = 0, 11 do
             local ang = (angIdx / 12) * math.pi * 2
-            local lx = math.clamp(math.cos(ang) * r, -maxX, maxX)
-            local lz = math.clamp(math.sin(ang) * r, -maxZ, maxZ)
-            local worldPt = (box.CFrame * CFrame.new(lx, 0, lz)).Position
+            local worldPt = (box.CFrame * CFrame.new(math.clamp(math.cos(ang) * r, -maxX, maxX), 0, math.clamp(math.sin(ang) * r, -maxZ, maxZ))).Position
             local wCF, fCF = probeGroundAndWater(worldPt)
             if wCF then
                 return wCF
             end
-            if not bestFallbackCF and fCF then
-                bestFallbackCF = fCF
-            end
+            bestFallbackCF = bestFallbackCF or fCF
         end
     end
 
-    if bestFallbackCF then
-        return bestFallbackCF
-    end
-    return guideCF
+    return bestFallbackCF or guideCF
 end
 
 function Galatama.needsTeleport(areaName, hrp)
@@ -6509,7 +6148,7 @@ function Galatama.getReportLine()
     local g = State.Galatama
     local rankStr = g.MyRank and string.format("#%d/%d", g.MyRank, g.Players) or string.format("Unranked (%d plr)", g.Players)
     local areaStr = g.JoinedArea or (info.Area ~= "" and info.Area or "Galatama")
-    return string.format("Galatama: %s (%s)\n%s • %d caught (%s left)", areaStr, info.Mode ~= "" and info.Mode or "Live", rankStr, g.MyCatches or 0, Util.formatDur(info.LeftSec))
+    return string.format("Galatama: %s (%s)\n%s | %d caught (%s left)", areaStr, info.Mode ~= "" and info.Mode or "Live", rankStr, g.MyCatches or 0, Util.formatDur(info.LeftSec))
 end
 
 function Galatama.onBoard(payload)
@@ -6517,8 +6156,7 @@ function Galatama.onBoard(payload)
         return
     end
     local g = State.Galatama
-    local prevRank = g.MyRank
-    local prevPlayers = g.Players
+    local prevRank, prevPlayers = g.MyRank, g.Players
     g.BoardMode = payload.mode
     g.Players = tonumber(payload.n) or 0
     g.LastBoardAt = os.clock()
@@ -6527,16 +6165,10 @@ function Galatama.onBoard(payload)
         g.MyScore = payload.me.s
         g.MyCatches = tonumber(payload.me.c) or 0
     else
-        g.MyRank = nil
-        g.MyScore = nil
-        g.MyCatches = 0
+        g.MyRank, g.MyScore, g.MyCatches = nil, nil, 0
     end
     if prevRank == nil and g.MyRank ~= nil and g.InEvent and UI.Window then
-        UI.Window:Notify({
-            title = "Galatama Qualified!",
-            content = string.format("Rank #%d / %d (%s)", g.MyRank, g.Players, tostring(g.BoardMode or "Live")),
-            duration = 3,
-        })
+        UI.Window:Notify({ title = "Galatama Qualified!", content = string.format("Rank #%d / %d (%s)", g.MyRank, g.Players, tostring(g.BoardMode or "Live")), duration = 3 })
     end
     if g.Enabled and g.Players ~= prevPlayers then
         task.defer(Coordinator.evaluate)
@@ -6547,10 +6179,8 @@ function Galatama.onNotify(payload)
     if type(payload) ~= "table" then
         return
     end
-    if payload.kind == "start" then
-        if State.Galatama.Enabled then
-            task.defer(Coordinator.evaluate)
-        end
+    if payload.kind == "start" and State.Galatama.Enabled then
+        task.defer(Coordinator.evaluate)
     elseif payload.kind == "fail" or payload.kind == "cancel" then
         State.Galatama.Players = 0
         if State.Galatama.InEvent then
@@ -6579,33 +6209,18 @@ function Galatama.onResult(payload)
         if total < minPlr then
             summary = string.format("Cancelled (%d/%d players)", total, minPlr)
         elseif myRank then
-            local prizeText = myPrize > 0 and ("+" .. Util.formatShort(myPrize) .. " coins") or "No prize"
-            summary = string.format("Rank **#%d / %d** • %s", myRank, total, prizeText)
+            summary = string.format("Rank **#%d / %d** | %s", myRank, total, myPrize > 0 and ("+" .. Util.formatShort(myPrize) .. " coins") or "No prize")
         else
             summary = string.format("Unplaced (%d participants)", total)
         end
 
         if UI.Window then
-            UI.Window:Notify({
-                title = "Galatama Finished (" .. areaStr .. ")",
-                content = summary:gsub("%*%*", ""),
-                duration = 5,
-            })
+            UI.Window:Notify({ title = "Galatama Finished (" .. areaStr .. ")", content = summary:gsub("%*%*", ""), duration = 5 })
         end
-        Webhook.galatamaMagnet(
-            string.format("Galatama Result: %s (%s)", areaStr, modeStr),
-            summary,
-            CONST.RARITY_COLORS.Galatama
-        )
+        Webhook.galatamaMagnet(string.format("Galatama Result: %s (%s)", areaStr, modeStr), summary, CONST.RARITY_COLORS.Galatama)
     end
 
-    g.InEvent = false
-    g.JoinedArea = nil
-    g.JoinedAt = 0
-    g.MyRank = nil
-    g.MyScore = nil
-    g.MyCatches = 0
-    g.Players = 0
+    g.InEvent, g.JoinedArea, g.JoinedAt, g.MyRank, g.MyScore, g.MyCatches, g.Players = false, nil, 0, nil, nil, 0, 0
     Util.updateStatusTag()
     task.delay(0.5, Coordinator.evaluate)
 end
@@ -6623,18 +6238,16 @@ function Magnet.getStatusSummary()
     local amCnt = math.floor(tonumber(LocalPlayer:GetAttribute("AmethystCrystals")) or 0)
 
     if lv <= 0 then
-        return string.format("Locked (Tono Lv.90) • Crystals V:%d A:%d Am:%d", vCnt, aCnt, amCnt)
+        return string.format("Locked (Tono Lv.90) | Crystals V:%d A:%d Am:%d", vCnt, aCnt, amCnt)
     end
     local mult = 1
     if cfg and type(cfg.magnetMult) == "function" then
-        local okM, mVal = pcall(function()
-            return cfg.magnetMult(lv)
-        end)
+        local okM, mVal = pcall(cfg.magnetMult, lv)
         if okM and tonumber(mVal) then
             mult = tonumber(mVal)
         end
     end
-    return string.format("Lv.%d/%d (%.2fx) • Crystals V:%d A:%d Am:%d", lv, maxLv, mult, vCnt, aCnt, amCnt)
+    return string.format("Lv.%d/%d (%.2fx) | Crystals V:%d A:%d Am:%d", lv, maxLv, mult, vCnt, aCnt, amCnt)
 end
 
 function Magnet.isRodValidForCrystal(rodName)
@@ -6645,9 +6258,7 @@ function Magnet.isRodValidForCrystal(rodName)
     end
     local celCfg = Cfg.get("CelestraConfig")
     if celCfg and type(celCfg.rodAllowed) == "function" then
-        local okR, allowed = pcall(function()
-            return celCfg.rodAllowed(rodName)
-        end)
+        local okR, allowed = pcall(celCfg.rodAllowed, rodName)
         if okR then
             return allowed == true
         end
@@ -6664,18 +6275,14 @@ function Magnet.hasCrystalRod()
             return true
         end
     end
-    local gear = Monitor.getGearSummary()
-    if Magnet.isRodValidForCrystal(gear.RodName) then
+    if Magnet.isRodValidForCrystal(Monitor.getGearSummary().RodName) then
         return true
     end
     local bp = LocalPlayer:FindFirstChild("Backpack")
     if bp then
         for _, item in ipairs(bp:GetChildren()) do
-            if RodSys.isRod(item) then
-                local rn = item:GetAttribute("RodName") or item.Name
-                if Magnet.isRodValidForCrystal(rn) then
-                    return true
-                end
+            if RodSys.isRod(item) and Magnet.isRodValidForCrystal(item:GetAttribute("RodName") or item.Name) then
+                return true
             end
         end
     end
@@ -6684,11 +6291,9 @@ function Magnet.hasCrystalRod()
         for _, entry in ipairs(rcCont:GetChildren()) do
             if entry:IsA("GuiObject") and entry.Visible then
                 local lower = string.lower(entry.Name)
-                if lower ~= "template" and lower ~= "example" and lower ~= "placeholder" then
-                    local rName = entry:GetAttribute("RodName") or entry.Name
-                    if Magnet.isRodValidForCrystal(rName) then
-                        return true
-                    end
+                if lower ~= "template" and lower ~= "example" and lower ~= "placeholder"
+                    and Magnet.isRodValidForCrystal(entry:GetAttribute("RodName") or entry.Name) then
+                    return true
                 end
             end
         end
@@ -6698,59 +6303,45 @@ end
 
 function Magnet.isStandbyEligible()
     local m = State.Magnet
-    if not m.CrystalHollowStandby or State.InAfkServer then
-        return false
-    end
-    if os.clock() < m.StandbyBlockedUntil then
+    if not m.CrystalHollowStandby or State.InAfkServer or os.clock() < m.StandbyBlockedUntil then
         return false
     end
     local cfg = Magnet.getConfig()
     local reqLvl = (cfg and tonumber(cfg.UnlockLevel)) or 90
     local talkAttr = (cfg and cfg.TalkAttr) or "NpcTalkedTono"
     local curLvl = Monitor.readLevelXp() or tonumber(LocalPlayer:GetAttribute("Level")) or 0
-    local magLv = math.floor(tonumber(LocalPlayer:GetAttribute("MagnetLevel")) or 0)
-    local talkedTono = (LocalPlayer:GetAttribute(talkAttr) == true)
-
     if curLvl < reqLvl then
         return false
     end
-    if not talkedTono or magLv < 1 then
+    if LocalPlayer:GetAttribute(talkAttr) ~= true or math.floor(tonumber(LocalPlayer:GetAttribute("MagnetLevel")) or 0) < 1 then
         if not m.WarnedTono and UI.Window then
             m.WarnedTono = true
             UI.Window:Notify({ title = "Crystal Hollow Locked", content = "Talk to Tono first (Lv.90 + Wings Everlove) to unlock Magnet!", duration = 4 })
         end
         return false
     end
-    if not Magnet.hasCrystalRod() then
-        return false
-    end
-    return true
+    return Magnet.hasCrystalRod()
 end
 
 function Magnet.canAffordUpgrade(curLv)
     local cfg = Magnet.getConfig()
     local maxLv = (cfg and tonumber(cfg.MagnetMax)) or 50
-    if curLv < 1 or curLv >= maxLv then
+    if curLv < 1 or curLv >= maxLv or not cfg or type(cfg.magnetCost) ~= "function" then
         return false, "MaxOrLocked", nil
-    end
-    if not cfg or type(cfg.magnetCost) ~= "function" then
-        return false, "NoConfig", nil
     end
     local cost = cfg.magnetCost(curLv + 1)
     if type(cost) ~= "table" then
         return false, "NoCost", nil
     end
-    local coins = tonumber(LocalPlayer:GetAttribute("Coins")) or 0
     local needCoins = tonumber(cost.coin) or 0
-    if coins < needCoins then
+    if (tonumber(LocalPlayer:GetAttribute("Coins")) or 0) < needCoins then
         return false, "Need " .. Util.formatShort(needCoins) .. " coins", cost
     end
     if type(cost.crystals) == "table" then
         for cid, needAmt in pairs(cost.crystals) do
             local nAmt = tonumber(needAmt) or 0
             local cInfo = cfg.Crystals and cfg.Crystals[cid]
-            local attrName = (cInfo and cInfo.Attr) or (cid .. "Crystals")
-            local haveAmt = tonumber(LocalPlayer:GetAttribute(attrName)) or 0
+            local haveAmt = tonumber(LocalPlayer:GetAttribute((cInfo and cInfo.Attr) or (cid .. "Crystals"))) or 0
             if haveAmt < nAmt then
                 return false, string.format("Need %d/%d %s", haveAmt, nAmt, cid), cost
             end
@@ -6803,16 +6394,11 @@ function Magnet.tryUpgrade(isManual)
             local mult = (cfg and type(cfg.magnetMult) == "function" and tonumber(cfg.magnetMult(newLv))) or 1
             m.UpgradeCooldownUntil = os.clock() + 0.8
             if UI.Window then
-                UI.Window:Notify({
-                    title = "Magnet Upgraded!",
-                    content = string.format("Lv.%d -> Lv.%d (%.3fx luck/speed)", curLv, newLv, mult),
-                    duration = 4,
-                })
+                UI.Window:Notify({ title = "Magnet Upgraded!", content = string.format("Lv.%d -> Lv.%d (%.3fx)", curLv, newLv, mult), duration = 4 })
             end
-            local coinStr = cost and Util.formatShort(cost.coin or 0) or "--"
             Webhook.galatamaMagnet(
                 string.format("Magnet Upgraded: Lv.%d -> Lv.%d", curLv, newLv),
-                string.format("Multiplier: **%.3fx** • Cost: %s coins\n%s", mult, coinStr, Magnet.getStatusSummary()),
+                string.format("Multiplier: **%.3fx** | Cost: %s coins\n%s", mult, cost and Util.formatShort(cost.coin or 0) or "N/A", Magnet.getStatusSummary()),
                 CONST.RARITY_COLORS.Magnet
             )
             task.delay(0.9, function()
@@ -6822,16 +6408,9 @@ function Magnet.tryUpgrade(isManual)
             end)
         else
             local failReason = okCall and tostring(resOrReason or "Failed") or "InvokeError"
-            if failReason == "Busy" then
-                m.UpgradeCooldownUntil = os.clock() + 2
-            elseif failReason == "LevelChanged" then
-                m.UpgradeCooldownUntil = os.clock() + 1
-            else
-                m.UpgradeCooldownUntil = os.clock() + 20
-            end
+            m.UpgradeCooldownUntil = os.clock() + (failReason == "Busy" and 2 or failReason == "LevelChanged" and 1 or 20)
             if isManual and UI.Window then
-                local extra = missingCrystal and (" (" .. tostring(missingCrystal) .. ")") or ""
-                UI.Window:Notify({ title = "Magnet Upgrade Failed", content = failReason .. extra, duration = 3 })
+                UI.Window:Notify({ title = "Magnet Upgrade Failed", content = failReason .. (missingCrystal and (" (" .. tostring(missingCrystal) .. ")") or ""), duration = 3 })
             end
         end
     end)
@@ -6840,11 +6419,7 @@ end
 
 function Magnet.evaluateUpgrade()
     local m = State.Magnet
-    if not m.AutoUpgrade or m.IsUpgrading then
-        return
-    end
-    local now = os.clock()
-    if now < m.UpgradeCooldownUntil then
+    if not m.AutoUpgrade or m.IsUpgrading or os.clock() < m.UpgradeCooldownUntil then
         return
     end
     if not Remotes.MagnetUpgrade or not Remotes.MagnetUpgrade.Parent then
@@ -6854,11 +6429,10 @@ function Magnet.evaluateUpgrade()
     if curLv < 1 then
         return
     end
-    local canAfford = Magnet.canAffordUpgrade(curLv)
-    if canAfford then
+    if Magnet.canAffordUpgrade(curLv) then
         Magnet.tryUpgrade(false)
     else
-        m.UpgradeCooldownUntil = now + 8
+        m.UpgradeCooldownUntil = os.clock() + 8
     end
 end
 
@@ -6880,13 +6454,11 @@ function Magnet.onCrystalGained(payload)
     end
     local cfg = Magnet.getConfig()
     local cInfo = cfg and cfg.Crystals and cfg.Crystals[cid]
-    local display = (cInfo and cInfo.Name) or (cid .. " Crystal")
-    local attrName = (cInfo and cInfo.Attr) or (cid .. "Crystals")
-    local totalOwned = tonumber(payload.total) or math.floor(tonumber(LocalPlayer:GetAttribute(attrName)) or 0)
+    local totalOwned = tonumber(payload.total) or math.floor(tonumber(LocalPlayer:GetAttribute((cInfo and cInfo.Attr) or (cid .. "Crystals"))) or 0)
 
     Webhook.galatamaMagnet(
-        string.format("[Crystal] %s Obtained!", display),
-        string.format("Owned: **%d** • %s", totalOwned, Magnet.getStatusSummary()),
+        string.format("[Crystal] %s Obtained!", (cInfo and cInfo.Name) or (cid .. " Crystal")),
+        string.format("Owned: **%d** | %s", totalOwned, Magnet.getStatusSummary()),
         CONST.RARITY_COLORS.Crystal
     )
     if State.Magnet.AutoUpgrade then
@@ -6898,14 +6470,10 @@ end
 function Coordinator.getResumeCFrame(fallbackCF)
     if State.Galatama.InEvent then
         local info = Galatama.getLiveInfo()
-        if info.IsLive then
-            local box = Galatama.getBox(info.Area)
-            if box then
-                local spotCF = Galatama.findSafeFishingSpot(info.Area, box)
-                if spotCF then
-                    return spotCF
-                end
-            end
+        local box = info.IsLive and Galatama.getBox(info.Area) or nil
+        local spotCF = box and Galatama.findSafeFishingSpot(info.Area, box)
+        if spotCF then
+            return spotCF
         end
     end
     if State.Primordial.CurrentEvent and CONST.PRIMORDIAL_SPOTS[State.Primordial.CurrentEvent] then
@@ -6924,16 +6492,12 @@ end
 
 function Coordinator.resolveDesired()
     local galaInfo = Galatama.getLiveInfo()
-    local galaReady = State.Galatama.Enabled and galaInfo.IsLive and Galatama.isEligible(galaInfo.Area)
+    local prio = State.Galatama.Priority
+    local galaReady = State.Galatama.Enabled and prio ~= "Primordial Only" and galaInfo.IsLive and Galatama.isEligible(galaInfo.Area)
+    local bestPrim = (State.Primordial.Enabled and prio ~= "Galatama Only") and Primordial.pickBestEvent() or nil
 
-    local bestPrim = nil
-    if State.Primordial.Enabled and State.Galatama.Priority ~= "Galatama Only" then
-        bestPrim = Primordial.pickBestEvent()
-    end
-    local primReady = (bestPrim ~= nil)
-
-    if State.Galatama.Priority == "Primordial First" then
-        if primReady then
+    if prio == "Primordial First" or prio == "Primordial Only" then
+        if bestPrim then
             return "Primordial", bestPrim
         elseif galaReady then
             return "Galatama", galaInfo
@@ -6941,7 +6505,7 @@ function Coordinator.resolveDesired()
     else
         if galaReady then
             return "Galatama", galaInfo
-        elseif primReady then
+        elseif bestPrim then
             return "Primordial", bestPrim
         end
     end
@@ -6951,8 +6515,7 @@ function Coordinator.resolveDesired()
     end
 
     if (State.Galatama.InEvent or State.Primordial.CurrentEvent ~= nil or State.Magnet.InCrystalHollow)
-        and State.Primordial.ReturnHome
-        and State.Coordinator.HomeCFrame then
+        and State.Primordial.ReturnHome and State.Coordinator.HomeCFrame then
         return "ReturnHome", State.Coordinator.HomeCFrame
     end
 
@@ -6961,18 +6524,15 @@ end
 
 function Coordinator.waitIdleAndSaveHome(leavingNormalSpot)
     Util.waitIdleCast()
-
     local char = LocalPlayer.Character
     local curHrp = char and char:FindFirstChild("HumanoidRootPart")
     local hum = char and char:FindFirstChildOfClass("Humanoid")
     if not char or not curHrp or not curHrp.Parent or not hum or hum.Health <= 0 then
         return nil, nil, nil
     end
-
     if leavingNormalSpot and not State.Coordinator.HomeCFrame then
         State.Coordinator.HomeCFrame = curHrp.CFrame
     end
-
     return char, curHrp, hum
 end
 
@@ -7013,7 +6573,7 @@ function Coordinator.transition(kind, data)
                     end
                 end
 
-                if not Util.stealthTeleport(data.CFrame, nil, 0.4) then
+                if not Util.stealthTeleport(data.CFrame, nil, 0.4, { forceMorph = true }) then
                     return
                 end
 
@@ -7022,11 +6582,8 @@ function Coordinator.transition(kind, data)
                 State.Primordial.CurrentEvent = data.Key
                 co.ActiveMode = "Primordial"
                 co.JustTeleportedUntil = os.clock() + 3
-                State.IsNearWater = true
-                State.IsFarmPausedNoWater = false
-                State.LastWaterScanPos = nil
-                State.LastWaterHitPos = nil
-                State.LastCastSentAt = 0
+                State.IsNearWater, State.IsFarmPausedNoWater = true, false
+                State.LastWaterScanPos, State.LastWaterHitPos, State.LastCastSentAt = nil, nil, 0
                 Util.updateStatusTag()
 
                 Water.refresh(false, true)
@@ -7042,11 +6599,9 @@ function Coordinator.transition(kind, data)
                 local cfg = Cfg.get(data.CfgName)
                 local leftSec = (cfg and type(cfg.secondsLeft) == "function") and cfg.secondsLeft(Util.serverNow()) or 0
                 local gear = Monitor.getGearSummary(true)
-                local chStr = "--"
+                local chStr = "N/A"
                 if cfg and type(cfg.chance) == "function" then
-                    local okC, bProb = pcall(function()
-                        return cfg.chance(gear.TotalLuck)
-                    end)
+                    local okC, bProb = pcall(cfg.chance, gear.TotalLuck)
                     if okC and type(bProb) == "number" and bProb > 0 then
                         local rb = (gear.RodInfo and gear.RodInfo.PrimordialBonus and gear.RodInfo.PrimordialBonus[data.Name]) or 0
                         chStr = Util.formatOneIn(bProb * (1 + rb) * (gear.PrimordialMult or 1))
@@ -7058,18 +6613,16 @@ function Coordinator.transition(kind, data)
                 end
                 Webhook.primordial(
                     "Primordial Event Joined: " .. data.Name,
-                    string.format("Teleported to **%s** (%s remaining)\nRod: %s • Luck: %.1fx (%s)\nCoffee: %s", data.Name, Util.formatDur(leftSec), gear.RodName, gear.TotalLuck, chStr, Coffee.getStatusSummary()),
+                    string.format("Teleported to **%s** (%s remaining)\nRod: %s | Luck: %.1fx (%s)\nCoffee: %s", data.Name, Util.formatDur(leftSec), gear.RodName, gear.TotalLuck, chStr, Coffee.getStatusSummary()),
                     CONST.RARITY_COLORS.Primordial
                 )
 
                 task.delay(1.8, function()
-                    if curHrp and curHrp.Parent and State.Primordial.CurrentEvent == data.Key then
-                        if (curHrp.Position - data.CFrame.Position).Magnitude > 60 then
-                            State.Primordial.BlockedUntil[data.Key] = os.clock() + 120
-                            State.Primordial.CurrentEvent = nil
-                            Util.updateStatusTag()
-                            Webhook.alert("Primordial Snapback", string.format("Server moved player away from %s. Skipping for 2m.", data.Name), CONST.RARITY_COLORS.Alert)
-                        end
+                    if curHrp and curHrp.Parent and State.Primordial.CurrentEvent == data.Key and (curHrp.Position - data.CFrame.Position).Magnitude > 60 then
+                        State.Primordial.BlockedUntil[data.Key] = os.clock() + 120
+                        State.Primordial.CurrentEvent = nil
+                        Util.updateStatusTag()
+                        Webhook.alert("Primordial Snapback", string.format("Server moved player away from %s. Skipping for 2m.", data.Name), CONST.RARITY_COLORS.Alert)
                     end
                 end)
 
@@ -7088,8 +6641,7 @@ function Coordinator.transition(kind, data)
                     local tpCost = (cfg and tonumber(cfg.TeleportCost)) or 5000000
                     local paidRem = Remotes.GalatamaTeleport
 
-                    local tryPaid = (tpMethod ~= "Free Area TP (LocationConfig)") and paidRem and paidRem.Parent and coins >= tpCost
-                    if tryPaid then
+                    if (tpMethod ~= "Free Area TP (LocationConfig)") and paidRem and paidRem.Parent and coins >= tpCost then
                         if RodSys.findEquipped(curChar) then
                             RodSys.unequip()
                             task.wait(0.08)
@@ -7099,29 +6651,25 @@ function Coordinator.transition(kind, data)
                         end)
                         if okT and type(resT) == "table" and (resT.ok == true or resT.msg == "inside") then
                             tpSuccess = true
-                            task.wait(0.45)
+                            task.wait(0.4)
                         elseif tpMethod == "Paid Server TP (5M) Only" then
                             local msg = (okT and type(resT) == "table" and tostring(resT.msg)) or "error"
                             State.Galatama.BlockedUntil = os.clock() + 45
                             if UI.Window and (os.clock() - State.Galatama.LastWarnAt) >= 30 then
                                 State.Galatama.LastWarnAt = os.clock()
-                                UI.Window:Notify({ title = "Galatama TP Failed", content = "Paid Teleport failed (" .. msg .. ") — retrying in 45s", duration = 4 })
+                                UI.Window:Notify({ title = "Galatama TP Failed", content = "Paid Teleport failed (" .. msg .. ") - retrying in 45s", duration = 4 })
                             end
                             return
                         end
                     elseif tpMethod == "Paid Server TP (5M) Only" then
                         State.Galatama.BlockedUntil = os.clock() + 60
-                        if UI.Window and (os.clock() - State.Galatama.LastWarnAt) >= 45 then
-                            State.Galatama.LastWarnAt = os.clock()
-                            UI.Window:Notify({ title = "Galatama Skipped", content = "Paid TP Only requires 5M coins.", duration = 4 })
-                        end
                         return
                     end
 
                     if not tpSuccess then
                         local targetSpotCF = Galatama.findSafeFishingSpot(data.Area, box)
                         if targetSpotCF then
-                            tpSuccess = Util.stealthTeleport(targetSpotCF, nil, 0.35)
+                            tpSuccess = Util.stealthTeleport(targetSpotCF, nil, 0.35, { forceMorph = true })
                         end
                     end
                 else
@@ -7130,7 +6678,7 @@ function Coordinator.transition(kind, data)
                     if not State.IsNearWater then
                         local targetSpotCF = Galatama.findSafeFishingSpot(data.Area, box)
                         if targetSpotCF then
-                            tpSuccess = Util.stealthTeleport(targetSpotCF, nil, 0.35)
+                            tpSuccess = Util.stealthTeleport(targetSpotCF, nil, 0.35, { forceMorph = true })
                         end
                     else
                         tpSuccess = true
@@ -7149,11 +6697,8 @@ function Coordinator.transition(kind, data)
                 State.Galatama.LastAreaAdjustAt = os.clock()
                 co.ActiveMode = "Galatama"
                 co.JustTeleportedUntil = os.clock() + 3
-                State.IsNearWater = true
-                State.IsFarmPausedNoWater = false
-                State.LastWaterScanPos = nil
-                State.LastWaterHitPos = nil
-                State.LastCastSentAt = 0
+                State.IsNearWater, State.IsFarmPausedNoWater = true, false
+                State.LastWaterScanPos, State.LastWaterHitPos, State.LastCastSentAt = nil, nil, 0
                 Util.updateStatusTag()
 
                 Water.refresh(false, true)
@@ -7169,15 +6714,11 @@ function Coordinator.transition(kind, data)
                 local gear = Monitor.getGearSummary(true)
                 local pCnt = Galatama.getPlayerCount(data.Area, box)
                 if UI.Window then
-                    UI.Window:Notify({
-                        title = "Galatama Joined!",
-                        content = string.format("%s • %s (%d plr, %s left)", data.Area, data.Mode ~= "" and data.Mode or "Tourney", pCnt, Util.formatDur(data.LeftSec)),
-                        duration = 4,
-                    })
+                    UI.Window:Notify({ title = "Galatama Joined!", content = string.format("%s | %s (%d plr, %s left)", data.Area, data.Mode ~= "" and data.Mode or "Tourney", pCnt, Util.formatDur(data.LeftSec)), duration = 4 })
                 end
                 Webhook.galatamaMagnet(
                     "Galatama Joined: " .. tostring(data.Area),
-                    string.format("Mode: **%s** (%d plr • %s left • Prize x%.2f)\nRod: %s (%.1fx)", tostring(data.Mode), pCnt, Util.formatDur(data.LeftSec), data.PrizeScale, gear.RodName, gear.TotalLuck),
+                    string.format("Mode: **%s** (%d plr | %s left | Prize x%.2f)\nRod: %s (%.1fx)", tostring(data.Mode), pCnt, Util.formatDur(data.LeftSec), data.PrizeScale, gear.RodName, gear.TotalLuck),
                     CONST.RARITY_COLORS.Galatama
                 )
 
@@ -7188,7 +6729,7 @@ function Coordinator.transition(kind, data)
                             State.Galatama.BlockedUntil = os.clock() + 90
                             State.Galatama.InEvent = false
                             Util.updateStatusTag()
-                            Webhook.alert("Galatama Snapback", string.format("Moved outside %s — cooling down 90s.", data.Area), CONST.RARITY_COLORS.Alert)
+                            Webhook.alert("Galatama Snapback", string.format("Moved outside %s - cooling down 90s.", data.Area), CONST.RARITY_COLORS.Alert)
                         end
                     end
                 end)
@@ -7206,18 +6747,14 @@ function Coordinator.transition(kind, data)
                     pcall(function()
                         LocalPlayer:RequestStreamAroundAsync(CONST.CRYSTAL_HOLLOW_POS)
                     end)
-                    task.wait(0.25)
-                    local lookTarget = nil
+                    task.wait(0.2)
                     local wHit = Water.findNearestHit(CONST.CRYSTAL_HOLLOW_POS, 36)
-                    if wHit then
-                        lookTarget = Vector3.new(wHit.Position.X, CONST.CRYSTAL_HOLLOW_POS.Y, wHit.Position.Z)
-                    end
-                    destCF = lookTarget
-                        and CFrame.lookAt(CONST.CRYSTAL_HOLLOW_POS, lookTarget)
+                    destCF = wHit
+                        and CFrame.lookAt(CONST.CRYSTAL_HOLLOW_POS, Vector3.new(wHit.Position.X, CONST.CRYSTAL_HOLLOW_POS.Y, wHit.Position.Z))
                         or CFrame.new(CONST.CRYSTAL_HOLLOW_POS)
                 end
 
-                if not Util.stealthTeleport(destCF, nil, 0.35) then
+                if not Util.stealthTeleport(destCF, nil, 0.35, { forceMorph = true }) then
                     return
                 end
 
@@ -7226,11 +6763,8 @@ function Coordinator.transition(kind, data)
                 State.Magnet.InCrystalHollow = true
                 co.ActiveMode = "CrystalHollow"
                 co.JustTeleportedUntil = os.clock() + 4
-                State.IsNearWater = true
-                State.IsFarmPausedNoWater = false
-                State.LastWaterScanPos = nil
-                State.LastWaterHitPos = nil
-                State.LastCastSentAt = 0
+                State.IsNearWater, State.IsFarmPausedNoWater = true, false
+                State.LastWaterScanPos, State.LastWaterHitPos, State.LastCastSentAt = nil, nil, 0
                 Util.updateStatusTag()
 
                 Water.refresh(false, true)
@@ -7242,32 +6776,25 @@ function Coordinator.transition(kind, data)
 
                 local targetPos = destCF.Position
                 task.delay(1.8, function()
-                    if curHrp and curHrp.Parent and State.Magnet.InCrystalHollow then
-                        if (curHrp.Position - targetPos).Magnitude > 60 then
-                            State.Magnet.StandbyBlockedUntil = os.clock() + 120
-                            State.Magnet.InCrystalHollow = false
-                            Util.updateStatusTag()
-                            Webhook.alert("Crystal Hollow Snapback", "Moved out of Saujana Crystal Hollow. Cooling down 2m.", CONST.RARITY_COLORS.Alert)
-                        end
+                    if curHrp and curHrp.Parent and State.Magnet.InCrystalHollow and (curHrp.Position - targetPos).Magnitude > 60 then
+                        State.Magnet.StandbyBlockedUntil = os.clock() + 120
+                        State.Magnet.InCrystalHollow = false
+                        Util.updateStatusTag()
+                        Webhook.alert("Crystal Hollow Snapback", "Moved out of Saujana Crystal Hollow. Cooling down 2m.", CONST.RARITY_COLORS.Alert)
                     end
                 end)
 
             elseif kind == "ReturnHome" and data then
-                if not Util.stealthTeleport(data, nil, 0.35) then
+                if not Util.stealthTeleport(data, nil, 0.35, { forceMorph = true }) then
                     return
                 end
 
-                State.Galatama.InEvent = false
-                State.Primordial.CurrentEvent = nil
-                State.Magnet.InCrystalHollow = false
+                State.Galatama.InEvent, State.Primordial.CurrentEvent, State.Magnet.InCrystalHollow = false, nil, false
                 co.HomeCFrame = nil
                 co.ActiveMode = "Normal"
                 co.JustTeleportedUntil = os.clock() + 3
-                State.IsNearWater = true
-                State.IsFarmPausedNoWater = false
-                State.LastWaterScanPos = nil
-                State.LastWaterHitPos = nil
-                State.LastCastSentAt = 0
+                State.IsNearWater, State.IsFarmPausedNoWater = true, false
+                State.LastWaterScanPos, State.LastWaterHitPos, State.LastCastSentAt = nil, nil, 0
                 Util.updateStatusTag()
 
                 Water.refresh(false, true)
@@ -7277,7 +6804,7 @@ function Coordinator.transition(kind, data)
                     RodSys.equip()
                 end
                 if UI.Window then
-                    UI.Window:Notify({ title = "Returned Home", content = "Event ended — returned to your normal fishing spot", duration = 3 })
+                    UI.Window:Notify({ title = "Returned Home", content = "Event ended - returned to your normal fishing spot", duration = 3 })
                 end
             end
         end)
@@ -7288,13 +6815,9 @@ end
 
 function Coordinator.evaluate()
     local co = State.Coordinator
-    if Util.isActionLocked() or State.InAfkServer then
+    if Util.isActionLocked() or State.InAfkServer or (os.clock() - co.LastTeleportAt) < 3 then
         return
     end
-    if (os.clock() - co.LastTeleportAt) < 3 then
-        return
-    end
-
     local char = LocalPlayer.Character
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
     if not hrp then
@@ -7302,47 +6825,70 @@ function Coordinator.evaluate()
     end
 
     local desiredKind, desiredData = Coordinator.resolveDesired()
-
     if desiredKind == "Galatama" then
-        local needsTP = (not State.Galatama.InEvent)
-            or (State.Galatama.JoinedArea ~= desiredData.Area)
-            or Galatama.needsTeleport(desiredData.Area, hrp)
-        if needsTP then
+        if (not State.Galatama.InEvent) or (State.Galatama.JoinedArea ~= desiredData.Area) or Galatama.needsTeleport(desiredData.Area, hrp) then
             Coordinator.transition("Galatama", desiredData)
         end
     elseif desiredKind == "Primordial" then
-        local needsTP = (State.Primordial.CurrentEvent ~= desiredData.Key)
-            or ((hrp.Position - desiredData.CFrame.Position).Magnitude > 60)
-        if needsTP then
+        if (State.Primordial.CurrentEvent ~= desiredData.Key) or ((hrp.Position - desiredData.CFrame.Position).Magnitude > 60) then
             Coordinator.transition("Primordial", desiredData)
         end
     elseif desiredKind == "CrystalHollow" then
-        local needsTP = (not State.Magnet.InCrystalHollow)
-            or ((hrp.Position - CONST.CRYSTAL_HOLLOW_POS).Magnitude > 75)
-        if needsTP then
+        if (not State.Magnet.InCrystalHollow) or ((hrp.Position - CONST.CRYSTAL_HOLLOW_POS).Magnitude > 75) then
             Coordinator.transition("CrystalHollow", nil)
         end
     elseif desiredKind == "ReturnHome" then
         Coordinator.transition("ReturnHome", desiredData)
-    else
-        if State.Galatama.InEvent or State.Primordial.CurrentEvent ~= nil or State.Magnet.InCrystalHollow then
-            State.Galatama.InEvent = false
-            State.Primordial.CurrentEvent = nil
-            State.Magnet.InCrystalHollow = false
-            co.ActiveMode = "Normal"
-            Util.updateStatusTag()
-            if State.Primordial.SwapEventRod then
-                RodSys.recheckBestRod()
-            end
+    elseif State.Galatama.InEvent or State.Primordial.CurrentEvent ~= nil or State.Magnet.InCrystalHollow then
+        State.Galatama.InEvent, State.Primordial.CurrentEvent, State.Magnet.InCrystalHollow = false, nil, false
+        co.ActiveMode = "Normal"
+        Util.updateStatusTag()
+        if State.Primordial.SwapEventRod then
+            RodSys.recheckBestRod()
         end
     end
 end
 
-function Perf.applyCatchToastVisibility()
-    if not PlayerGui then
+function Perf.stripCharAnimations(char, hum)
+    if not char then
         return
     end
-    local fnGui = PlayerGui:FindFirstChild("FishingNotifications")
+    pcall(function()
+        local animateScript = char:FindFirstChild("Animate")
+        if animateScript and animateScript:IsA("LocalScript") then
+            animateScript.Disabled = true
+        end
+        local animator = hum and hum:FindFirstChildOfClass("Animator")
+        if animator then
+            for _, track in ipairs(animator:GetPlayingAnimationTracks()) do
+                pcall(track.Stop, track, 0)
+            end
+        elseif hum then
+            for _, track in ipairs(hum:GetPlayingAnimationTracks()) do
+                pcall(track.Stop, track, 0)
+            end
+        end
+        if hum and hum.Health > 0 then
+            local st = hum:GetState()
+            if st == Enum.HumanoidStateType.Freefall or st == Enum.HumanoidStateType.Jumping then
+                hum:ChangeState(Enum.HumanoidStateType.Landed)
+            end
+        end
+    end)
+end
+
+function Perf.restoreCharAnimate()
+    local char = LocalPlayer.Character
+    local animateScript = char and char:FindFirstChild("Animate")
+    if animateScript and animateScript:IsA("LocalScript") then
+        pcall(function()
+            animateScript.Disabled = false
+        end)
+    end
+end
+
+function Perf.applyCatchToastVisibility()
+    local fnGui = PlayerGui and PlayerGui:FindFirstChild("FishingNotifications")
     if fnGui and fnGui:IsA("LayerCollector") then
         pcall(function()
             fnGui.Enabled = not State.Perf.HideCatchToast
@@ -7360,7 +6906,6 @@ function Perf.applyLowestGraphics()
             LocalPlayer:SetAttribute(attr, low)
         end
     end)
-
     if not low then
         return
     end
@@ -7384,9 +6929,7 @@ function Perf.applyLowestGraphics()
     pcall(function()
         local terrain = workspace:FindFirstChildOfClass("Terrain")
         if terrain then
-            terrain.WaterWaveSize = 0
-            terrain.WaterWaveSpeed = 0
-            terrain.WaterReflectance = 0
+            terrain.WaterWaveSize, terrain.WaterWaveSpeed, terrain.WaterReflectance = 0, 0, 0
             pcall(function()
                 terrain.Decoration = false
             end)
@@ -7418,21 +6961,18 @@ function Perf.setMusicGenre(genre, switchLive)
     pcall(function()
         LocalPlayer:SetAttribute("MusicGenre", clean)
     end)
-
     if switchLive and PlayerGui then
         local g = PlayerGui:FindFirstChild("GameUI")
         local menus = g and g:FindFirstChild("Menus")
         local music = menus and menus:FindFirstChild("Music")
-        if music then
-            local genreBtn = music:FindFirstChild("Genre_" .. clean, true)
-            if genreBtn and genreBtn:IsA("GuiButton") then
-                Util.triggerBtn(genreBtn)
-                local nextBtn = music:FindFirstChild("Next", true)
-                if nextBtn and nextBtn:IsA("GuiButton") then
-                    task.delay(0.1, function()
-                        Util.triggerBtn(nextBtn)
-                    end)
-                end
+        local genreBtn = music and music:FindFirstChild("Genre_" .. clean, true)
+        if genreBtn and genreBtn:IsA("GuiButton") then
+            Util.triggerBtn(genreBtn)
+            local nextBtn = music:FindFirstChild("Next", true)
+            if nextBtn and nextBtn:IsA("GuiButton") then
+                task.delay(0.1, function()
+                    Util.triggerBtn(nextBtn)
+                end)
             end
         end
     end
@@ -7443,12 +6983,10 @@ function Perf.handleLoadingScreen(gui)
         return
     end
     State.Perf.LoadingHandled = true
-
     Perf.setMusicGenre(State.Perf.MusicGenre, false)
     if State.Perf.LowestGraphics then
         Perf.applyLowestGraphics()
     end
-
     if not State.Perf.AutoDismissLoading then
         return
     end
@@ -7458,33 +6996,25 @@ function Perf.handleLoadingScreen(gui)
         while LocalPlayer:GetAttribute("LanguageLoaded") ~= true and (os.clock() - waitLang) < 3.0 do
             task.wait(0.1)
         end
-
         pcall(function()
             local langMod = Cfg.sharedMod("Lang")
             if langMod and type(langMod.chosen) == "function" and not langMod.chosen() and type(langMod.set) == "function" then
                 langMod.set("en")
             end
         end)
-
         Perf.setMusicGenre(State.Perf.MusicGenre, false)
         if State.Perf.LowestGraphics then
             Perf.applyLowestGraphics()
         end
 
-        local skipFired = false
-        local langSent = false
-        local genreSent = false
-        local gfxSent = false
+        local skipFired, langSent, genreSent, gfxSent = false, false, false, false
         local endWait = os.clock() + 25
-
         while gui.Parent and os.clock() < endWait do
             if not skipFired then
                 local skipNow = gui:FindFirstChild("SkipNow", true)
                 if skipNow and skipNow:IsA("BindableEvent") then
                     skipFired = true
-                    pcall(function()
-                        skipNow:Fire()
-                    end)
+                    pcall(skipNow.Fire, skipNow)
                 else
                     local skipBtn = gui:FindFirstChild("Skip", true)
                     if skipBtn and skipBtn:IsA("GuiButton") then
@@ -7524,8 +7054,7 @@ function Perf.handleLoadingScreen(gui)
                     end
                 end
                 if recReady then
-                    local targetName = State.Perf.LowestGraphics and "Low" or "Medium"
-                    local gfxBtn = selGrp:FindFirstChild(targetName, true)
+                    local gfxBtn = selGrp:FindFirstChild(State.Perf.LowestGraphics and "Low" or "Medium", true)
                     if gfxBtn then
                         gfxSent = true
                         Util.triggerBtn(gfxBtn)
@@ -7534,13 +7063,10 @@ function Perf.handleLoadingScreen(gui)
             end
 
             local warnModal = gui:FindFirstChild("WarningModal")
-            if warnModal then
-                local yesBtn = warnModal:FindFirstChild("Yes", true)
-                if yesBtn then
-                    Util.triggerBtn(yesBtn)
-                end
+            local yesBtn = warnModal and warnModal:FindFirstChild("Yes", true)
+            if yesBtn then
+                Util.triggerBtn(yesBtn)
             end
-
             task.wait(0.2)
         end
 
@@ -7553,14 +7079,13 @@ function Perf.handleLoadingScreen(gui)
 end
 
 function Perf.hideOverlayGui(gui)
-    if not gui or not CONST.BLOCKED_FX_GUIS[gui.Name] then
-        return
+    if gui and CONST.BLOCKED_FX_GUIS[gui.Name] then
+        pcall(function()
+            if gui:IsA("LayerCollector") then
+                gui.Enabled = false
+            end
+        end)
     end
-    pcall(function()
-        if gui:IsA("LayerCollector") then
-            gui.Enabled = false
-        end
-    end)
 end
 
 function Perf.suppressFxConnections(fxRemote)
@@ -7571,22 +7096,15 @@ function Perf.suppressFxConnections(fxRemote)
     if not getConnsFn then
         return
     end
-    local okC, conns = pcall(function()
-        return getConnsFn(fxRemote.OnClientEvent)
-    end)
+    local okC, conns = pcall(getConnsFn, fxRemote.OnClientEvent)
     if not okC or type(conns) ~= "table" then
         return
     end
     for _, conn in ipairs(conns) do
         if conn.Function and not table.find(Conns.DisabledFxConns, conn) then
-            local okI, src = pcall(function()
-                return debug.info(conn.Function, "s")
-            end)
+            local okI, src = pcall(debug.info, conn.Function, "s")
             if okI and type(src) == "string" and string.find(src, "FishEffects", 1, true) then
-                local okD = pcall(function()
-                    conn:Disable()
-                end)
-                if okD then
+                if pcall(function() conn:Disable() end) then
                     table.insert(Conns.DisabledFxConns, conn)
                 end
             end
@@ -7596,7 +7114,6 @@ end
 
 function Perf.applyCutsceneBlocker(enabled)
     State.Perf.DisableCutscenes = enabled
-
     for _, k in ipairs({ "WorkspaceFx", "LightingFx", "CameraFx", "CameraType" }) do
         if Conns[k] then
             Conns[k]:Disconnect()
@@ -7612,9 +7129,9 @@ function Perf.applyCutsceneBlocker(enabled)
         end
         table.clear(Conns.DisabledFxConns)
         if PlayerGui then
-            for name, _ in pairs(CONST.BLOCKED_FX_GUIS) do
+            for _, name in ipairs({ "FishFxGui", "CoinGainFxUI" }) do
                 local g = PlayerGui:FindFirstChild(name)
-                if g and g:IsA("LayerCollector") and (name == "FishFxGui" or name == "CoinGainFxUI") then
+                if g and g:IsA("LayerCollector") then
                     pcall(function()
                         g.Enabled = true
                     end)
@@ -7651,51 +7168,33 @@ function Perf.applyCutsceneBlocker(enabled)
     local skFolder = workspace:FindFirstChild("SORE KRAKEN")
     local skPrev = skFolder and skFolder:FindFirstChild("SoreKrakenPreview")
     if skPrev then
-        pcall(function()
-            skPrev:Destroy()
-        end)
+        pcall(skPrev.Destroy, skPrev)
     end
 
     Conns.WorkspaceFx = workspace.ChildAdded:Connect(function(child)
-        if not State.Perf.DisableCutscenes then
-            return
+        if State.Perf.DisableCutscenes and (child:GetAttribute("FishFx") == true or CONST.WORKSPACE_FX_NAMES[child.Name]) then
+            task.defer(function()
+                if child.Parent then
+                    pcall(child.Destroy, child)
+                end
+            end)
         end
-        pcall(function()
-            if child:GetAttribute("FishFx") == true or CONST.WORKSPACE_FX_NAMES[child.Name] then
-                task.defer(function()
-                    if child.Parent then
-                        pcall(function()
-                            child:Destroy()
-                        end)
-                    end
-                end)
-            end
-        end)
     end)
 
     for _, child in ipairs(Svc.Lighting:GetChildren()) do
-        pcall(function()
-            if CONST.BLUR_FX_NAMES[child.Name] then
-                child:Destroy()
-            end
-        end)
+        if CONST.BLUR_FX_NAMES[child.Name] then
+            pcall(child.Destroy, child)
+        end
     end
 
     Conns.LightingFx = Svc.Lighting.ChildAdded:Connect(function(child)
-        if not State.Perf.DisableCutscenes then
-            return
+        if State.Perf.DisableCutscenes and CONST.BLUR_FX_NAMES[child.Name] then
+            task.defer(function()
+                if child.Parent then
+                    pcall(child.Destroy, child)
+                end
+            end)
         end
-        pcall(function()
-            if CONST.BLUR_FX_NAMES[child.Name] then
-                task.defer(function()
-                    if child.Parent then
-                        pcall(function()
-                            child:Destroy()
-                        end)
-                    end
-                end)
-            end
-        end)
     end)
 
     local cam = workspace.CurrentCamera
@@ -7717,24 +7216,18 @@ function Perf.applyCutsceneBlocker(enabled)
             if not State.Perf.DisableCutscenes then
                 return
             end
-            pcall(function()
-                if CONST.WORKSPACE_FX_NAMES[child.Name] then
-                    task.defer(function()
-                        if child.Parent then
-                            pcall(function()
-                                child:Destroy()
-                            end)
-                        end
-                    end)
-                elseif CONST.CAMERA_FX_NAMES[child.Name] then
-                    task.defer(function()
+            task.defer(function()
+                pcall(function()
+                    if child.Parent and CONST.WORKSPACE_FX_NAMES[child.Name] then
+                        child:Destroy()
+                    elseif child.Parent and CONST.CAMERA_FX_NAMES[child.Name] then
                         for _, desc in ipairs(child:GetDescendants()) do
                             if desc:IsA("ParticleEmitter") or desc:IsA("Trail") then
                                 desc.Enabled = false
                             end
                         end
-                    end)
-                end
+                    end
+                end)
             end)
         end)
         pcall(function()
@@ -7755,10 +7248,7 @@ function Perf.applyCutsceneBlocker(enabled)
 end
 
 function RodSys.isRod(tool)
-    if not tool or not tool:IsA("Tool") then
-        return false
-    end
-    if Coffee.isCoffeeTool(tool) then
+    if not tool or not tool:IsA("Tool") or Coffee.isCoffeeTool(tool) then
         return false
     end
     if tool:GetAttribute("FishRod") or tool:GetAttribute("RodName") ~= nil or tool:GetAttribute("SkinName") ~= nil then
@@ -7788,7 +7278,6 @@ function RodSys.score(rodName, obj)
 
     local mods = Monitor.extractRodMods(rodName, obj)
     score += mods.AscLuck + mods.EnhanceLuck
-
     if obj and mods.AscLuck == 0 and mods.EnhanceLuck == 0 then
         score += (tonumber(obj:GetAttribute("Luck")) or 0)
     end
@@ -7798,22 +7287,14 @@ function RodSys.score(rodName, obj)
         local cfg = spot and Cfg.get(spot.CfgName)
         if spot and cfg then
             if Primordial.isRodValidForSpot(rodName, cfg, spot) then
-                score += 10000 + ((mods.PrimordialMult - 1) * 5000)
-                if State.Primordial.SwapEventRod and rodName == spot.PreferRod then
-                    score += 1000
-                end
+                score += 10000 + ((mods.PrimordialMult - 1) * 5000) + ((State.Primordial.SwapEventRod and rodName == spot.PreferRod) and 1000 or 0)
             else
                 score -= 10000
             end
         end
     elseif State.Magnet.InCrystalHollow then
-        if Magnet.isRodValidForCrystal(rodName) then
-            score += 10000
-        else
-            score -= 10000
-        end
+        score += Magnet.isRodValidForCrystal(rodName) and 10000 or -10000
     end
-
     return score
 end
 
@@ -7832,15 +7313,10 @@ end
 function RodSys.unequip()
     local char = LocalPlayer.Character
     local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if not char or not hum or hum.Health <= 0 then
+    if not char or not hum or hum.Health <= 0 or not RodSys.findEquipped(char) then
         return false
     end
-    if not RodSys.findEquipped(char) then
-        return false
-    end
-    pcall(function()
-        hum:UnequipTools()
-    end)
+    pcall(hum.UnequipTools, hum)
     return true
 end
 
@@ -7857,8 +7333,7 @@ function RodSys.findBestBackpack(bp, targetName)
             end
             local sc = RodSys.score(rName, c)
             if not best or sc > bestScore then
-                best = c
-                bestScore = sc
+                best, bestScore = c, sc
             end
         end
     end
@@ -7869,16 +7344,10 @@ function RodSys.getContentContainer()
     if Cache.RodContent and Cache.RodContent.Parent then
         return Cache.RodContent
     end
-    if not PlayerGui then
-        return nil
-    end
-    local bpGui = PlayerGui:FindFirstChild("Backpack")
-    if not bpGui then
-        return nil
-    end
-    local inv = bpGui:FindFirstChild("Inventory")
+    local bpGui = PlayerGui and PlayerGui:FindFirstChild("Backpack")
+    local inv = bpGui and bpGui:FindFirstChild("Inventory")
     local cf = inv and inv:FindFirstChild("ContentFrame")
-    Cache.RodContent = (cf and cf:FindFirstChild("RodContent")) or bpGui:FindFirstChild("RodContent", true)
+    Cache.RodContent = (cf and cf:FindFirstChild("RodContent")) or (bpGui and bpGui:FindFirstChild("RodContent", true))
     return Cache.RodContent
 end
 
@@ -7887,7 +7356,6 @@ function RodSys.findBestContentTarget()
     if not rcCont then
         return nil, nil, -999999
     end
-
     local rc = Cfg.get("RodConfig")
     Cfg.rodSkin()
     local bestTarget, bestScore = nil, -999999
@@ -7907,8 +7375,7 @@ function RodSys.findBestContentTarget()
                 if isKnown then
                     local sc = RodSys.score(rName, entry)
                     if not bestTarget or sc > bestScore then
-                        bestTarget = entry
-                        bestScore = sc
+                        bestTarget, bestScore = entry, sc
                     end
                 end
             end
@@ -7935,21 +7402,17 @@ function RodSys.bestOwnedRodName()
     for _, rName in ipairs(State.RodData.rods or {}) do
         local sc = RodSys.score(rName, nil)
         if not bestName or sc > bestScore then
-            bestName = rName
-            bestScore = sc
+            bestName, bestScore = rName, sc
         end
     end
-    local char = LocalPlayer.Character
-    local bp = LocalPlayer:FindFirstChild("Backpack")
-    for _, cont in ipairs({ char, bp }) do
+    for _, cont in ipairs({ LocalPlayer.Character, LocalPlayer:FindFirstChild("Backpack") }) do
         if cont then
             for _, item in ipairs(cont:GetChildren()) do
                 if RodSys.isRod(item) then
                     local rName = item:GetAttribute("RodName") or item.Name
                     local sc = RodSys.score(rName, item)
                     if not bestName or sc > bestScore then
-                        bestName = rName
-                        bestScore = sc
+                        bestName, bestScore = rName, sc
                     end
                 end
             end
@@ -7963,11 +7426,8 @@ function RodSys.checkBestBait()
         return
     end
     local eqBaitRem = Remotes.EquipBait
-    if not eqBaitRem or not eqBaitRem.Parent then
-        return
-    end
     local baits = State.RodData.baits
-    if type(baits) ~= "table" or #baits == 0 then
+    if not eqBaitRem or not eqBaitRem.Parent or type(baits) ~= "table" or #baits == 0 then
         return
     end
     local now = os.clock()
@@ -7983,12 +7443,10 @@ function RodSys.checkBestBait()
         local info = bc.get(bName)
         local lk = info and tonumber(info.Luck) or 0
         if not bestBait or lk > bestLuck then
-            bestBait = bName
-            bestLuck = lk
+            bestBait, bestLuck = bName, lk
         end
     end
-    local curBait = Monitor.getBaitName()
-    if bestBait and bestBait ~= curBait then
+    if bestBait and bestBait ~= Monitor.getBaitName() then
         State.LastBaitSwapAt = now
         task.spawn(function()
             local okB, resB, _, newSt = pcall(function()
@@ -8009,10 +7467,7 @@ function RodSys.canAutoEquip()
     if not State.EnabledAutoEquip or State.Coffee.HoldingTool or Util.isActionLocked() or State.InAfkServer then
         return false
     end
-    if State.EnabledPauseNoWater and State.IsFarmPausedNoWater then
-        return false
-    end
-    return true
+    return not (State.EnabledPauseNoWater and State.IsFarmPausedNoWater)
 end
 
 function RodSys.invokeEquipRemote(rodName)
@@ -8040,9 +7495,7 @@ function RodSys.invokeEquipRemote(rodName)
             if RodSys.canAutoEquip() and char and hum and hum.Health > 0 and not RodSys.findEquipped(char) then
                 local tool = RodSys.findBestBackpack(LocalPlayer:FindFirstChild("Backpack"), rodName)
                 if tool then
-                    pcall(function()
-                        hum:EquipTool(tool)
-                    end)
+                    pcall(hum.EquipTool, hum, tool)
                     State.WaitingForBite = false
                 end
             end
@@ -8066,18 +7519,12 @@ function RodSys.equip()
 
     local bestName = RodSys.bestOwnedRodName()
     local bpTool = RodSys.findBestBackpack(LocalPlayer:FindFirstChild("Backpack"), bestName)
-    if bpTool then
-        local bpName = bpTool:GetAttribute("RodName") or bpTool.Name
-        if not bestName or bpName == bestName then
-            pcall(function()
-                hum:EquipTool(bpTool)
-            end)
-            State.WaitingForBite = false
-            Cache.GearSummary = nil
-            return
-        end
+    if bpTool and (not bestName or (bpTool:GetAttribute("RodName") or bpTool.Name) == bestName) then
+        pcall(hum.EquipTool, hum, bpTool)
+        State.WaitingForBite = false
+        Cache.GearSummary = nil
+        return
     end
-
     if bestName and RodSys.invokeEquipRemote(bestName) then
         return
     end
@@ -8097,18 +7544,14 @@ function RodSys.equip()
             if RodSys.canAutoEquip() and LocalPlayer.Character == char and not RodSys.findEquipped(char) then
                 local newTool = RodSys.findBestBackpack(LocalPlayer:FindFirstChild("Backpack"))
                 if newTool and hum and hum.Health > 0 then
-                    pcall(function()
-                        hum:EquipTool(newTool)
-                    end)
+                    pcall(hum.EquipTool, hum, newTool)
                     State.WaitingForBite = false
                     Cache.GearSummary = nil
                 end
             end
         end)
     elseif bpTool then
-        pcall(function()
-            hum:EquipTool(bpTool)
-        end)
+        pcall(hum.EquipTool, hum, bpTool)
         State.WaitingForBite = false
         Cache.GearSummary = nil
     end
@@ -8123,7 +7566,6 @@ function RodSys.recheckBestRod()
     if not char or not hum or hum.Health <= 0 then
         return
     end
-
     local held = RodSys.findEquipped(char)
     if not held then
         RodSys.equip()
@@ -8137,9 +7579,7 @@ function RodSys.recheckBestRod()
     if bestName and bestName ~= heldName and bestScore > heldScore + 0.01 then
         local bpMatch = RodSys.findBestBackpack(LocalPlayer:FindFirstChild("Backpack"), bestName)
         if bpMatch and (bpMatch:GetAttribute("RodName") or bpMatch.Name) == bestName then
-            pcall(function()
-                hum:EquipTool(bpMatch)
-            end)
+            pcall(hum.EquipTool, hum, bpMatch)
             State.WaitingForBite = false
             Cache.GearSummary = nil
             return
@@ -8150,16 +7590,11 @@ function RodSys.recheckBestRod()
     end
 
     local bpBest = RodSys.findBestBackpack(LocalPlayer:FindFirstChild("Backpack"))
-    if bpBest then
-        local bpScore = RodSys.score(bpBest:GetAttribute("RodName") or bpBest.Name, bpBest)
-        if bpScore > heldScore + 0.01 then
-            pcall(function()
-                hum:EquipTool(bpBest)
-            end)
-            State.WaitingForBite = false
-            Cache.GearSummary = nil
-            return
-        end
+    if bpBest and RodSys.score(bpBest:GetAttribute("RodName") or bpBest.Name, bpBest) > heldScore + 0.01 then
+        pcall(hum.EquipTool, hum, bpBest)
+        State.WaitingForBite = false
+        Cache.GearSummary = nil
+        return
     end
 
     local clickBtn, entryFrame, uiScore = RodSys.findBestContentTarget()
@@ -8179,10 +7614,8 @@ function Binder.onAfkServerChanged()
     State.InAfkServer = inAfk
     Util.updateStatusTag()
     if inAfk and not prev then
-        State.AfkEnteredAt = os.clock()
-        State.AfkNudged = false
-        State.WaitingForBite = false
-        State.BiteActive = false
+        State.AfkEnteredAt, State.AfkNudged = os.clock(), false
+        State.WaitingForBite, State.BiteActive = false, false
         sendAntiAFKPulse()
         if UI.Window then
             task.defer(function()
@@ -8193,12 +7626,11 @@ function Binder.onAfkServerChanged()
         end
         Webhook.alert("Moved to AFK Server", "Game moved player into an AFK Server (InAfkServer = true).", CONST.RARITY_COLORS.Afk, true)
     elseif not inAfk and prev then
-        State.AfkEnteredAt = 0
-        State.AfkNudged = false
+        State.AfkEnteredAt, State.AfkNudged = 0, false
         if UI.Window then
             task.defer(function()
                 pcall(function()
-                    UI.Window:Notify({ title = "Returned from AFK Server", content = "Back in main server — resuming normal checks.", duration = 3 })
+                    UI.Window:Notify({ title = "Returned from AFK Server", content = "Back in main server - resuming normal checks.", duration = 3 })
                 end)
             end)
         end
@@ -8226,9 +7658,8 @@ function Binder.onZoneKicked(reasons)
 end
 
 function Binder.onZoneNotice(msg)
-    local curKey = State.Primordial.CurrentEvent
-    if curKey then
-        State.Primordial.BlockedUntil[curKey] = os.clock() + 300
+    if State.Primordial.CurrentEvent then
+        State.Primordial.BlockedUntil[State.Primordial.CurrentEvent] = os.clock() + 300
         State.Primordial.CurrentEvent = nil
         Util.updateStatusTag()
     end
@@ -8379,84 +7810,30 @@ end
 function Binder.resolveRemotes()
     local map = {
         FishRemotes = {
-            { "Cast", "Cast" },
-            { "Reel", "Reel" },
-            { "Cancel", "Cancel" },
-            { "SellFish", "SellFish" },
-            { "SellAll", "SellAll" },
-            { "SetAuto", "SetAuto" },
-            { "GetState", "GetState" },
-            { "GetStats", "GetStats" },
-            { "GetFish", "GetFish" },
-            { "ToggleFavorite", "ToggleFavorite" },
-            { "EquipRod", "EquipRod" },
-            { "EquipBait", "EquipBait" },
-            { "BuyRod", "BuyRod" },
-            { "BuyBait", "BuyBait" },
-            { "BuyInventoryUpgrade", "BuyInventoryUpgrade" },
-            { "BuySellEverywhere", "BuySellEverywhere" },
-            { "CrystalDrop", "CrystalDrop" },
-            { "CrystalFx", "CrystalFx" },
-            { "MagnetUpgrade", "MagnetUpgrade" },
-            { "AqualithState", "AqualithState" },
-            { "AqualithWish", "AqualithWish" },
-            { "GetEnhanceState", "GetEnhanceState" },
-            { "EnhanceRod", "EnhanceRod" },
-            { "RerollEnhance", "RerollEnhance" },
-            { "ResolveEnhance", "ResolveEnhance" },
-            { "AscendRod", "AscendRod" },
+            { "Cast", "Cast" }, { "Reel", "Reel" }, { "Cancel", "Cancel" },
+            { "SellFish", "SellFish" }, { "SellAll", "SellAll" }, { "SetAuto", "SetAuto" },
+            { "GetState", "GetState" }, { "GetStats", "GetStats" }, { "GetFish", "GetFish" },
+            { "ToggleFavorite", "ToggleFavorite" }, { "EquipRod", "EquipRod" }, { "EquipBait", "EquipBait" },
+            { "BuyRod", "BuyRod" }, { "BuyBait", "BuyBait" }, { "BuyInventoryUpgrade", "BuyInventoryUpgrade" },
+            { "BuySellEverywhere", "BuySellEverywhere" }, { "CrystalDrop", "CrystalDrop" }, { "CrystalFx", "CrystalFx" },
+            { "MagnetUpgrade", "MagnetUpgrade" }, { "AqualithState", "AqualithState" }, { "AqualithWish", "AqualithWish" },
+            { "GetEnhanceState", "GetEnhanceState" }, { "EnhanceRod", "EnhanceRod" },
+            { "RerollEnhance", "RerollEnhance" }, { "ResolveEnhance", "ResolveEnhance" }, { "AscendRod", "AscendRod" },
         },
-        ProfileRemotes = {
-            { "ProfileGetLikeStatus", "GetLikeStatus" },
-            { "ProfileLike", "LikeProfile" },
-        },
-        MazeChallengeRemotes = {
-            { "MazeChalRequest", "Request" },
-            { "MazeChalEvent", "Event" },
-        },
-        CrimsonRemotes = {
-            { "CrimsonAction", "Action" },
-        },
-        DexterRemotes = {
-            { "DexterGamble", "Gamble" },
-        },
-        CoffeeRemotes = {
-            { "CoffeeBrew", "Brew" },
-            { "CoffeeHold", "Hold" },
-            { "CoffeeMeet", "Meet" },
-        },
+        ProfileRemotes = { { "ProfileGetLikeStatus", "GetLikeStatus" }, { "ProfileLike", "LikeProfile" } },
+        MazeChallengeRemotes = { { "MazeChalRequest", "Request" }, { "MazeChalEvent", "Event" } },
+        CrimsonRemotes = { { "CrimsonAction", "Action" } },
+        DexterRemotes = { { "DexterGamble", "Gamble" } },
+        CoffeeRemotes = { { "CoffeeBrew", "Brew" }, { "CoffeeHold", "Hold" }, { "CoffeeMeet", "Meet" } },
         QuestRemotes = {
-            { "QuestGetState", "GetState" },
-            { "QuestClaim", "Claim" },
-            { "QuestWeeklyGet", "WeeklyGet" },
-            { "QuestWeeklyClaim", "WeeklyClaim" },
-            { "QuestWeeklyBonus", "WeeklyBonus" },
-            { "QuestClaimAdventure", "ClaimAdventure" },
+            { "QuestGetState", "GetState" }, { "QuestClaim", "Claim" }, { "QuestWeeklyGet", "WeeklyGet" },
+            { "QuestWeeklyClaim", "WeeklyClaim" }, { "QuestWeeklyBonus", "WeeklyBonus" }, { "QuestClaimAdventure", "ClaimAdventure" },
         },
-        DailyLoginRemotes = {
-            { "DailyLoginGetState", "GetState" },
-            { "DailyLoginClaim", "Claim" },
-        },
-        SoreKrakenRemotes = {
-            { "SoreKrakenQuest", "Quest" },
-            { "SoreKrakenKicked", "Kicked" },
-            { "SoreKrakenHit", "KrakenHit" },
-        },
-        EventRemotes = {
-            { "EventGet", "Get" },
-            { "EventClaim", "Claim" },
-            { "EventExchange", "Exchange" },
-            { "EventBloomPicked", "BloomPicked" },
-        },
-        GalatamaRemotes = {
-            { "GalatamaTeleport", "Teleport" },
-            { "GalatamaBoard", "Board" },
-            { "GalatamaNotify", "Notify" },
-            { "GalatamaResult", "Result" },
-        },
-        WeatherRemotes = {
-            { "WeatherBuy", "Buy" },
-        },
+        DailyLoginRemotes = { { "DailyLoginGetState", "GetState" }, { "DailyLoginClaim", "Claim" } },
+        SoreKrakenRemotes = { { "SoreKrakenQuest", "Quest" }, { "SoreKrakenKicked", "Kicked" }, { "SoreKrakenHit", "KrakenHit" } },
+        EventRemotes = { { "EventGet", "Get" }, { "EventClaim", "Claim" }, { "EventExchange", "Exchange" }, { "EventBloomPicked", "BloomPicked" } },
+        GalatamaRemotes = { { "GalatamaTeleport", "Teleport" }, { "GalatamaBoard", "Board" }, { "GalatamaNotify", "Notify" }, { "GalatamaResult", "Result" } },
+        WeatherRemotes = { { "WeatherBuy", "Buy" } },
     }
 
     for folderName, pairsList in pairs(map) do
@@ -8468,6 +7845,16 @@ function Binder.resolveRemotes()
                 end
             end
         end
+    end
+
+    if not Binder.isRemoteValid(Remotes.ChangeAvatar) then
+        local sh = Svc.ReplicatedStorage:FindFirstChild("Shared")
+        local pkgs = sh and sh:FindFirstChild("Packages")
+        local idx = pkgs and pkgs:FindFirstChild("_Index")
+        local knitPkg = idx and idx:FindFirstChild("sleitnick_knit@1.7.0")
+        local svcs = knitPkg and knitPkg:FindFirstChild("knit") and knitPkg.knit:FindFirstChild("Services")
+        local avRf = svcs and svcs:FindFirstChild("AvatarService") and svcs.AvatarService:FindFirstChild("RF")
+        Remotes.ChangeAvatar = avRf and avRf:FindFirstChild("ChangeAvatar")
     end
 
     if not Binder.isRemoteValid(Remotes.ZoneGuardNotice) then
@@ -8487,9 +7874,7 @@ function Binder.resolveRemotes()
             if fx then
                 Remotes.Fx = fx
                 if State.Perf.DisableCutscenes then
-                    task.delay(0.3, function()
-                        Perf.suppressFxConnections(fx)
-                    end)
+                    task.delay(0.3, Perf.suppressFxConnections, fx)
                 end
             end
         end
@@ -8503,55 +7888,15 @@ end
 
 function Binder.allRemotesReady()
     for _, key in ipairs({
-        "Reel",
-        "Cancel",
-        "SellFish",
-        "SellAll",
-        "SetAuto",
-        "Server",
-        "Fx",
-        "CrystalFx",
-        "CrystalDrop",
-        "MagnetUpgrade",
-        "GetState",
-        "GetStats",
-        "GetFish",
-        "ToggleFavorite",
-        "EquipRod",
-        "EquipBait",
-        "BuyRod",
-        "BuyBait",
-        "BuyInventoryUpgrade",
-        "BuySellEverywhere",
-        "GetEnhanceState",
-        "EnhanceRod",
-        "RerollEnhance",
-        "ResolveEnhance",
-        "AscendRod",
-        "ProfileGetLikeStatus",
-        "ProfileLike",
-        "MazeChalRequest",
-        "MazeChalEvent",
-        "CrimsonAction",
-        "AqualithState",
-        "AqualithWish",
-        "DexterGamble",
-        "CoffeeBrew",
-        "CoffeeHold",
-        "QuestGetState",
-        "QuestWeeklyGet",
-        "QuestClaimAdventure",
-        "DailyLoginGetState",
-        "SoreKrakenQuest",
-        "SoreKrakenKicked",
-        "EventGet",
-        "EventClaim",
-        "EventExchange",
-        "GalatamaTeleport",
-        "GalatamaBoard",
-        "GalatamaNotify",
-        "GalatamaResult",
-        "WeatherBuy",
+        "Reel", "Cancel", "SellFish", "SellAll", "SetAuto", "Server", "Fx", "CrystalFx", "CrystalDrop",
+        "MagnetUpgrade", "GetState", "GetStats", "GetFish", "ToggleFavorite", "EquipRod", "EquipBait",
+        "BuyRod", "BuyBait", "BuyInventoryUpgrade", "BuySellEverywhere", "GetEnhanceState", "EnhanceRod",
+        "RerollEnhance", "ResolveEnhance", "AscendRod", "ProfileGetLikeStatus", "ProfileLike",
+        "MazeChalRequest", "MazeChalEvent", "CrimsonAction", "AqualithState", "AqualithWish",
+        "DexterGamble", "CoffeeBrew", "CoffeeHold", "QuestGetState", "QuestWeeklyGet",
+        "QuestClaimAdventure", "DailyLoginGetState", "SoreKrakenQuest", "SoreKrakenKicked",
+        "EventGet", "EventClaim", "EventExchange", "GalatamaTeleport", "GalatamaBoard",
+        "GalatamaNotify", "GalatamaResult", "WeatherBuy", "ChangeAvatar",
     }) do
         if not Binder.isRemoteValid(Remotes[key]) then
             return false
@@ -8565,11 +7910,8 @@ function Binder.bindCharacter(char)
         return
     end
     clearConnList(Conns.Char)
-    State.WaitingForBite = false
-    State.BiteActive = false
-    State.BiteHasReeled = false
-    State.Coffee.IsDrinking = false
-    State.Coffee.HoldingTool = false
+    State.WaitingForBite, State.BiteActive, State.BiteHasReeled = false, false, false
+    State.Coffee.IsDrinking, State.Coffee.HoldingTool = false, false
     Cache.GearSummary = nil
 
     task.wait(1)
@@ -8649,9 +7991,7 @@ function Engine.slowTick(now)
                 Svc.VirtualUser:CaptureController()
                 Svc.VirtualUser:SetKeyDown(" ")
                 task.delay(0.1, function()
-                    pcall(function()
-                        Svc.VirtualUser:SetKeyUp(" ")
-                    end)
+                    pcall(Svc.VirtualUser.SetKeyUp, Svc.VirtualUser, " ")
                 end)
                 local char = LocalPlayer.Character
                 local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -8697,17 +8037,13 @@ function Engine.slowTick(now)
         State.Extras.IsBusy = false
     end
     if State.IsSellingTp and (now - State.SellingTpStartedAt) >= 18 then
-        State.IsSellingTp = false
-        State.IsSelling = false
+        State.IsSellingTp, State.IsSelling = false, false
     end
 
     if State.EnabledCast and not State.IsFarmPausedNoWater and not State.InAfkServer and not Util.isActionLocked() and (now - State.LastServerActivityAt) >= 45 then
         State.LastServerActivityAt = now
-        State.WaitingForBite = false
-        State.BiteActive = false
-        State.BiteHasReeled = false
-        State.CastBusyUntil = 0
-        State.ConsecutiveBusyFails = 0
+        State.WaitingForBite, State.BiteActive, State.BiteHasReeled = false, false, false
+        State.CastBusyUntil, State.ConsecutiveBusyFails = 0, 0
         if Remotes.Cancel and Remotes.Cancel.Parent then
             pcall(function()
                 Remotes.Cancel:FireServer()
@@ -8794,8 +8130,7 @@ function Engine.slowTick(now)
         and (now - State.Maze.LastAutoCheckAt) >= 30
         and now >= State.Maze.CooldownUntil then
         State.Maze.LastAutoCheckAt = now
-        local curLvl = tonumber(LocalPlayer:GetAttribute("Level")) or 0
-        if curLvl >= 70
+        if (tonumber(LocalPlayer:GetAttribute("Level")) or 0) >= 70
             and LocalPlayer:GetAttribute("HoneymoonDailyDone") ~= true
             and LocalPlayer:GetAttribute("HoneymoonDailyFailed") ~= true then
             task.spawn(Maze.solve, "Daily", false)
@@ -8803,10 +8138,7 @@ function Engine.slowTick(now)
     end
 
     if (State.EnabledPauseNoWater or State.EnabledSmartWaterAim)
-        and not State.BiteActive
-        and not Util.isActionLocked()
-        and not State.InAfkServer
-        and (now - State.LastWaterCheckAt) >= 1.5 then
+        and not State.BiteActive and not Util.isActionLocked() and not State.InAfkServer and (now - State.LastWaterCheckAt) >= 1.5 then
         State.LastWaterCheckAt = now
         Water.refresh(true, false)
     end
@@ -8824,7 +8156,7 @@ function Engine.slowTick(now)
         end
     end
 
-    local sellReady = (State.AutoSellFilter ~= "All Unfavorited (SellAll)" and Binder.isRemoteValid(Remotes.SellFish)) or Binder.isRemoteValid(Remotes.SellAll)
+    local sellReady = (State.AutoSellFilter ~= "Sell All (Unfav)" and Binder.isRemoteValid(Remotes.SellFish)) or Binder.isRemoteValid(Remotes.SellAll)
     if State.EnabledSell and not State.IsSelling and not State.BiteActive and sellReady then
         local bagCnt, bagLim = Monitor.getBagCounts()
         if bagCnt ~= nil and bagCnt == 0 then
@@ -8847,11 +8179,9 @@ function Engine.slowTick(now)
         end
     end
 
-    if State.Webhook.Enabled and State.Webhook.PeriodicReport then
-        if (now - State.Webhook.LastReportAt) >= (State.Webhook.IntervalMinutes * 60) then
-            State.Webhook.LastReportAt = now
-            Webhook.enqueue(Webhook.buildReport())
-        end
+    if State.Webhook.Enabled and State.Webhook.PeriodicReport and (now - State.Webhook.LastReportAt) >= (State.Webhook.IntervalMinutes * 60) then
+        State.Webhook.LastReportAt = now
+        Webhook.enqueue(Webhook.buildReport())
     end
 end
 
@@ -8877,21 +8207,14 @@ function Engine.mainLoop()
     local now = os.clock()
     local castRem = Remotes.Cast
 
-    if State.EnabledCast
-        and Binder.isRemoteValid(castRem)
-        and not Util.isActionLocked()
-        and not State.InAfkServer then
+    if State.EnabledCast and Binder.isRemoteValid(castRem) and not Util.isActionLocked() and not State.InAfkServer then
         if not State.IsFarmPausedNoWater and not State.Coffee.HoldingTool and now >= State.CastBusyUntil then
             local targetVec = Engine.getCastTargetVector()
             if State.CastMode == "Heartbeat Cast" then
-                pcall(function()
-                    castRem:FireServer(targetVec, State.CastPower)
-                end)
+                pcall(castRem.FireServer, castRem, targetVec, State.CastPower)
             elseif not State.BiteActive and not State.WaitingForBite and (now - State.LastCastSentAt) >= 0.06 then
                 State.LastCastSentAt = now
-                pcall(function()
-                    castRem:FireServer(targetVec, State.CastPower)
-                end)
+                pcall(castRem.FireServer, castRem, targetVec, State.CastPower)
             end
         end
     end
@@ -8920,9 +8243,7 @@ function Engine.updateLoop()
         or (State.Webhook.Enabled and State.Webhook.PeriodicReport))
     if shouldRun then
         if not Conns.Heartbeat then
-            State.LastSellTime = 0
-            State.LastAutoCheckTime = 0
-            State.LastSlowTickAt = 0
+            State.LastSellTime, State.LastAutoCheckTime, State.LastSlowTickAt = 0, 0, 0
             Conns.Heartbeat = Svc.RunService.Heartbeat:Connect(Engine.mainLoop)
         end
     elseif Conns.Heartbeat then
@@ -8943,36 +8264,22 @@ local okRf, Rayfield = false, nil
 do
     local _, forcePlayerGui = Util.getSafeUiContainer(true)
     local function loadRayfieldWithMode(usePlayerGuiProxy)
-        local rfSrc = game:HttpGet("https://sirius.menu/gen2")
-        local chunk, loadErr = loadstring(rfSrc)
+        local chunk, loadErr = loadstring(game:HttpGet("https://sirius.menu/gen2"))
         if type(chunk) ~= "function" then
             error(tostring(loadErr))
         end
         if usePlayerGuiProxy and type(setfenv) == "function" and type(getfenv) == "function" then
-            local baseEnv = getfenv(chunk)
             local safeEnv = setmetatable({
-                gethui = function()
-                    return PlayerGui
-                end,
-                getgenv = function()
-                    return setmetatable({
-                        gethui = function()
-                            return PlayerGui
-                        end,
-                    }, { __index = envGlobal })
-                end,
-            }, { __index = baseEnv })
-            pcall(function()
-                setfenv(chunk, safeEnv)
-            end)
+                gethui = function() return PlayerGui end,
+                getgenv = function() return setmetatable({ gethui = function() return PlayerGui end }, { __index = envGlobal }) end,
+            }, { __index = getfenv(chunk) })
+            pcall(setfenv, chunk, safeEnv)
         end
         return chunk()
     end
 
     for _ = 1, 3 do
-        local okTry, resTry = pcall(function()
-            return loadRayfieldWithMode(forcePlayerGui)
-        end)
+        local okTry, resTry = pcall(loadRayfieldWithMode, forcePlayerGui)
         if okTry and resTry then
             local okWin, winObj = pcall(function()
                 return resTry:CreateWindow({
@@ -8984,9 +8291,7 @@ do
                 })
             end)
             if okWin and winObj then
-                okRf = true
-                Rayfield = resTry
-                UI.Window = winObj
+                okRf, Rayfield, UI.Window = true, resTry, winObj
                 break
             elseif not forcePlayerGui then
                 forcePlayerGui = true
@@ -9003,7 +8308,7 @@ end
 
 if type(UI.Window.CreateTag) == "function" then
     local okTag, tagHandle = pcall(function()
-        return UI.Window:CreateTag({ text = "ACTIVE", color = Color3.fromRGB(20, 132, 255) })
+        return UI.Window:CreateTag({ text = "ACTIVE", color = Color3.fromRGB(235, 235, 235) })
     end)
     if okTag and tagHandle then
         UI.StatusTag = tagHandle
@@ -9012,106 +8317,61 @@ end
 
 do
     local FarmTab = UI.Window:CreateTab({ name = "Farming" })
-
     FarmTab:CreateSection({ name = "Core Automation" })
     UI.AutoCastToggle = FarmTab:CreateToggle({
         name = "Auto Cast",
         flag = "AutoCast",
         value = true,
-        callback = function(v)
-            State.EnabledCast = v
-            Util.updateStatusTag()
-            Engine.updateLoop()
-        end,
+        callback = function(v) State.EnabledCast = v Util.updateStatusTag() Engine.updateLoop() end,
     })
     UI.FastSafeReelToggle = FarmTab:CreateToggle({
         name = "Fast Safe Reel",
         flag = "FastSafeReel",
         value = true,
-        callback = function(v)
-            State.EnabledFastSafeReel = v
-            Engine.updateLoop()
-        end,
+        callback = function(v) State.EnabledFastSafeReel = v Engine.updateLoop() end,
     })
     FarmTab:CreateToggle({
         name = "Auto Equip Best Rod",
         flag = "AutoEquipRod",
         value = true,
-        callback = function(v)
-            State.EnabledAutoEquip = v
-            if v then
-                RodSys.recheckBestRod()
-            end
-        end,
+        callback = function(v) State.EnabledAutoEquip = v if v then RodSys.recheckBestRod() end end,
     })
     UI.AutoEquipBaitToggle = FarmTab:CreateToggle({
         name = "Auto Equip Best Bait",
         flag = "AutoEquipBait",
         value = true,
-        callback = function(v)
-            State.EnabledAutoEquipBait = v
-            if v then
-                State.LastBaitSwapAt = 0
-                task.defer(RodSys.checkBestBait)
-            end
-        end,
+        callback = function(v) State.EnabledAutoEquipBait = v if v then State.LastBaitSwapAt = 0 task.defer(RodSys.checkBestBait) end end,
     })
     FarmTab:CreateToggle({
         name = "Pause Away From Water",
         flag = "PauseAwayFromWater",
         value = true,
-        callback = function(v)
-            State.EnabledPauseNoWater = v
-            Water.refresh(false, true)
-        end,
+        callback = function(v) State.EnabledPauseNoWater = v Water.refresh(false, true) end,
     })
     FarmTab:CreateToggle({
         name = "Auto Sell",
         flag = "AutoSell",
         value = false,
-        callback = function(v)
-            State.EnabledSell = v
-            if v then
-                State.LastSellTime = 0
-                State.ProactiveSellCooldownUntil = 0
-            end
-            Engine.updateLoop()
-        end,
+        callback = function(v) State.EnabledSell = v if v then State.LastSellTime = 0 State.ProactiveSellCooldownUntil = 0 end Engine.updateLoop() end,
     })
     FarmTab:CreateDropdown({
-        name = "Auto Sell Filter (Built-In, No Fav Needed)",
-        options = {
-            "Common - Epic (Keep Mythic+)",
-            "Common - Mythic (Keep Secret+)",
-            "Common - Secret (Keep Supremacy+)",
-            "Common - Rare (Keep Epic+)",
-            "Common - Uncommon",
-            "Common Only",
-            "All Unfavorited (SellAll)",
-        },
-        value = "Common - Epic (Keep Mythic+)",
+        name = "Auto Sell Filter",
+        options = { "Keep Mythic+", "Keep Secret+", "Keep Supremacy+", "Keep Epic+", "Keep Rare+", "Common Only", "Sell All (Unfav)" },
+        value = "Keep Mythic+",
         flag = "AutoSellFilter",
         callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
-            end
-            if sel == "All Unfavorited (SellAll)" or CONST.AUTO_SELL_MAX_RANK[sel] then
-                State.AutoSellFilter = sel
-            else
-                State.AutoSellFilter = "Common - Epic (Keep Mythic+)"
-            end
+            if type(sel) == "table" then sel = sel[1] end
+            State.AutoSellFilter = (sel == "Sell All (Unfav)" or CONST.AUTO_SELL_MAX_RANK[sel]) and sel or "Keep Mythic+"
             State.ProactiveSellCooldownUntil = 0
         end,
     })
     FarmTab:CreateDropdown({
-        name = "Auto Favorite Rare Fish (Optional)",
+        name = "Auto Favorite Rare",
         options = { "Off", "Primordial Only", "Supremacy+", "Secret+", "Mythic+" },
         value = "Off",
         flag = "AutoFavoriteRarity",
         callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
-            end
+            if type(sel) == "table" then sel = sel[1] end
             if sel == "Primordial Only" or sel == "Supremacy+" or sel == "Secret+" or sel == "Mythic+" then
                 State.AutoFavoriteRarity = sel
                 State.NeedFavoritePass = true
@@ -9125,51 +8385,26 @@ do
         name = "Game Auto Cast",
         flag = "GameAutoCast",
         value = false,
-        callback = function(v)
-            State.EnabledGameAutoCast = v
-            Engine.updateLoop()
-            GameAuto.set(v)
-        end,
+        callback = function(v) State.EnabledGameAutoCast = v Engine.updateLoop() GameAuto.set(v) end,
     })
 
-    if type(FarmTab.CreateDivider) == "function" then
-        pcall(function()
-            FarmTab:CreateDivider()
-        end)
-    end
-
+    if type(FarmTab.CreateDivider) == "function" then pcall(function() FarmTab:CreateDivider() end) end
     FarmTab:CreateSection({ name = "Magnet & Crystal Hollow" })
     UI.AutoUpgradeMagnetToggle = FarmTab:CreateToggle({
         name = "Auto Upgrade Magnet",
         flag = "AutoUpgradeMagnet",
         value = true,
-        callback = function(v)
-            State.Magnet.AutoUpgrade = v
-            State.Magnet.UpgradeCooldownUntil = 0
-            Engine.updateLoop()
-            if v then
-                task.defer(Magnet.evaluateUpgrade)
-            end
-        end,
+        callback = function(v) State.Magnet.AutoUpgrade = v State.Magnet.UpgradeCooldownUntil = 0 Engine.updateLoop() if v then task.defer(Magnet.evaluateUpgrade) end end,
     })
     UI.CrystalStandbyToggle = FarmTab:CreateToggle({
         name = "Crystal Hollow Standby",
         flag = "CrystalHollowStandby",
         value = State.Magnet.CrystalHollowStandby,
-        callback = function(v)
-            State.Magnet.CrystalHollowStandby = v
-            State.Magnet.StandbyBlockedUntil = 0
-            State.Magnet.WarnedTono = false
-            Engine.updateLoop()
-            task.defer(Coordinator.evaluate)
-        end,
+        callback = function(v) State.Magnet.CrystalHollowStandby = v State.Magnet.StandbyBlockedUntil = 0 State.Magnet.WarnedTono = false Engine.updateLoop() task.defer(Coordinator.evaluate) end,
     })
     FarmTab:CreateButton({
         name = "Upgrade Magnet Now",
-        callback = function()
-            State.Magnet.UpgradeCooldownUntil = 0
-            Magnet.tryUpgrade(true)
-        end,
+        callback = function() State.Magnet.UpgradeCooldownUntil = 0 Magnet.tryUpgrade(true) end,
     })
     FarmTab:CreateButton({
         name = "Show Magnet, Stats & Pity",
@@ -9178,49 +8413,27 @@ do
                 local st = Monitor.getServerStats(true)
                 local msg = Magnet.getStatusSummary()
                 if type(st) == "table" then
-                    msg = string.format(
-                        "%s\nPity M:%d/%d S:%d/%d Sup:%d/%d",
-                        msg,
-                        tonumber(st.mythicPity) or 0, tonumber(st.mythicGuarantee) or 350,
-                        tonumber(st.secretPity) or 0, tonumber(st.secretGuarantee) or 2600,
-                        tonumber(st.supremacyPity) or 0, tonumber(st.supremacyGuarantee) or 5000
-                    )
+                    msg = string.format("%s\nPity M:%d/%d S:%d/%d Sup:%d/%d", msg, tonumber(st.mythicPity) or 0, tonumber(st.mythicGuarantee) or 350, tonumber(st.secretPity) or 0, tonumber(st.secretGuarantee) or 2600, tonumber(st.supremacyPity) or 0, tonumber(st.supremacyGuarantee) or 5000)
                 end
                 UI.Window:Notify({ title = "Magnet & Pity Status", content = msg, duration = 5 })
             end)
         end,
     })
 
-    if type(FarmTab.CreateDivider) == "function" then
-        pcall(function()
-            FarmTab:CreateDivider()
-        end)
-    end
-
+    if type(FarmTab.CreateDivider) == "function" then pcall(function() FarmTab:CreateDivider() end) end
     FarmTab:CreateSection({ name = "Cast & Reel Timing" })
     FarmTab:CreateDropdown({
         name = "Cast Mode",
         options = { "Smart Cast", "Heartbeat Cast" },
         value = "Smart Cast",
         flag = "CastMode",
-        callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
-            end
-            State.CastMode = (sel == "Heartbeat Cast") and "Heartbeat Cast" or "Smart Cast"
-            State.WaitingForBite = false
-        end,
+        callback = function(sel) if type(sel) == "table" then sel = sel[1] end State.CastMode = (sel == "Heartbeat Cast") and "Heartbeat Cast" or "Smart Cast" State.WaitingForBite = false end,
     })
     FarmTab:CreateToggle({
         name = "Smart Water Aim",
         flag = "SmartWaterAim",
         value = true,
-        callback = function(v)
-            State.EnabledSmartWaterAim = v
-            if v then
-                Water.refresh(false, true)
-            end
-        end,
+        callback = function(v) State.EnabledSmartWaterAim = v if v then Water.refresh(false, true) end end,
     })
     FarmTab:CreateDropdown({
         name = "Fast Reel Mode",
@@ -9228,14 +8441,8 @@ do
         value = "Fastest Zero-Fail (Auto)",
         flag = "FastReelMode",
         callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
-            end
-            if sel == "Safe (100%)" or sel == "Aggressive (60%)" then
-                State.ReelTimingMode = sel
-            else
-                State.ReelTimingMode = "Fastest Zero-Fail (Auto)"
-            end
+            if type(sel) == "table" then sel = sel[1] end
+            State.ReelTimingMode = (sel == "Safe (100%)" or sel == "Aggressive (60%)") and sel or "Fastest Zero-Fail (Auto)"
             Reel.recalcSafeTime()
         end,
     })
@@ -9243,9 +8450,7 @@ do
         name = "Auto-Tune Ping Buffer",
         flag = "AutoTunePingBuffer",
         value = true,
-        callback = function(v)
-            State.AutoTunePingBuffer = v
-        end,
+        callback = function(v) State.AutoTunePingBuffer = v end,
     })
     UI.PingSlider = FarmTab:CreateSlider({
         name = "Reel Ping Buffer",
@@ -9271,81 +8476,58 @@ do
         value = 20,
         suffix = "s",
         flag = "SellInterval",
-        callback = function(v)
-            State.SellInterval = v
-        end,
+        callback = function(v) State.SellInterval = v end,
     })
 end
 
 do
     local EventTab = UI.Window:CreateTab({ name = "Events" })
-
     EventTab:CreateSection({ name = "Galatama & Primordial Events" })
     UI.GalatamaToggle = EventTab:CreateToggle({
         name = "Auto Join Galatama",
         flag = "AutoJoinGalatama",
         value = true,
-        callback = function(v)
-            State.Galatama.Enabled = v
-            Engine.updateLoop()
-            task.defer(Coordinator.evaluate)
-        end,
+        callback = function(v) State.Galatama.Enabled = v Engine.updateLoop() task.defer(Coordinator.evaluate) end,
     })
     EventTab:CreateToggle({
-        name = "Require 9+ Players for Galatama (Min 10)",
+        name = "Require 9+ Players for Galatama",
         flag = "GalatamaRequireMinPlayers",
         value = true,
-        callback = function(v)
-            State.Galatama.RequireMinPlayers = v
-            task.defer(Coordinator.evaluate)
-        end,
+        callback = function(v) State.Galatama.RequireMinPlayers = v task.defer(Coordinator.evaluate) end,
     })
     UI.PrimordialToggle = EventTab:CreateToggle({
         name = "Auto TP Primordial Events",
         flag = "AutoTpPrimordial",
         value = true,
-        callback = function(v)
-            State.Primordial.Enabled = v
-            Engine.updateLoop()
-            task.defer(Coordinator.evaluate)
-        end,
+        callback = function(v) State.Primordial.Enabled = v Engine.updateLoop() task.defer(Coordinator.evaluate) end,
     })
     UI.CheckUnlocksToggle = EventTab:CreateToggle({
         name = "Check Unlock Attributes",
         flag = "PrimordialCheckUnlocks",
         value = true,
-        callback = function(v)
-            State.Primordial.CheckUnlocks = v
-            task.defer(Coordinator.evaluate)
-        end,
+        callback = function(v) State.Primordial.CheckUnlocks = v task.defer(Coordinator.evaluate) end,
     })
     EventTab:CreateDropdown({
-        name = "Event Overlap Priority",
-        options = { "Galatama First", "Primordial First", "Galatama Only" },
+        name = "Event Mode / Priority",
+        options = { "Galatama First", "Primordial First", "Galatama Only", "Primordial Only" },
         value = "Galatama First",
         flag = "GalatamaPriority",
         callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
-            end
-            if sel == "Primordial First" or sel == "Galatama Only" then
-                State.Galatama.Priority = sel
-            else
-                State.Galatama.Priority = "Galatama First"
-            end
+            if type(sel) == "table" then sel = sel[1] end
+            State.Galatama.Priority = (sel == "Primordial First" or sel == "Galatama Only" or sel == "Primordial Only") and sel or "Galatama First"
             task.defer(Coordinator.evaluate)
         end,
     })
     EventTab:CreateDropdown({
         name = "Galatama TP Method",
-        options = { "Free Area TP (LocationConfig)", "Paid Server TP (5M) + Free Fallback", "Paid Server TP (5M) Only" },
+        options = { "Free Area TP (LocationConfig)", "Paid TP (5M) + Free Fallback", "Paid Server TP (5M) Only" },
         value = "Free Area TP (LocationConfig)",
         flag = "GalatamaTpMethod",
         callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
-            end
-            if sel == "Paid Server TP (5M) + Free Fallback" or sel == "Paid Server TP (5M) Only" then
+            if type(sel) == "table" then sel = sel[1] end
+            if sel == "Paid TP (5M) + Free Fallback" then
+                State.Galatama.TpMethod = "Paid Server TP (5M) + Free Fallback"
+            elseif sel == "Paid Server TP (5M) Only" then
                 State.Galatama.TpMethod = sel
             else
                 State.Galatama.TpMethod = "Free Area TP (LocationConfig)"
@@ -9353,72 +8535,42 @@ do
         end,
     })
     EventTab:CreateDropdown({
-        name = "Primordial Overlap Priority",
+        name = "Primordial Priority",
         options = { "Rarest First", "Newest First" },
         value = "Rarest First",
         flag = "PrimordialPriority",
-        callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
-            end
-            State.Primordial.PriorityMode = (sel == "Newest First") and "Newest First" or "Rarest First"
-            task.defer(Coordinator.evaluate)
-        end,
+        callback = function(sel) if type(sel) == "table" then sel = sel[1] end State.Primordial.PriorityMode = (sel == "Newest First") and "Newest First" or "Rarest First" task.defer(Coordinator.evaluate) end,
     })
     EventTab:CreateToggle({
-        name = "Auto-Swap Matching Event Rod",
+        name = "Swap Matching Event Rod",
         flag = "SwapEventRod",
         value = true,
-        callback = function(v)
-            State.Primordial.SwapEventRod = v
-            RodSys.recheckBestRod()
-        end,
+        callback = function(v) State.Primordial.SwapEventRod = v RodSys.recheckBestRod() end,
     })
     UI.ReturnHomeToggle = EventTab:CreateToggle({
         name = "Return Home After Event",
         flag = "ReturnHomeAfterEvent",
         value = false,
-        callback = function(v)
-            State.Primordial.ReturnHome = v
-        end,
+        callback = function(v) State.Primordial.ReturnHome = v end,
     })
 
-    if type(EventTab.CreateDivider) == "function" then
-        pcall(function()
-            EventTab:CreateDivider()
-        end)
-    end
-
+    if type(EventTab.CreateDivider) == "function" then pcall(function() EventTab:CreateDivider() end) end
     EventTab:CreateSection({ name = "Coffee Boost" })
     UI.AutoCoffeeToggle = EventTab:CreateToggle({
         name = "Auto Coffee Boost",
         flag = "AutoCoffeeBoost",
         value = true,
-        callback = function(v)
-            State.Coffee.Enabled = v
-            Engine.updateLoop()
-            if v then
-                task.defer(Coffee.evaluate)
-            end
-        end,
+        callback = function(v) State.Coffee.Enabled = v Engine.updateLoop() if v then task.defer(Coffee.evaluate) end end,
     })
     EventTab:CreateDropdown({
-        name = "When to Drink Coffee",
+        name = "Coffee Trigger",
         options = { "Primordial Events Only", "Events (Galatama + Primordial)", "Events + Meteor/Winter", "Always (24/7)" },
         value = "Primordial Events Only",
         flag = "CoffeeTriggerMode",
         callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
-            end
-            if sel == "Always (24/7)" or sel == "Events (Galatama + Primordial)" or sel == "Events + Meteor/Winter" then
-                State.Coffee.TriggerMode = sel
-            else
-                State.Coffee.TriggerMode = "Primordial Events Only"
-            end
-            if State.Coffee.Enabled then
-                task.defer(Coffee.evaluate)
-            end
+            if type(sel) == "table" then sel = sel[1] end
+            State.Coffee.TriggerMode = (sel == "Always (24/7)" or sel == "Events (Galatama + Primordial)" or sel == "Events + Meteor/Winter") and sel or "Primordial Events Only"
+            if State.Coffee.Enabled then task.defer(Coffee.evaluate) end
         end,
     })
     EventTab:CreateDropdown({
@@ -9426,53 +8578,18 @@ do
         options = { "Best Available", "SaujanaSignature", "LuckyShot", "FortuneBrew" },
         value = "Best Available",
         flag = "CoffeePreference",
-        callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
-            end
-            if sel == "SaujanaSignature" or sel == "LuckyShot" or sel == "FortuneBrew" then
-                State.Coffee.Preference = sel
-            else
-                State.Coffee.Preference = "Best Available"
-            end
-        end,
+        callback = function(sel) if type(sel) == "table" then sel = sel[1] end State.Coffee.Preference = (sel == "SaujanaSignature" or sel == "LuckyShot" or sel == "FortuneBrew") and sel or "Best Available" end,
     })
-    EventTab:CreateToggle({
-        name = "Allow Fish Trade Brew",
-        flag = "CoffeeAllowFishTrade",
-        value = true,
-        callback = function(v)
-            State.Coffee.AllowFishTrade = v
-        end,
-    })
-    EventTab:CreateToggle({
-        name = "Visit Fellicia If Far",
-        flag = "CoffeeVisitFellicia",
-        value = true,
-        callback = function(v)
-            State.Coffee.AutoVisitFellicia = v
-        end,
-    })
+    EventTab:CreateToggle({ name = "Allow Fish Trade Brew", flag = "CoffeeAllowFishTrade", value = true, callback = function(v) State.Coffee.AllowFishTrade = v end })
+    EventTab:CreateToggle({ name = "Visit Fellicia If Far", flag = "CoffeeVisitFellicia", value = true, callback = function(v) State.Coffee.AutoVisitFellicia = v end })
 
-    if type(EventTab.CreateDivider) == "function" then
-        pcall(function()
-            EventTab:CreateDivider()
-        end)
-    end
-
+    if type(EventTab.CreateDivider) == "function" then pcall(function() EventTab:CreateDivider() end) end
     EventTab:CreateSection({ name = "Quests, Likes, Sakura & Mazes" })
     UI.AutoLikeToggle = EventTab:CreateToggle({
-        name = "Auto Send Profile Likes (Weekly + Event)",
+        name = "Auto Send Profile Likes",
         flag = "AutoSendProfileLikes",
         value = true,
-        callback = function(v)
-            State.Social.AutoLikeProfiles = v
-            Engine.updateLoop()
-            if v then
-                State.Social.LastLikeScanAt = 0
-                task.defer(Extras.checkProfileLikes)
-            end
-        end,
+        callback = function(v) State.Social.AutoLikeProfiles = v Engine.updateLoop() if v then State.Social.LastLikeScanAt = 0 task.defer(Extras.checkProfileLikes) end end,
     })
     EventTab:CreateDropdown({
         name = "Quest Claim Mode",
@@ -9480,248 +8597,77 @@ do
         value = "Auto-Claim & Notify",
         flag = "QuestClaimMode",
         callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
-            end
-            if sel == "Notify Only" or sel == "Disabled" then
-                State.Quests.Mode = sel
-            else
-                State.Quests.Mode = "Auto-Claim & Notify"
-            end
+            if type(sel) == "table" then sel = sel[1] end
+            State.Quests.Mode = (sel == "Notify Only" or sel == "Disabled") and sel or "Auto-Claim & Notify"
             Engine.updateLoop()
-            if State.Quests.Mode ~= "Disabled" then
-                Quests.evaluateAll(true)
-            end
+            if State.Quests.Mode ~= "Disabled" then Quests.evaluateAll(true) end
         end,
     })
     EventTab:CreateToggle({
-        name = "Auto Claim Sakura Event (Daily + Bonus)",
+        name = "Auto Claim Sakura Event",
         flag = "AutoSakuraEvent",
         value = true,
-        callback = function(v)
-            State.Quests.AutoSakuraEvent = v
-            if v and State.Quests.Mode ~= "Disabled" then
-                task.spawn(Quests.checkSakuraEvent)
-            end
-        end,
+        callback = function(v) State.Quests.AutoSakuraEvent = v if v and State.Quests.Mode ~= "Disabled" then task.spawn(Quests.checkSakuraEvent) end end,
     })
     EventTab:CreateDropdown({
-        name = "Auto Exchange Sakura Shop",
-        options = { "Off", "Limited First -> Tickets", "Tickets Only" },
+        name = "Auto Sakura Shop",
+        options = { "Off", "Limited First -> Tix", "Tickets Only" },
         value = "Off",
         flag = "AutoSakuraExchange",
         callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
-            end
-            if sel == "Limited First -> Tickets" or sel == "Tickets Only" then
-                State.Quests.AutoSakuraExchange = sel
-            else
-                State.Quests.AutoSakuraExchange = "Off"
-            end
+            if type(sel) == "table" then sel = sel[1] end
+            State.Quests.AutoSakuraExchange = (sel == "Limited First -> Tix" or sel == "Tickets Only") and sel or "Off"
             State.Quests.ExchangeCooldownUntil = 0
-            if State.Quests.AutoSakuraExchange ~= "Off" then
-                task.spawn(Quests.checkSakuraExchange, nil)
-            end
+            if State.Quests.AutoSakuraExchange ~= "Off" then task.spawn(Quests.checkSakuraExchange, nil) end
         end,
     })
-    EventTab:CreateToggle({
-        name = "Auto Collect Sakura Blooms",
-        flag = "AutoSakuraBlooms",
-        value = true,
-        callback = function(v)
-            State.Quests.AutoSakuraBlooms = v
-            State.Quests.BloomCooldownUntil = 0
-        end,
-    })
-    EventTab:CreateToggle({
-        name = "Auto Claim Adventure Quests",
-        flag = "AutoAdventureQuests",
-        value = true,
-        callback = function(v)
-            State.Quests.AutoAdventure = v
-            if v and State.Quests.Mode ~= "Disabled" then
-                task.spawn(Quests.checkAdventure)
-            end
-        end,
-    })
-    EventTab:CreateToggle({
-        name = "Auto Claim Daily Login",
-        flag = "AutoDailyLogin",
-        value = true,
-        callback = function(v)
-            State.Quests.AutoDailyLogin = v
-            if v and State.Quests.Mode ~= "Disabled" then
-                task.spawn(Quests.checkDailyLogin, true)
-            end
-        end,
-    })
-    EventTab:CreateToggle({
-        name = "Auto-Solve Daily Maze",
-        flag = "AutoDailyMaze",
-        value = false,
-        callback = function(v)
-            State.Maze.AutoDaily = v
-            State.Maze.CooldownUntil = 0
-            Engine.updateLoop()
-        end,
-    })
+    EventTab:CreateToggle({ name = "Auto Collect Sakura Blooms", flag = "AutoSakuraBlooms", value = true, callback = function(v) State.Quests.AutoSakuraBlooms = v State.Quests.BloomCooldownUntil = 0 end })
+    EventTab:CreateToggle({ name = "Auto Claim Adventure Quests", flag = "AutoAdventureQuests", value = true, callback = function(v) State.Quests.AutoAdventure = v if v and State.Quests.Mode ~= "Disabled" then task.spawn(Quests.checkAdventure) end end })
+    EventTab:CreateToggle({ name = "Auto Claim Daily Login", flag = "AutoDailyLogin", value = true, callback = function(v) State.Quests.AutoDailyLogin = v if v and State.Quests.Mode ~= "Disabled" then task.spawn(Quests.checkDailyLogin, true) end end })
+    EventTab:CreateToggle({ name = "Auto-Solve Daily Maze", flag = "AutoDailyMaze", value = false, callback = function(v) State.Maze.AutoDaily = v State.Maze.CooldownUntil = 0 Engine.updateLoop() end })
     EventTab:CreateDropdown({
-        name = "Maze Finish Timing",
-        options = { "Safe (+1.6s)", "Ultra Safe (+2.2s)", "Fast (+0.9s)" },
-        value = "Safe (+1.6s)",
+        name = "Maze Finish Speed",
+        options = { "Instant (+0.08s)", "Turbo (+0.35s)", "Safe (+0.9s)" },
+        value = "Turbo (+0.35s)",
         flag = "MazeTimingMode",
         callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
-            end
-            if sel == "Ultra Safe (+2.2s)" or sel == "Fast (+0.9s)" then
-                State.Maze.TimingMode = sel
-            else
-                State.Maze.TimingMode = "Safe (+1.6s)"
-            end
+            if type(sel) == "table" then sel = sel[1] end
+            State.Maze.TimingMode = CONST.MAZE_TIMING_EXTRA[sel] and sel or "Turbo (+0.35s)"
         end,
     })
-    EventTab:CreateToggle({
-        name = "Visit Honeymoon If Far",
-        flag = "MazeVisitHoneymoon",
-        value = true,
-        callback = function(v)
-            State.Maze.VisitHoneymoon = v
-        end,
-    })
-    EventTab:CreateButton({
-        name = "Solve Daily Maze Now",
-        callback = function()
-            task.spawn(Maze.solve, "Daily", true)
-        end,
-    })
-    EventTab:CreateButton({
-        name = "Solve 4 Quest Mazes (Sore Kraken)",
-        callback = function()
-            task.spawn(Maze.solve, "Quest", true)
-        end,
-    })
-    EventTab:CreateButton({
-        name = "Collect 10 Pyrostones (Crimson Quest)",
-        callback = function()
-            task.spawn(Extras.collectPyrostones)
-        end,
-    })
-    EventTab:CreateButton({
-        name = "Collect 12 Sore Jewellery (Kraken Quest)",
-        callback = function()
-            task.spawn(Extras.collectSoreJewels)
-        end,
-    })
+    EventTab:CreateToggle({ name = "Visit Honeymoon If Far", flag = "MazeVisitHoneymoon", value = true, callback = function(v) State.Maze.VisitHoneymoon = v end })
+    EventTab:CreateButton({ name = "Solve Daily Maze Now", callback = function() task.spawn(Maze.solve, "Daily", true) end })
+    EventTab:CreateButton({ name = "Solve 4 Quest Mazes", callback = function() task.spawn(Maze.solve, "Quest", true) end })
+    EventTab:CreateButton({ name = "Collect 10 Pyrostones", callback = function() task.spawn(Extras.collectPyrostones) end })
+    EventTab:CreateButton({ name = "Collect 12 Sore Jewellery", callback = function() task.spawn(Extras.collectSoreJewels) end })
 
-    if type(EventTab.CreateDivider) == "function" then
-        pcall(function()
-            EventTab:CreateDivider()
-        end)
-    end
-
+    if type(EventTab.CreateDivider) == "function" then pcall(function() EventTab:CreateDivider() end) end
     EventTab:CreateSection({ name = "PvP Maze Challenges" })
-    EventTab:CreateToggle({
-        name = "Auto-Accept & Solve Maze Challenges",
-        flag = "AutoMazeChallenges",
-        value = false,
-        callback = function(v)
-            State.MazeChal.AutoAccept = v
-        end,
-    })
-    EventTab:CreateSlider({
-        name = "Min Challenge Reward",
-        range = { 0, 50 },
-        increment = 1,
-        value = 1,
-        suffix = "M",
-        flag = "MinMazeChallengeRewardM",
-        callback = function(v)
-            State.MazeChal.MinRewardM = v
-        end,
-    })
-    EventTab:CreateToggle({
-        name = "Skip Challenges During Events",
-        flag = "SkipMazeChalEvents",
-        value = true,
-        callback = function(v)
-            State.MazeChal.SkipDuringEvents = v
-        end,
-    })
-    EventTab:CreateToggle({
-        name = "Auto-Decline Low / Busy Offers",
-        flag = "DeclineLowMazeChal",
-        value = false,
-        callback = function(v)
-            State.MazeChal.AutoDeclineLow = v
-        end,
-    })
+    EventTab:CreateToggle({ name = "Auto-Solve Maze Challenges", flag = "AutoMazeChallenges", value = false, callback = function(v) State.MazeChal.AutoAccept = v end })
+    EventTab:CreateSlider({ name = "Min Challenge Reward", range = { 0, 50 }, increment = 1, value = 1, suffix = "M", flag = "MinMazeChallengeRewardM", callback = function(v) State.MazeChal.MinRewardM = v end })
+    EventTab:CreateToggle({ name = "Skip Challenges During Events", flag = "SkipMazeChalEvents", value = true, callback = function(v) State.MazeChal.SkipDuringEvents = v end })
+    EventTab:CreateToggle({ name = "Auto-Decline Low Offers", flag = "DeclineLowMazeChal", value = false, callback = function(v) State.MazeChal.AutoDeclineLow = v end })
 
-    if type(EventTab.CreateDivider) == "function" then
-        pcall(function()
-            EventTab:CreateDivider()
-        end)
-    end
-
-    EventTab:CreateSection({ name = "Aqualith, Dexter & Weather (Optional)" })
-    EventTab:CreateToggle({
-        name = "Auto Aqualith Wishes",
-        flag = "AutoAqualithWishes",
-        value = false,
-        callback = function(v)
-            State.Extras.AutoAqualith = v
-            State.Extras.AqualithCooldownUntil = 0
-            Engine.updateLoop()
-        end,
-    })
-    EventTab:CreateSlider({
-        name = "Aqualith Reserve Secret Fish",
-        range = { 0, 20 },
-        increment = 1,
-        value = 0,
-        suffix = " fish",
-        flag = "AqualithReserveSecret",
-        callback = function(v)
-            State.Extras.AqualithReserveSecret = v
-        end,
-    })
-    EventTab:CreateToggle({
-        name = "Auto Dexter Daily Gamble",
-        flag = "AutoDexterGamble",
-        value = false,
-        callback = function(v)
-            State.Extras.AutoDexter = v
-            State.Extras.DexterCooldownUntil = 0
-            Engine.updateLoop()
-        end,
-    })
+    if type(EventTab.CreateDivider) == "function" then pcall(function() EventTab:CreateDivider() end) end
+    EventTab:CreateSection({ name = "Aqualith, Dexter & Weather" })
+    EventTab:CreateToggle({ name = "Auto Aqualith Wishes", flag = "AutoAqualithWishes", value = false, callback = function(v) State.Extras.AutoAqualith = v State.Extras.AqualithCooldownUntil = 0 Engine.updateLoop() end })
+    EventTab:CreateSlider({ name = "Aqualith Reserve Secret", range = { 0, 20 }, increment = 1, value = 0, suffix = " fish", flag = "AqualithReserveSecret", callback = function(v) State.Extras.AqualithReserveSecret = v end })
+    EventTab:CreateToggle({ name = "Auto Dexter Daily Gamble", flag = "AutoDexterGamble", value = false, callback = function(v) State.Extras.AutoDexter = v State.Extras.DexterCooldownUntil = 0 Engine.updateLoop() end })
     EventTab:CreateDropdown({
-        name = "Dexter Offering Type",
+        name = "Dexter Offering",
         options = { "3 Secret Fish", "1 Supremacy Fish" },
         value = "3 Secret Fish",
         flag = "DexterOfferingType",
-        callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
-            end
-            State.Extras.DexterOffering = (sel == "1 Supremacy Fish") and "1 Supremacy Fish" or "3 Secret Fish"
-        end,
+        callback = function(sel) if type(sel) == "table" then sel = sel[1] end State.Extras.DexterOffering = (sel == "1 Supremacy Fish") and "1 Supremacy Fish" or "3 Secret Fish" end,
     })
     EventTab:CreateDropdown({
-        name = "Auto Buy Weather (Coins)",
+        name = "Auto Buy Weather",
         options = { "Off", "Winter (220M)", "Meteor (125M)", "Storm (75M)", "Rain (40M)" },
         value = "Off",
         flag = "AutoBuyWeather",
         callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
-            end
-            if sel == "Winter (220M)" or sel == "Meteor (125M)" or sel == "Storm (75M)" or sel == "Rain (40M)" then
-                State.Extras.AutoBuyWeather = sel
-            else
-                State.Extras.AutoBuyWeather = "Off"
-            end
+            if type(sel) == "table" then sel = sel[1] end
+            State.Extras.AutoBuyWeather = (sel == "Winter (220M)" or sel == "Meteor (125M)" or sel == "Storm (75M)" or sel == "Rain (40M)") and sel or "Off"
             State.Extras.WeatherCooldownUntil = 0
             Engine.updateLoop()
         end,
@@ -9730,185 +8676,54 @@ end
 
 do
     local ProgTab = UI.Window:CreateTab({ name = "Gear & Shop" })
-
     ProgTab:CreateSection({ name = "Opt-In Progression (Default OFF)" })
     ProgTab:CreateDropdown({
         name = "Keep Coin Reserve",
         options = { "0 (Spend All)", "10M", "50M", "100M", "350M", "850M" },
         value = "50M",
         flag = "ProgressionCoinReserve",
-        callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
-            end
-            State.Progression.ReserveCoins = CONST.RESERVE_MAP[sel] or 50000000
-        end,
+        callback = function(sel) if type(sel) == "table" then sel = sel[1] end State.Progression.ReserveCoins = CONST.RESERVE_MAP[sel] or 50000000 end,
     })
-    ProgTab:CreateToggle({
-        name = "Auto Buy Better Rods (Shop)",
-        flag = "AutoBuyBetterRod",
-        value = false,
-        callback = function(v)
-            State.Progression.AutoBuyBetterRod = v
-            Engine.updateLoop()
-            if v then
-                task.spawn(Extras.checkProgression)
-            end
-        end,
-    })
-    ProgTab:CreateToggle({
-        name = "Auto Buy Better Baits (Shop)",
-        flag = "AutoBuyBetterBait",
-        value = false,
-        callback = function(v)
-            State.Progression.AutoBuyBetterBait = v
-            Engine.updateLoop()
-            if v then
-                task.spawn(Extras.checkProgression)
-            end
-        end,
-    })
-    ProgTab:CreateToggle({
-        name = "Auto Buy Sell Everywhere (800K)",
-        flag = "AutoBuySellEverywhere",
-        value = false,
-        callback = function(v)
-            State.Progression.AutoBuySellEverywhere = v
-            Engine.updateLoop()
-            if v then
-                task.spawn(Extras.checkProgression)
-            end
-        end,
-    })
-    ProgTab:CreateToggle({
-        name = "Auto Upgrade Bag Capacity",
-        flag = "AutoUpgradeBag",
-        value = false,
-        callback = function(v)
-            State.Progression.AutoUpgradeBag = v
-            Engine.updateLoop()
-            if v then
-                task.spawn(Extras.checkProgression)
-            end
-        end,
-    })
+    ProgTab:CreateToggle({ name = "Auto Buy Better Rods", flag = "AutoBuyBetterRod", value = false, callback = function(v) State.Progression.AutoBuyBetterRod = v Engine.updateLoop() if v then task.spawn(Extras.checkProgression) end end })
+    ProgTab:CreateToggle({ name = "Auto Buy Better Baits", flag = "AutoBuyBetterBait", value = false, callback = function(v) State.Progression.AutoBuyBetterBait = v Engine.updateLoop() if v then task.spawn(Extras.checkProgression) end end })
+    ProgTab:CreateToggle({ name = "Auto Buy Sell Everywhere", flag = "AutoBuySellEverywhere", value = false, callback = function(v) State.Progression.AutoBuySellEverywhere = v Engine.updateLoop() if v then task.spawn(Extras.checkProgression) end end })
+    ProgTab:CreateToggle({ name = "Auto Upgrade Bag", flag = "AutoUpgradeBag", value = false, callback = function(v) State.Progression.AutoUpgradeBag = v Engine.updateLoop() if v then task.spawn(Extras.checkProgression) end end })
 
-    if type(ProgTab.CreateDivider) == "function" then
-        pcall(function()
-            ProgTab:CreateDivider()
-        end)
-    end
-
+    if type(ProgTab.CreateDivider) == "function" then pcall(function() ProgTab:CreateDivider() end) end
     ProgTab:CreateSection({ name = "Rod Ascension & Enhance Roller" })
-    ProgTab:CreateToggle({
-        name = "Notify When Rod Ascend Ready",
-        flag = "NotifyAscendReady",
-        value = true,
-        callback = function(v)
-            State.Progression.NotifyAscendReady = v
-        end,
-    })
-    ProgTab:CreateToggle({
-        name = "Auto-Ascend Best Rod (Uses Verdant Discount)",
-        flag = "AutoAscendBestRod",
-        value = false,
-        callback = function(v)
-            State.Progression.AutoAscendRod = v
-            Engine.updateLoop()
-            if v then
-                task.spawn(Extras.checkAscend, false)
-            end
-        end,
-    })
-    ProgTab:CreateButton({
-        name = "Ascend Best Rod Now",
-        callback = function()
-            task.spawn(Extras.checkAscend, true)
-        end,
-    })
+    ProgTab:CreateToggle({ name = "Notify When Ascend Ready", flag = "NotifyAscendReady", value = true, callback = function(v) State.Progression.NotifyAscendReady = v end })
+    ProgTab:CreateToggle({ name = "Auto-Ascend Best Rod", flag = "AutoAscendBestRod", value = false, callback = function(v) State.Progression.AutoAscendRod = v Engine.updateLoop() if v then task.spawn(Extras.checkAscend, false) end end })
+    ProgTab:CreateButton({ name = "Ascend Best Rod Now", callback = function() task.spawn(Extras.checkAscend, true) end })
     ProgTab:CreateDropdown({
-        name = "Enhance Target Slot",
+        name = "Enhance Slot",
         options = { "Slot 1", "Slot 2", "Slot 3" },
         value = "Slot 1",
         flag = "EnhanceTargetSlot",
-        callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
-            end
-            State.Progression.EnhanceSlot = tonumber(string.match(tostring(sel), "(%d+)")) or 1
-        end,
+        callback = function(sel) if type(sel) == "table" then sel = sel[1] end State.Progression.EnhanceSlot = tonumber(string.match(tostring(sel), "(%d+)")) or 1 end,
     })
     ProgTab:CreateDropdown({
-        name = "Roll Until Target Tier",
-        options = {
-            "SecretMaster I+ (4+)",
-            "SecretMaster III+ (6+)",
-            "SupremacyMaster I+ (7+)",
-            "SupremacyMaster III+ (9+)",
-            "PrimordialMaster I+ (10+)",
-            "PrimordialMaster III (12)",
-        },
-        value = "SupremacyMaster I+ (7+)",
+        name = "Target Tier",
+        options = { "SecretMaster I+", "SecretMaster III+", "SupremacyMaster I+", "SupremacyMaster III+", "PrimordialMaster I+", "PrimordialMaster III" },
+        value = "SupremacyMaster I+",
         flag = "EnhanceTargetTier",
-        callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
-            end
-            State.Progression.EnhanceTarget = CONST.ENHANCE_TARGETS[sel] and sel or "SupremacyMaster I+ (7+)"
-        end,
+        callback = function(sel) if type(sel) == "table" then sel = sel[1] end State.Progression.EnhanceTarget = CONST.ENHANCE_TARGETS[sel] and sel or "SupremacyMaster I+" end,
     })
     ProgTab:CreateDropdown({
-        name = "Empty Slot Blessing (Azure)",
-        options = { "None", "Blessing I (3 Azure)", "Blessing II (6 Azure)", "Blessing III (12 Azure)" },
+        name = "Empty Slot Blessing",
+        options = { "None", "Blessing I (3 Az)", "Blessing II (6 Az)", "Blessing III (12 Az)" },
         value = "None",
         flag = "EnhanceBlessingAzure",
-        callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
-            end
-            State.Progression.EnhanceBlessing = CONST.BLESS_CODES[sel] and sel or "None"
-        end,
+        callback = function(sel) if type(sel) == "table" then sel = sel[1] end State.Progression.EnhanceBlessing = CONST.BLESS_CODES[sel] and sel or "None" end,
     })
-    ProgTab:CreateToggle({
-        name = "Allow Supremacy Fish on Empty Slot",
-        flag = "AllowFishForEnhance",
-        value = false,
-        callback = function(v)
-            State.Progression.AllowFishForEnhance = v
-        end,
-    })
-    ProgTab:CreateButton({
-        name = "One-Click Roll Slot Until Target",
-        callback = function()
-            task.spawn(Extras.rollEnhanceToTarget)
-        end,
-    })
+    ProgTab:CreateToggle({ name = "Allow Supremacy Fish (Empty)", flag = "AllowFishForEnhance", value = false, callback = function(v) State.Progression.AllowFishForEnhance = v end })
+    ProgTab:CreateButton({ name = "Roll Slot Until Target", callback = function() task.spawn(Extras.rollEnhanceToTarget) end })
 end
 
 do
     local WebTab = UI.Window:CreateTab({ name = "Webhook" })
     WebTab:CreateSection({ name = "Discord Connection" })
-    WebTab:CreateInput({
-        name = "Discord Webhook URL",
-        value = State.Webhook.Url,
-        placeholder = "https://discord.com/api/webhooks/...",
-        flag = "DiscordWebhookUrl",
-        callback = function(txt)
-            State.Webhook.Url = Util.trim(txt)
-        end,
-    })
-    WebTab:CreateToggle({
-        name = "Enable Discord Webhook",
-        flag = "EnableDiscordWebhook",
-        value = State.Webhook.Enabled,
-        callback = function(v)
-            State.Webhook.Enabled = v
-            if v then
-                State.Webhook.LastReportAt = os.clock()
-            end
-            Engine.updateLoop()
-        end,
-    })
+    WebTab:CreateInput({ name = "Discord Webhook URL", value = State.Webhook.Url, placeholder = "https://discord.com/api/webhooks/...", flag = "DiscordWebhookUrl", callback = function(txt) State.Webhook.Url = Util.trim(txt) end })
+    WebTab:CreateToggle({ name = "Enable Discord Webhook", flag = "EnableDiscordWebhook", value = State.Webhook.Enabled, callback = function(v) State.Webhook.Enabled = v if v then State.Webhook.LastReportAt = os.clock() end Engine.updateLoop() end })
     WebTab:CreateButton({
         name = "Send Report / Test Now",
         callback = function()
@@ -9920,116 +8735,72 @@ do
                 Monitor.getServerStats(true)
                 local embed = Webhook.buildReport("Live Farm Report (v" .. SCRIPT_VERSION .. ")", CONST.RARITY_COLORS.Report)
                 embed.timestamp = os.date("!%Y-%m-%dT%H:%M:%SZ")
-                embed.footer = { text = string.format("Saujana Hub v%s • %s", SCRIPT_VERSION, LocalPlayer.Name) }
+                embed.footer = { text = string.format("Saujana Hub v%s | %s", SCRIPT_VERSION, LocalPlayer.Name) }
                 local okS, info = Webhook.sendNow({ embeds = { embed } })
                 UI.Window:Notify({ title = okS and "Webhook Sent!" or "Webhook Failed", content = okS and "Check your Discord channel." or tostring(info), duration = 4 })
             end)
         end,
     })
-    WebTab:CreateButton({
-        name = "Reset Session Stats",
-        callback = function()
-            Monitor.reset()
-            UI.Window:Notify({ title = "Stats Reset", content = "Session catch & XP counters cleared.", duration = 2 })
-        end,
-    })
+    WebTab:CreateButton({ name = "Reset Session Stats", callback = function() Monitor.reset() UI.Window:Notify({ title = "Stats Reset", content = "Session catch & XP counters cleared.", duration = 2 }) end })
 
-    if type(WebTab.CreateDivider) == "function" then
-        pcall(function()
-            WebTab:CreateDivider()
-        end)
-    end
-
+    if type(WebTab.CreateDivider) == "function" then pcall(function() WebTab:CreateDivider() end) end
     WebTab:CreateSection({ name = "Notifications & Reports" })
-    WebTab:CreateToggle({
-        name = "Notify Rare Catches",
-        flag = "WebhookRareCatches",
-        value = true,
-        callback = function(v)
-            State.Webhook.NotifyRareCatches = v
-        end,
-    })
-    WebTab:CreateToggle({
-        name = "Notify Primordial Teleports",
-        flag = "WebhookPrimordial",
-        value = true,
-        callback = function(v)
-            State.Webhook.NotifyPrimordial = v
-        end,
-    })
-    WebTab:CreateToggle({
-        name = "Notify Galatama, Magnet & Crystals",
-        flag = "WebhookGalatamaMagnet",
-        value = true,
-        callback = function(v)
-            State.Webhook.NotifyGalatamaMagnet = v
-        end,
-    })
-    WebTab:CreateToggle({
-        name = "Notify Quests, Event & Maze",
-        flag = "WebhookQuests",
-        value = true,
-        callback = function(v)
-            State.Quests.NotifyWebhook = v
-        end,
-    })
-    WebTab:CreateToggle({
-        name = "Notify Connected & Disconnected",
-        flag = "WebhookConnections",
-        value = true,
-        callback = function(v)
-            State.Webhook.NotifyConnections = v
-        end,
-    })
-    WebTab:CreateToggle({
-        name = "Alert on Pause / Fails / AFK",
-        flag = "WebhookAlerts",
-        value = true,
-        callback = function(v)
-            State.Webhook.AlertOnIssues = v
-        end,
-    })
-    WebTab:CreateToggle({
-        name = "Periodic Stats Summary",
-        flag = "WebhookPeriodicReport",
-        value = true,
-        callback = function(v)
-            State.Webhook.PeriodicReport = v
-            if v then
-                State.Webhook.LastReportAt = os.clock()
-            end
-            Engine.updateLoop()
-        end,
-    })
-    WebTab:CreateSlider({
-        name = "Summary Interval",
-        range = { 5, 60 },
-        increment = 5,
-        value = 15,
-        suffix = "m",
-        flag = "WebhookIntervalMinutes",
-        callback = function(v)
-            State.Webhook.IntervalMinutes = v
-        end,
-    })
+    WebTab:CreateToggle({ name = "Notify Rare Catches", flag = "WebhookRareCatches", value = true, callback = function(v) State.Webhook.NotifyRareCatches = v end })
+    WebTab:CreateToggle({ name = "Notify Primordial Teleports", flag = "WebhookPrimordial", value = true, callback = function(v) State.Webhook.NotifyPrimordial = v end })
+    WebTab:CreateToggle({ name = "Notify Galatama & Crystals", flag = "WebhookGalatamaMagnet", value = true, callback = function(v) State.Webhook.NotifyGalatamaMagnet = v end })
+    WebTab:CreateToggle({ name = "Notify Quests, Event & Maze", flag = "WebhookQuests", value = true, callback = function(v) State.Quests.NotifyWebhook = v end })
+    WebTab:CreateToggle({ name = "Notify Connect / Disconnect", flag = "WebhookConnections", value = true, callback = function(v) State.Webhook.NotifyConnections = v end })
+    WebTab:CreateToggle({ name = "Alert on Pause / Fails / AFK", flag = "WebhookAlerts", value = true, callback = function(v) State.Webhook.AlertOnIssues = v end })
+    WebTab:CreateToggle({ name = "Periodic Stats Summary", flag = "WebhookPeriodicReport", value = true, callback = function(v) State.Webhook.PeriodicReport = v if v then State.Webhook.LastReportAt = os.clock() end Engine.updateLoop() end })
+    WebTab:CreateSlider({ name = "Summary Interval", range = { 5, 60 }, increment = 5, value = 15, suffix = "m", flag = "WebhookIntervalMinutes", callback = function(v) State.Webhook.IntervalMinutes = v end })
 end
 
 do
     local PerfTab = UI.Window:CreateTab({ name = "Performance" })
-
-    PerfTab:CreateSection({ name = "Graphics & Audio" })
-    PerfTab:CreateDropdown({
-        name = "Startup Music Genre",
-        options = CONST.MUSIC_GENRES,
-        value = State.Perf.MusicGenre,
-        flag = "StartupMusicGenre",
-        callback = function(sel)
-            if type(sel) == "table" then
-                sel = sel[1]
+    PerfTab:CreateSection({ name = "Stealth Teleport & Disguise" })
+    PerfTab:CreateToggle({
+        name = "Strip Char Animations on TP",
+        flag = "StripAnimOnTp",
+        value = true,
+        callback = function(v)
+            State.Perf.StripAnimOnTp = v
+            if v then
+                local ch = LocalPlayer.Character
+                Perf.stripCharAnimations(ch, ch and ch:FindFirstChildOfClass("Humanoid"))
+            else
+                Perf.restoreCharAnimate()
             end
-            Perf.setMusicGenre(sel, true)
         end,
     })
+    PerfTab:CreateToggle({
+        name = "Morph Random Server Avatar on TP",
+        flag = "MorphAvatarOnTp",
+        value = true,
+        callback = function(v) State.Perf.MorphOnTp = v end,
+    })
+    PerfTab:CreateButton({
+        name = "Morph to Random Player Now",
+        callback = function()
+            task.spawn(function()
+                Util.waitIdleCast()
+                local hadRod = RodSys.unequip()
+                if hadRod then
+                    task.wait(0.1)
+                end
+                local ok = Util.morphRandomServerAvatar(true)
+                if not ok and UI.Window then
+                    UI.Window:Notify({ title = "Avatar Disguise", content = "No other players or ChangeAvatar busy.", duration = 3 })
+                end
+                if hadRod and RodSys.canAutoEquip() then
+                    task.delay(0.25, RodSys.equip)
+                end
+            end)
+        end,
+    })
+
+    if type(PerfTab.CreateDivider) == "function" then pcall(function() PerfTab:CreateDivider() end) end
+    PerfTab:CreateSection({ name = "Graphics & Audio" })
+    PerfTab:CreateDropdown({ name = "Startup Music Genre", options = CONST.MUSIC_GENRES, value = State.Perf.MusicGenre, flag = "StartupMusicGenre", callback = function(sel) if type(sel) == "table" then sel = sel[1] end Perf.setMusicGenre(sel, true) end })
     PerfTab:CreateToggle({
         name = "Auto-Bypass Loading Screen",
         flag = "AutoDismissLoading",
@@ -10038,41 +8809,15 @@ do
             State.Perf.AutoDismissLoading = v
             if v and PlayerGui then
                 local lg = PlayerGui:FindFirstChild("LemonadeLoadingScreen")
-                if lg then
-                    State.Perf.LoadingHandled = false
-                    Perf.handleLoadingScreen(lg)
-                end
+                if lg then State.Perf.LoadingHandled = false Perf.handleLoadingScreen(lg) end
             end
         end,
     })
+    PerfTab:CreateToggle({ name = "Max FPS Mode", flag = "LowestGraphicsMode", value = true, callback = function(v) State.Perf.LowestGraphics = v Perf.applyLowestGraphics() end })
+    PerfTab:CreateToggle({ name = "Disable Cutscenes & FX", flag = "DisableCutscenesFX", value = true, callback = function(v) Perf.applyCutsceneBlocker(v) end })
+    PerfTab:CreateToggle({ name = "Hide Catch Toast UI (Max FPS)", flag = "HideCatchToastUI", value = false, callback = function(v) State.Perf.HideCatchToast = v Perf.applyCatchToastVisibility() end })
     PerfTab:CreateToggle({
-        name = "Max FPS Mode (Low + Hide Players/Pets/FX)",
-        flag = "LowestGraphicsMode",
-        value = true,
-        callback = function(v)
-            State.Perf.LowestGraphics = v
-            Perf.applyLowestGraphics()
-        end,
-    })
-    PerfTab:CreateToggle({
-        name = "Disable Cutscenes & FX",
-        flag = "DisableCutscenesFX",
-        value = true,
-        callback = function(v)
-            Perf.applyCutsceneBlocker(v)
-        end,
-    })
-    PerfTab:CreateToggle({
-        name = "Hide Catch Toast UI (Max FPS)",
-        flag = "HideCatchToastUI",
-        value = false,
-        callback = function(v)
-            State.Perf.HideCatchToast = v
-            Perf.applyCatchToastVisibility()
-        end,
-    })
-    PerfTab:CreateToggle({
-        name = "Auto Close LevelUp, Eggs & Modals",
+        name = "Auto Close Popups & Eggs",
         flag = "AutoCloseLevelUp",
         value = true,
         callback = function(v)
@@ -10080,52 +8825,19 @@ do
             if v and PlayerGui then
                 for modalName, _ in pairs(CONST.MODAL_POPUP_GUIS) do
                     local mg = PlayerGui:FindFirstChild(modalName)
-                    if mg then
-                        Reel.closeModalPopup(mg)
-                    end
+                    if mg then Reel.closeModalPopup(mg) end
                 end
                 local eggGui = PlayerGui:FindFirstChild("PetEggGui")
-                if eggGui then
-                    Reel.bindPetEggGui(eggGui)
-                end
+                if eggGui then Reel.bindPetEggGui(eggGui) end
             end
         end,
     })
-    PerfTab:CreateToggle({
-        name = "Battery Saver (No 3D Render)",
-        flag = "BatterySaver",
-        value = false,
-        callback = function(v)
-            State.LowPowerMode = v
-            pcall(function()
-                Svc.RunService:Set3dRenderingEnabled(not v)
-            end)
-        end,
-    })
+    PerfTab:CreateToggle({ name = "Battery Saver (No 3D Render)", flag = "BatterySaver", value = false, callback = function(v) State.LowPowerMode = v pcall(Svc.RunService.Set3dRenderingEnabled, Svc.RunService, not v) end })
 
-    if type(PerfTab.CreateDivider) == "function" then
-        pcall(function()
-            PerfTab:CreateDivider()
-        end)
-    end
-
+    if type(PerfTab.CreateDivider) == "function" then pcall(function() PerfTab:CreateDivider() end) end
     PerfTab:CreateSection({ name = "Overnight Watchdog & Recovery" })
-    PerfTab:CreateToggle({
-        name = "Escape AFK Server",
-        flag = "EscapeAfkServer",
-        value = true,
-        callback = function(v)
-            State.Perf.EscapeAfkServer = v
-        end,
-    })
-    PerfTab:CreateToggle({
-        name = "Standalone Auto-Rejoin on Kick",
-        flag = "StandaloneAutoRejoin",
-        value = true,
-        callback = function(v)
-            State.Perf.StandaloneAutoRejoin = v
-        end,
-    })
+    PerfTab:CreateToggle({ name = "Escape AFK Server", flag = "EscapeAfkServer", value = true, callback = function(v) State.Perf.EscapeAfkServer = v end })
+    PerfTab:CreateToggle({ name = "Standalone Auto-Rejoin", flag = "StandaloneAutoRejoin", value = true, callback = function(v) State.Perf.StandaloneAutoRejoin = v end })
 end
 
 if PlayerGui then
@@ -10148,30 +8860,22 @@ if PlayerGui then
         elseif CONST.BLOCKED_FX_GUIS[c.Name] and State.Perf.DisableCutscenes then
             task.defer(Perf.hideOverlayGui, c)
         elseif c.Name == "Backpack" then
-            Cache.RodContent = nil
-            Cache.ItemsFrame = nil
+            Cache.RodContent, Cache.ItemsFrame = nil, nil
         end
     end))
     table.insert(Conns.Global, PlayerGui.ChildRemoved:Connect(function(c)
         if c.Name == "LemonadeLoadingScreen" then
             task.delay(0.3, function()
                 Perf.setMusicGenre(State.Perf.MusicGenre, false)
-                if State.Perf.LowestGraphics then
-                    Perf.applyLowestGraphics()
-                end
+                if State.Perf.LowestGraphics then Perf.applyLowestGraphics() end
                 Water.refresh(false, true)
                 Coordinator.evaluate()
             end)
         elseif c.Name == "FishingGui" then
-            Cache.AutoBtn = nil
-            Cache.FishingGui = nil
-            if Conns.Gradient then
-                Conns.Gradient:Disconnect()
-                Conns.Gradient = nil
-            end
+            Cache.AutoBtn, Cache.FishingGui = nil, nil
+            if Conns.Gradient then Conns.Gradient:Disconnect() Conns.Gradient = nil end
         elseif c.Name == "Backpack" then
-            Cache.RodContent = nil
-            Cache.ItemsFrame = nil
+            Cache.RodContent, Cache.ItemsFrame = nil, nil
         end
     end))
 end
@@ -10215,13 +8919,8 @@ Conns.MagnetLevel = LocalPlayer:GetAttributeChangedSignal("MagnetLevel"):Connect
 end)
 
 Conns.GalaState = Svc.ReplicatedStorage:GetAttributeChangedSignal("GalaState"):Connect(function()
-    local gs = Svc.ReplicatedStorage:GetAttribute("GalaState")
-    if gs ~= "Live" then
-        State.Galatama.Players = 0
-        State.Galatama.LastBoardAt = 0
-        State.Galatama.MyRank = nil
-        State.Galatama.MyScore = nil
-        State.Galatama.MyCatches = 0
+    if Svc.ReplicatedStorage:GetAttribute("GalaState") ~= "Live" then
+        State.Galatama.Players, State.Galatama.LastBoardAt, State.Galatama.MyRank, State.Galatama.MyScore, State.Galatama.MyCatches = 0, 0, nil, nil, 0
     end
     if State.Galatama.Enabled then
         task.defer(Coordinator.evaluate)
@@ -10297,47 +8996,29 @@ State.Coffee.AutoVisitFellicia = true
 State.Social.AutoLikeProfiles = true
 Engine.updateLoop()
 
-if UI.AutoCastToggle and UI.AutoCastToggle.Set then
-    UI.AutoCastToggle:Set(true)
-end
-if UI.FastSafeReelToggle and UI.FastSafeReelToggle.Set then
-    UI.FastSafeReelToggle:Set(true)
-end
-if UI.AutoEquipBaitToggle and UI.AutoEquipBaitToggle.Set then
-    UI.AutoEquipBaitToggle:Set(true)
-end
-if UI.GalatamaToggle and UI.GalatamaToggle.Set then
-    UI.GalatamaToggle:Set(true)
-end
-if UI.CheckUnlocksToggle and UI.CheckUnlocksToggle.Set then
-    UI.CheckUnlocksToggle:Set(true)
-end
-if UI.AutoUpgradeMagnetToggle and UI.AutoUpgradeMagnetToggle.Set then
-    UI.AutoUpgradeMagnetToggle:Set(true)
-end
-if UI.CrystalStandbyToggle and UI.CrystalStandbyToggle.Set then
-    UI.CrystalStandbyToggle:Set(State.Magnet.CrystalHollowStandby)
-end
-if UI.AutoLikeToggle and UI.AutoLikeToggle.Set then
-    UI.AutoLikeToggle:Set(true)
-end
-if UI.GameAutoCastToggle and UI.GameAutoCastToggle.Set then
-    UI.GameAutoCastToggle:Set(false)
-end
-if UI.ReturnHomeToggle and UI.ReturnHomeToggle.Set then
-    UI.ReturnHomeToggle:Set(false)
+for _, pair in ipairs({
+    { UI.AutoCastToggle, true },
+    { UI.FastSafeReelToggle, true },
+    { UI.AutoEquipBaitToggle, true },
+    { UI.GalatamaToggle, true },
+    { UI.CheckUnlocksToggle, true },
+    { UI.AutoUpgradeMagnetToggle, true },
+    { UI.CrystalStandbyToggle, State.Magnet.CrystalHollowStandby },
+    { UI.AutoLikeToggle, true },
+    { UI.GameAutoCastToggle, false },
+    { UI.ReturnHomeToggle, false },
+}) do
+    if pair[1] and pair[1].Set then
+        pair[1]:Set(pair[2])
+    end
 end
 
 task.delay(1.35, function()
     if UI.Window and State.Monitor.Active then
         if type(UI.Window.ToggleMinimise) == "function" then
-            pcall(function()
-                UI.Window:ToggleMinimise()
-            end)
+            pcall(UI.Window.ToggleMinimise, UI.Window)
         elseif type(UI.Window.Hide) == "function" then
-            pcall(function()
-                UI.Window:Hide()
-            end)
+            pcall(UI.Window.Hide, UI.Window)
         end
     end
 end)
@@ -10381,7 +9062,7 @@ task.defer(function()
     pcall(function()
         UI.Window:Notify({
             title = "Saujana Hub v" .. SCRIPT_VERSION,
-            content = State.Webhook.Enabled and "Ready • AMOLED Racing Blue + All Systems + Webhook Active" or "Ready • AMOLED Racing Blue + All Systems Active",
+            content = State.Webhook.Enabled and "Ready | AMOLED Monochrome + All Systems + Webhook Active" or "Ready | AMOLED Monochrome + All Systems Active",
             duration = 4,
         })
     end)
