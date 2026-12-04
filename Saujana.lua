@@ -1,4 +1,4 @@
-local SCRIPT_VERSION = "3.6.0"
+local SCRIPT_VERSION = "3.7.0"
 local TARGET_PLACE_ID = 89346234653070
 
 if not game:IsLoaded() then
@@ -204,6 +204,23 @@ local CONST = {
         "Nocturne Cave Celestra",
         "Crimson Volcano Thalvyra",
     },
+    NPC_POSITIONS = {
+        SellFish = Vector3.new(-16945.44140625, 3951.434326171875, -3616.546630859375),
+        Fellicia = Vector3.new(-17306.89453125, 3964.056884765625, -3306.010009765625),
+        Honeymoon = Vector3.new(-15983.029296875, 3934.513671875, -3623.4814453125),
+        Kapten = Vector3.new(-16425.119140625, 4039.66943359375, -3339.495361328125),
+        Voidwalker = Vector3.new(-16274.9150390625, 4197.279296875, -2799.8125),
+        Aqualith = Vector3.new(-17035.93359375, 3956.458740234375, -3653.16259765625),
+        Dexter = Vector3.new(-16359.66796875, 4112.57763671875, -2972.414794921875),
+        Yubae = Vector3.new(-17367.16015625, 4585.15380859375, -2052.412109375),
+        Audy = Vector3.new(-16442.75390625, 4229.71484375, -2689.032470703125),
+        Belle = Vector3.new(-17415.28125, 4633.849609375, -1726.3948974609375),
+        Floryn = Vector3.new(-17134.18359375, 4635.81494140625, -1740.9678955078125),
+        Renjana = Vector3.new(-17530.5625, 4804.63134765625, -1538.1707763671875),
+        AstriNova = Vector3.new(-16974.005859375, 4832.9814453125, -1252.5606689453125),
+        Ryota = Vector3.new(-16629.580078125, 3773.1123046875, -4189.32373046875),
+    },
+    FROSTHAVEN_SHORE_CF = CFrame.new(-17173.4941, 4606.84766, -1877.8822, 0.971019328, 0, 0.238999933, 0, 1, 0, -0.238999933, 0, 0.971019328),
     PERSONAL_BOOST_IDS = { "Coin", "Exp", "Supremacy", "Primordial" },
     FPS_ATTRS = {
         "HideTitles",
@@ -280,7 +297,7 @@ local CONST = {
         end,
         Forge = function()
             return (tonumber(LocalPlayer:GetAttribute("RodEnhanceCount")) or 0) >= 1
-                and LocalPlayer:GetAttribute("RodAscended") == true
+                or LocalPlayer:GetAttribute("RodAscended") == true
         end,
         Honeymoon = function()
             return LocalPlayer:GetAttribute("HoneymoonQuestDone") == true
@@ -295,7 +312,8 @@ local CONST = {
             return LocalPlayer:GetAttribute("NpcTalkedNana") == true
         end,
         Coffee = function()
-            return (tonumber(LocalPlayer:GetAttribute("CoffeeQuestStep")) or 0) >= 3
+            return LocalPlayer:GetAttribute("CoffeeQuestDone") == true
+                or (tonumber(LocalPlayer:GetAttribute("CoffeeQuestStep")) or 0) >= 3
         end,
         Crimson = function()
             return LocalPlayer:GetAttribute("CrimsonUnlocked") == true
@@ -311,7 +329,8 @@ local CONST = {
             return (tonumber(LocalPlayer:GetAttribute("SoreKrakenStep")) or 0) >= 4
         end,
         Frosthydra = function()
-            return (tonumber(LocalPlayer:GetAttribute("FrostStep")) or 0) >= 9
+            return LocalPlayer:GetAttribute("FrosthydraUnlocked") == true
+                or (tonumber(LocalPlayer:GetAttribute("FrostStep")) or 0) >= 9
         end,
     },
     CRYSTAL_HOLLOW_POS = Vector3.new(-17102, 4109, -2699),
@@ -436,7 +455,7 @@ local CONST = {
             MinKg = 1550,
             RequiresPrimordialRod = true,
             RequiresPyrostone = true,
-            CFrame = nil,
+            CFrame = CFrame.new(-17315.4795, 4809.61963, -1202.31323, 0.996401548, 0, -0.0847583786, 0, 1, 0, 0.0847583786, 0, 0.996401548),
             CachedCFrame = nil,
         },
         SoreKraken = {
@@ -449,6 +468,7 @@ local CONST = {
             UnlockAttr = "SoreKrakenUnlocked",
             CaughtAttr = "SoreKrakenCaught",
             PreferRod = "Sore Kraken Rod",
+            AreaPart = "SoreKrakenArea",
             MinKg = 1000,
             CFrame = CFrame.new(-16547.748, 3776.079, -4804.017, 0.3007, 0, 0.9537, 0, 1, 0, -0.9537, 0, 0.3007),
         },
@@ -462,6 +482,7 @@ local CONST = {
             UnlockAttr = "CrimsonUnlocked",
             CaughtAttr = "ThalvyraCaught",
             PreferRod = "Thalvyra Rod",
+            AreaPart = "CrimsonVolcanoArea",
             MinKg = 900,
             CFrame = CFrame.new(-16408.523, 4193.781, -2052.475, 0.7052, 0, -0.7090, 0, 1, 0, 0.7090, 0, 0.7052),
         },
@@ -475,6 +496,7 @@ local CONST = {
             UnlockAttr = "NpcTalkedRevano",
             CaughtAttr = "CelestraCaught",
             PreferRod = "Celestra Rod",
+            AreaPart = "NocturneCaveArea",
             MinKg = 750,
             CFrame = CFrame.new(-16322.375, 3885.807, -2916.187, 0.6414, 0, 0.7672, 0, 1, 0, -0.7672, 0, 0.6414),
         },
@@ -500,6 +522,7 @@ local Cache: { [string]: any } = {
     VipCheckedAt = 0,
     SafeUiContainer = nil,
     CheckedUiContainer = false,
+    AnchorLock = nil,
 }
 
 do
@@ -534,12 +557,13 @@ do
     end
 
     local nerf = 0.85
+    local buffCel, buffTha, buffSk = 1.2, 1.15, 1.1
     local cel = {
         FishName = "Celestra",
         WindowSeconds = 1800,
         CycleSeconds = 7200,
-        ChanceMin = 6.12366238e-05 * 0.5 * 1.1 * (2 / 3) * 1.05 * nerf,
-        ChanceMax = 0.00018345682749999997 * 0.5 * 1.1 * (2 / 3) * 1.05 * nerf,
+        ChanceMin = 6.12366238e-05 * 0.5 * 1.1 * (2 / 3) * 1.05 * nerf * buffCel,
+        ChanceMax = 0.00018345682749999997 * 0.5 * 1.1 * (2 / 3) * 1.05 * nerf * buffCel,
         LuckFloor = 9,
         LuckCap = 70,
         RequireLevel = 80,
@@ -552,7 +576,7 @@ do
     end)
     Cache.Fallbacks.CelestraConfig = cel
 
-    local thaDiff = 0.6380296631758927 * (0.9 / nerf)
+    local thaDiff = 0.6380296631758927 * (0.9 / nerf) * (buffTha / buffCel)
     local tha = {
         FishName = "Thalvyra",
         WindowSeconds = 1800,
@@ -594,7 +618,7 @@ do
     end)
     Cache.Fallbacks.ThalvyraConfig = tha
 
-    local skDiff = 0.34425405010186544 * (0.9 / nerf) * 1.1
+    local skDiff = 0.34425405010186544 * (0.9 / nerf) * 1.1 * (buffSk / buffCel)
     local sk = {
         FishName = "Sore Kraken",
         WindowSeconds = 1800,
@@ -618,6 +642,8 @@ do
         FishName = "Frosthydra",
         RequireLevel = 450,
         RodAccess = "Primordial",
+        RodAttr = "FrostRodOk",
+        RodNames = { "Celestra Rod", "Thalvyra Rod", "Sore Kraken Rod" },
         AreaPart = "Frosthydra Area",
         SignPart = "Frosthydra UI",
         WinterName = "Winter",
@@ -633,7 +659,7 @@ do
         PenguinCount = 10,
         SpirePrefix = "FROSTSPIRE",
         SpireCount = 5,
-        Difficulty = 1 / 12,
+        Difficulty = (1 / 12 / buffSk) * 4,
         BelleNpc = "Belle Yaw",
         FlorynNpc = "Floryn",
         RenjanaNpc = "Renjana",
@@ -998,21 +1024,61 @@ function Util.triggerBtn(btn)
     end)
 end
 
-function Util.groundCFrame(rawCF, lookAtPos)
+function Util.isZonePart(inst)
+    if not inst or not inst:IsA("BasePart") then
+        return false
+    end
+    if inst.Transparency >= 0.7 or not inst.CanCollide then
+        return true
+    end
+    if inst.Name == "Frosthydra Area" then
+        return true
+    end
+    return inst.Parent ~= nil and inst.Parent.Name == "Location"
+end
+
+function Util.buildSolidExclude(extra)
     local exclude = {}
     for _, plr in ipairs(Svc.Players:GetPlayers()) do
         if plr.Character then
             table.insert(exclude, plr.Character)
         end
     end
+    local wsLoc = workspace:FindFirstChild("Location")
+    if wsLoc then
+        table.insert(exclude, wsLoc)
+    end
+    local fhFolder = workspace:FindFirstChild("FROSTHYDRA")
+    local fhZone = fhFolder and fhFolder:FindFirstChild("Frosthydra Area")
+    if fhZone then
+        table.insert(exclude, fhZone)
+    end
+    if extra then
+        table.insert(exclude, extra)
+    end
+    return exclude
+end
+
+function Util.groundCFrame(rawCF, lookAtPos)
+    local exclude = Util.buildSolidExclude(nil)
     local params = RaycastParams.new()
     params.FilterType = Enum.RaycastFilterType.Exclude
     params.FilterDescendantsInstances = exclude
     params.IgnoreWater = true
-    local hit = workspace:Raycast(rawCF.Position + Vector3.new(0, 6, 0), Vector3.new(0, -24, 0), params)
     local finalPos = rawCF.Position
-    if hit and hit.Instance and hit.Instance.CanCollide then
-        finalPos = Vector3.new(rawCF.Position.X, hit.Position.Y + 3, rawCF.Position.Z)
+    for _ = 1, 4 do
+        local hit = workspace:Raycast(rawCF.Position + Vector3.new(0, 6, 0), Vector3.new(0, -24, 0), params)
+        if not hit then
+            break
+        elseif Util.isZonePart(hit.Instance) then
+            table.insert(exclude, hit.Instance)
+            params.FilterDescendantsInstances = exclude
+        else
+            if hit.Instance and hit.Instance.CanCollide then
+                finalPos = Vector3.new(rawCF.Position.X, hit.Position.Y + 3, rawCF.Position.Z)
+            end
+            break
+        end
     end
     if lookAtPos then
         local flatTarget = Vector3.new(lookAtPos.X, finalPos.Y, lookAtPos.Z)
@@ -1024,18 +1090,33 @@ function Util.groundCFrame(rawCF, lookAtPos)
 end
 
 function Util.findNpcCFrame(npcModelName, cacheKey)
-    local found = workspace:FindFirstChild(npcModelName, true)
-    if found then
-        local root = found:IsA("BasePart") and found
-            or found:FindFirstChild("HumanoidRootPart")
-            or found.PrimaryPart
-            or found:FindFirstChildWhichIsA("BasePart")
+    local function findRoot()
+        local found = workspace:FindFirstChild(npcModelName, true)
+        if found then
+            return found:IsA("BasePart") and found
+                or found:FindFirstChild("HumanoidRootPart")
+                or found.PrimaryPart
+                or found:FindFirstChildWhichIsA("BasePart")
+        end
+        return nil
+    end
+    local root = findRoot()
+    if root then
+        if cacheKey then
+            Cache.Npcs[cacheKey] = root.CFrame
+        end
+        return root.CFrame
+    end
+    local knownPos = cacheKey and CONST.NPC_POSITIONS[cacheKey] or nil
+    if knownPos then
+        pcall(LocalPlayer.RequestStreamAroundAsync, LocalPlayer, knownPos)
+        task.wait(0.2)
+        root = findRoot()
         if root then
-            if cacheKey then
-                Cache.Npcs[cacheKey] = root.CFrame
-            end
+            Cache.Npcs[cacheKey] = root.CFrame
             return root.CFrame
         end
+        return Cache.Npcs[cacheKey] or CFrame.new(knownPos)
     end
     return cacheKey and Cache.Npcs[cacheKey] or nil
 end
@@ -1066,6 +1147,7 @@ local State: { [string]: any } = {
     EnabledSmartWaterAim = true,
     AutoFavoriteRarity = "Off",
     SyncedAutoFav = {},
+    SyncedAutoSell = nil,
     LowPowerMode = false,
     ReelTimingMode = "Fastest Zero-Fail (Auto)",
     AutoTunePingBuffer = true,
@@ -1079,7 +1161,21 @@ local State: { [string]: any } = {
     ConsecutiveBusyFails = 0,
     IsUpdatingPingSlider = false,
     DetectedBait = nil,
-    RodData = { rods = {}, baits = {}, rodEnh = {}, rodEnh2 = {}, rodEnh3 = {}, rodAsc = {}, sellEverywhere = false, invLevel = 0 },
+    RodData = {
+        rods = {},
+        baits = {},
+        rodEnh = {},
+        rodEnh2 = {},
+        rodEnh3 = {},
+        rodAsc = {},
+        rodSlots = {},
+        rodEvo = {},
+        sellEverywhere = false,
+        autoSell = false,
+        autoSellOn = false,
+        autoSellRarities = {},
+        invLevel = 0,
+    },
     BagFishCounts = nil,
     BagFishCountsAt = 0,
     NeedFavoritePass = false,
@@ -1178,7 +1274,10 @@ local State: { [string]: any } = {
     Standby = {
         Area = "Crystal Hollow (Default)",
         ActiveArea = nil,
-        CachedSpots = {},
+        CachedSpots = {
+            Frosthaven = CONST.FROSTHAVEN_SHORE_CF,
+            Everwinter = CONST.PRIMORDIAL_SPOTS.Frosthydra.CFrame,
+        },
         BlockedUntil = {},
     },
     SnowGate = {
@@ -1653,10 +1752,19 @@ function Monitor.syncRodState(st)
     if type(st.sellEverywhere) == "boolean" then
         rd.sellEverywhere = st.sellEverywhere
     end
+    if type(st.autoSell) == "boolean" then
+        rd.autoSell = st.autoSell
+    end
+    if type(st.autoSellOn) == "boolean" then
+        rd.autoSellOn = st.autoSellOn
+    end
+    if type(st.autoSellRarities) == "table" then
+        rd.autoSellRarities = st.autoSellRarities
+    end
     if tonumber(st.invLevel) ~= nil then
         rd.invLevel = tonumber(st.invLevel)
     end
-    for _, k in ipairs({ "rods", "baits", "rodEnh", "rodEnh2", "rodEnh3", "rodAsc" }) do
+    for _, k in ipairs({ "rods", "baits", "rodEnh", "rodEnh2", "rodEnh3", "rodAsc", "rodSlots", "rodEvo" }) do
         if type(st[k]) == "table" then
             rd[k], changed = st[k], true
         end
@@ -1669,6 +1777,9 @@ function Monitor.syncRodState(st)
         if State.EnabledAutoEquipBait then
             task.defer(RodSys.checkBestBait)
         end
+    end
+    if State.EnabledSell and rd.autoSell == true then
+        task.defer(Reel.syncServerAutoSell)
     end
 end
 
@@ -2272,7 +2383,7 @@ function Water.castDown(probePos, baseExclude)
             return hit
         end
         local inst = hit.Instance
-        if inst and inst:IsA("BasePart") and (inst.Transparency >= 0.7 or not inst.CanCollide) then
+        if inst and Util.isZonePart(inst) then
             table.insert(exclude, inst)
             params.FilterDescendantsInstances = exclude
         else
@@ -2283,12 +2394,7 @@ function Water.castDown(probePos, baseExclude)
 end
 
 function Water.findNearestHit(originPos, maxRadius)
-    local exclude = {}
-    for _, plr in ipairs(Svc.Players:GetPlayers()) do
-        if plr.Character then
-            table.insert(exclude, plr.Character)
-        end
-    end
+    local exclude = Util.buildSolidExclude(nil)
     for radius = 3, tonumber(maxRadius) or 38, 4.5 do
         local steps = math.max(8, math.floor(radius * 0.7))
         for j = 0, steps - 1 do
@@ -2333,12 +2439,7 @@ function Water.refresh(forceNotify, forceFullScan)
                 return
             end
         end
-        local exclude = {}
-        for _, plr in ipairs(Svc.Players:GetPlayers()) do
-            if plr.Character then
-                table.insert(exclude, plr.Character)
-            end
-        end
+        local exclude = Util.buildSolidExclude(nil)
         if State.LastWaterHitPos and (originPos - State.LastWaterHitPos).Magnitude <= 38 then
             local singleHit = Water.castDown(State.LastWaterHitPos, exclude)
             if singleHit then
@@ -2618,6 +2719,42 @@ function Reel.syncServerAutoFav()
         end
         if changed then
             State.BagFishCounts = nil
+        end
+    end)
+    return true
+end
+
+function Reel.syncServerAutoSell()
+    if not State.EnabledSell or State.RodData.autoSell ~= true then
+        return false
+    end
+    local togRem, rarRem = Remotes.ToggleAutoSell, Remotes.SetAutoSellRarity
+    local maxRank = (State.AutoSellFilter == "Sell All (Unfav)") and 8 or (CONST.AUTO_SELL_MAX_RANK[State.AutoSellFilter] or 4)
+    local key = State.AutoSellFilter
+    if State.SyncedAutoSell == key and State.RodData.autoSellOn == true then
+        return true
+    end
+    State.SyncedAutoSell = key
+    task.spawn(function()
+        if togRem and togRem.Parent and State.RodData.autoSellOn ~= true then
+            local okT, resT = pcall(togRem.InvokeServer, togRem, true)
+            if okT and resT then
+                State.RodData.autoSellOn = true
+            end
+        end
+        if rarRem and rarRem.Parent then
+            for i, rar in ipairs(CONST.RARITIES_ORDERED) do
+                local want = (i <= maxRank)
+                local cur = (type(State.RodData.autoSellRarities) == "table" and State.RodData.autoSellRarities[rar] == true)
+                if cur ~= want then
+                    local okS, resS = pcall(rarRem.InvokeServer, rarRem, rar, want)
+                    if okS and resS then
+                        State.RodData.autoSellRarities = State.RodData.autoSellRarities or {}
+                        State.RodData.autoSellRarities[rar] = want
+                    end
+                    task.wait(0.05)
+                end
+            end
         end
     end)
     return true
@@ -4617,12 +4754,8 @@ function Extras.runFrosthydraQuest(runChain)
     local statusMsg = ""
     Util.withReturnHop(function(char, hrp, hum, hopTo)
         local crysCfg = Cfg.get("CrystalConfig")
-        local function npcPos(name, key)
-            local cf = Util.findNpcCFrame(name, key)
-            return cf
-        end
         local function hopNpc(name, key)
-            local cf = npcPos(name, key)
+            local cf = Util.findNpcCFrame(name, key)
             if not cf then
                 statusMsg = name .. " not found in workspace"
                 return false
@@ -4820,12 +4953,22 @@ function Extras.getForgeStatus()
                 if curLvl >= (tonumber(pfCfg.RequireLevel) or 220) and #pool >= 1 and verd >= needVerd and coins >= needCoin then
                     readyForge = readyForge or { recipe = rec, fish = pool[1], needVerd = needVerd, needCoin = needCoin }
                 end
-            elseif evoSt and type(evoSt.rods) == "table" and evoSt.rods[rec.Rod] and not evoSt.rods[rec.Rod].evolved then
+            elseif evoSt and type(evoSt.rods) == "table" and evoSt.rods[rec.Rod] and evoSt.rods[rec.Rod].owned and not evoSt.rods[rec.Rod].evolved then
+                local evoEntry = evoSt.rods[rec.Rod]
                 local needVerd = tonumber(rec.EvoCrystals) or 0
                 local needAm = tonumber(rec.EvoAmethyst) or 0
-                local needFish = (pfCfg.Evolution and tonumber(pfCfg.Evolution.FishCount)) or 2
-                if curLvl >= (tonumber(pfCfg.RequireLevel) or 220) and #pool >= needFish and verd >= needVerd and amer >= needAm then
-                    readyEvo = readyEvo or { recipe = rec, uids = { pool[1].u, pool[2].u } }
+                local needFish = tonumber(evoSt.fishCount) or (pfCfg.Evolution and tonumber(pfCfg.Evolution.FishCount)) or 2
+                local coinPerFish = tonumber(evoEntry.coinPerFish) or tonumber(rec.EvoCoinPerFish) or 0
+                local baseCoin = tonumber(evoSt.coinCost) or (pfCfg.Evolution and tonumber(pfCfg.Evolution.CoinCost)) or 0
+                local fishSlotsUsed = math.min(#pool, needFish)
+                local coinSubs = needFish - fishSlotsUsed
+                local totalEvoCoins = baseCoin + (coinSubs > 0 and (coinSubs * coinPerFish) or 0)
+                if curLvl >= (tonumber(pfCfg.RequireLevel) or 220) and verd >= needVerd and amer >= needAm and (coinSubs == 0 or coinPerFish > 0) and coins >= totalEvoCoins then
+                    local uids = {}
+                    for i = 1, fishSlotsUsed do
+                        table.insert(uids, pool[i].u)
+                    end
+                    readyEvo = readyEvo or { recipe = rec, uids = uids, coinSubs = coinSubs, totalCoins = totalEvoCoins }
                 end
             end
         end
@@ -4851,10 +4994,11 @@ function Extras.checkForgeReadiness(isManual)
         end
     elseif st.readyEvo then
         local re = st.readyEvo
-        local key = "E:" .. re.recipe.Rod
+        local key = "E:" .. re.recipe.Rod .. ":" .. tostring(#re.uids) .. ":" .. tostring(re.coinSubs)
         if State.Progression.NotifiedForgeKey ~= key or isManual then
             State.Progression.NotifiedForgeKey = key
-            Quests.notify("Primordial Evolution Ready!", string.format("%s ready to Evolve at Voidwalker!", re.recipe.Rod), CONST.RARITY_COLORS.Primordial)
+            local costStr = (#re.uids > 0 and (tostring(#re.uids) .. " fish") or "") .. (re.coinSubs > 0 and ((#re.uids > 0 and " + " or "") .. Util.formatShort(re.totalCoins) .. " coins") or "")
+            Quests.notify("Primordial Evolution Ready!", string.format("%s ready to Evolve at Voidwalker (%s)!", re.recipe.Rod, costStr), CONST.RARITY_COLORS.Primordial)
         end
     elseif isManual and UI.Window then
         local haveList = {}
@@ -4914,6 +5058,8 @@ function Extras.forgePrimordialRod(isManual, preloadedSt)
     end
     return forged
 end
+
+Yes, that was Part 1 (cut off inside Extras.checkAqualith). Here is Part 2 (the final part) — replace from `function Extras.checkAqualith()` at the end of Part 1 down to the end of this message:
 
 function Extras.checkAqualith()
     local ex = State.Extras
@@ -5868,37 +6014,46 @@ function Galatama.findSafeFishingSpot(areaName, box)
     if not box then
         return nil
     end
+    if areaName == "Frosthaven" then
+        return CONST.FROSTHAVEN_SHORE_CF
+    elseif areaName == "Frosthydra Area" or areaName == "Everwinter" then
+        return CONST.PRIMORDIAL_SPOTS.Frosthydra.CFrame
+    end
     local guideCF = box.CFrame * CFrame.new(0, -box.Size.Y * 0.3, 0)
     pcall(LocalPlayer.RequestStreamAroundAsync, LocalPlayer, guideCF.Position)
-    task.wait(0.2)
-    local exclude = {}
-    for _, plr in ipairs(Svc.Players:GetPlayers()) do
-        if plr.Character then
-            table.insert(exclude, plr.Character)
-        end
-    end
-    local topY, rayLen, maxX, maxZ = box.Position.Y + (box.Size.Y * 0.5) + 18, box.Size.Y + 55, math.min(box.Size.X * 0.42, 90), math.min(box.Size.Z * 0.42, 90)
+    task.wait(0.25)
+    local exclude = Util.buildSolidExclude(box)
+    local topY, rayLen = box.Position.Y + (box.Size.Y * 0.5) + 18, box.Size.Y + 220
+    local maxX, maxZ = box.Size.X * 0.44, box.Size.Z * 0.44
     local function probe(worldXZ)
         local params = RaycastParams.new()
         params.FilterType, params.FilterDescendantsInstances, params.IgnoreWater = Enum.RaycastFilterType.Exclude, exclude, false
-        local hit = workspace:Raycast(Vector3.new(worldXZ.X, topY, worldXZ.Z), Vector3.new(0, -rayLen, 0), params)
-        if not hit then
-            return nil, nil
-        end
-        if hit.Instance and hit.Instance.CanCollide and not Water.isHit(hit) then
-            local standPos = hit.Position + Vector3.new(0, 3, 0)
-            if Galatama.isInsideBox(box, standPos) then
-                local wHit = Water.findNearestHit(standPos, 30)
-                if wHit then
-                    local lookFlat = Vector3.new(wHit.Position.X, standPos.Y, wHit.Position.Z)
-                    return (lookFlat - standPos).Magnitude > 0.2 and CFrame.lookAt(standPos, lookFlat) or CFrame.new(standPos), nil
+        for _ = 1, 5 do
+            local hit = workspace:Raycast(Vector3.new(worldXZ.X, topY, worldXZ.Z), Vector3.new(0, -rayLen, 0), params)
+            if not hit then
+                return nil, nil
+            elseif Util.isZonePart(hit.Instance) then
+                table.insert(exclude, hit.Instance)
+                params.FilterDescendantsInstances = exclude
+            elseif hit.Instance and hit.Instance.CanCollide and not Water.isHit(hit) then
+                local standPos = hit.Position + Vector3.new(0, 3, 0)
+                if Galatama.isInsideBox(box, standPos) then
+                    local wHit = Water.findNearestHit(standPos, 32)
+                    if wHit then
+                        local lookFlat = Vector3.new(wHit.Position.X, standPos.Y, wHit.Position.Z)
+                        return (lookFlat - standPos).Magnitude > 0.2 and CFrame.lookAt(standPos, lookFlat) or CFrame.new(standPos), nil
+                    end
+                    return nil, CFrame.new(standPos)
                 end
-                return nil, CFrame.new(standPos)
-            end
-        elseif Water.isHit(hit) then
-            local waterStand = hit.Position + Vector3.new(0, 3, 0)
-            if Galatama.isInsideBox(box, waterStand) then
-                return nil, CFrame.new(waterStand)
+                return nil, nil
+            elseif Water.isHit(hit) then
+                local waterStand = hit.Position + Vector3.new(0, 3, 0)
+                if Galatama.isInsideBox(box, waterStand) then
+                    return nil, CFrame.new(waterStand)
+                end
+                return nil, nil
+            else
+                return nil, nil
             end
         end
         return nil, nil
@@ -5907,7 +6062,8 @@ function Galatama.findSafeFishingSpot(areaName, box)
     if bestWaterCF then
         return bestWaterCF
     end
-    for r = 18, math.max(maxX, maxZ), 18 do
+    local stepR = math.max(18, math.floor(math.max(maxX, maxZ) / 6))
+    for r = stepR, math.max(maxX, maxZ), stepR do
         for angIdx = 0, 11 do
             local ang = (angIdx / 12) * math.pi * 2
             local worldPt = (box.CFrame * CFrame.new(math.clamp(math.cos(ang) * r, -maxX, maxX), 0, math.clamp(math.sin(ang) * r, -maxZ, maxZ))).Position
@@ -6435,6 +6591,8 @@ function Coordinator.transition(kind, data)
                 if not destCF then
                     if data == "Everwinter" then
                         destCF = Primordial.getSpotCFrame(CONST.PRIMORDIAL_SPOTS.Frosthydra)
+                    elseif data == "Frosthaven" then
+                        destCF = CONST.FROSTHAVEN_SHORE_CF
                     else
                         local box = Galatama.getBox(data)
                         destCF = box and Galatama.findSafeFishingSpot(data, box) or nil
@@ -7193,6 +7351,8 @@ function Binder.resolveRemotes()
             { "GetFish", "GetFish" },
             { "ToggleFavorite", "ToggleFavorite" },
             { "SetAutoFavorite", "SetAutoFavorite" },
+            { "ToggleAutoSell", "ToggleAutoSell" },
+            { "SetAutoSellRarity", "SetAutoSellRarity" },
             { "EquipRod", "EquipRod" },
             { "EquipBait", "EquipBait" },
             { "BuyRod", "BuyRod" },
@@ -7294,9 +7454,18 @@ function Binder.resolveRemotes()
             task.delay(0.05, function()
                 if hrp.Parent then
                     pcall(function()
-                        hrp:SetAttribute("AnchorLock_FrosthydraFreeze", nil)
+                        if not Cache.AnchorLock then
+                            local ps = LocalPlayer:FindFirstChild("PlayerScripts")
+                            local mod = ps and ps:FindFirstChild("Client") and ps.Client:FindFirstChild("Modules") and ps.Client.Modules:FindFirstChild("AnchorLock")
+                            if mod then Cache.AnchorLock = require(mod) end
+                        end
+                        if Cache.AnchorLock and type(Cache.AnchorLock.set) == "function" then
+                            Cache.AnchorLock.set(hrp, "FrosthydraFreeze", false)
+                        else
+                            hrp:SetAttribute("AnchorLock_FrosthydraFreeze", nil)
+                            if not State.Coordinator.IsTeleporting and not State.IsSellingTp then hrp.Anchored = false end
+                        end
                         LocalPlayer:SetAttribute("FrosthydraFrozen", nil)
-                        if not State.Coordinator.IsTeleporting and not State.IsSellingTp then hrp.Anchored = false end
                     end)
                 end
             end)
@@ -7327,7 +7496,8 @@ function Binder.allRemotesReady()
     for _, key in ipairs({
         "Reel", "Cancel", "SellFish", "SellAll", "SetAuto", "Server", "Fx",
         "CrystalFx", "CrystalDrop", "MagnetUpgrade", "GetState", "GetStats", "GetFish",
-        "ToggleFavorite", "SetAutoFavorite", "EquipRod", "EquipBait", "ForgePrimordial",
+        "ToggleFavorite", "SetAutoFavorite", "ToggleAutoSell", "SetAutoSellRarity",
+        "EquipRod", "EquipBait", "ForgePrimordial",
         "GetEnhanceState", "EnhanceRod", "RerollEnhance", "ResolveEnhance", "AscendRod",
         "ProfileGetLikeStatus", "ProfileLike", "MazeChalRequest", "MazeChalEvent",
         "AqualithState", "AqualithWish", "DexterState", "DexterBuy",
@@ -7709,7 +7879,10 @@ do
         value = false,
         callback = function(v)
             State.EnabledSell = v
-            if v then State.LastSellTime, State.ProactiveSellCooldownUntil = 0, 0 end
+            if v then
+                State.LastSellTime, State.ProactiveSellCooldownUntil, State.SyncedAutoSell = 0, 0, nil
+                Reel.syncServerAutoSell()
+            end
             Engine.updateLoop()
         end,
     })
@@ -7721,7 +7894,8 @@ do
         callback = function(sel)
             if type(sel) == "table" then sel = sel[1] end
             State.AutoSellFilter = (sel == "Sell All (Unfav)" or CONST.AUTO_SELL_MAX_RANK[sel]) and sel or "Keep Mythic+"
-            State.ProactiveSellCooldownUntil = 0
+            State.ProactiveSellCooldownUntil, State.SyncedAutoSell = 0, nil
+            if State.EnabledSell then Reel.syncServerAutoSell() end
         end,
     })
     FarmTab:CreateDropdown({
@@ -8637,7 +8811,7 @@ end)
 task.defer(function()
     pcall(UI.Window.Notify, UI.Window, {
         title = "Saujana Hub v" .. SCRIPT_VERSION,
-        content = "Ready | Adaptive Speed + Voidwalker + Frosthydra + All Systems Active",
+        content = "Ready | Adaptive Speed + Everwinter/Frosthaven Fixed + Server AutoSell Sync",
         duration = 4,
     })
 end)
