@@ -5059,8 +5059,6 @@ function Extras.forgePrimordialRod(isManual, preloadedSt)
     return forged
 end
 
-Yes, that was Part 1 (cut off inside Extras.checkAqualith). Here is Part 2 (the final part) — replace from `function Extras.checkAqualith()` at the end of Part 1 down to the end of this message:
-
 function Extras.checkAqualith()
     local ex = State.Extras
     if not ex.AutoAqualith or ex.IsBusy or Util.isActionLocked() or State.InAfkServer or State.Galatama.InEvent or State.Primordial.CurrentEvent ~= nil or State.BiteActive then
