@@ -1,4 +1,4 @@
-local SCRIPT_VERSION = "3.7.0"
+local SCRIPT_VERSION = "3.8.0"
 local TARGET_PLACE_ID = 89346234653070
 
 if not game:IsLoaded() then
@@ -659,7 +659,7 @@ do
         PenguinCount = 10,
         SpirePrefix = "FROSTSPIRE",
         SpireCount = 5,
-        Difficulty = (1 / 12 / buffSk) * 4,
+        Difficulty = 1 / 12,
         BelleNpc = "Belle Yaw",
         FlorynNpc = "Floryn",
         RenjanaNpc = "Renjana",
@@ -1217,7 +1217,7 @@ local State: { [string]: any } = {
     BiteHasReeled = false,
     LastReelAttemptAt = 0,
     SafeReelAt = 0,
-    SellInterval = 20,
+    SellInterval = 6,
     CastPos = (typeof(vector) == "table" and vector.create) and vector.create(0, 0, -1) or Vector3.new(0, 0, -1),
     CastPower = 1,
     Coordinator = {
@@ -1243,7 +1243,7 @@ local State: { [string]: any } = {
     Galatama = {
         Enabled = true,
         RequireMinPlayers = true,
-        Priority = "Galatama First",
+        Priority = "Primordial First",
         TpMethod = "Free Area TP (LocationConfig)",
         InEvent = false,
         JoinedArea = nil,
@@ -1344,7 +1344,7 @@ local State: { [string]: any } = {
         ExchangeCooldownUntil = 0,
     },
     Maze = {
-        AutoDaily = false,
+        AutoDaily = true,
         TimingMode = "Turbo (+0.35s)",
         VisitHoneymoon = true,
         IsRunning = false,
@@ -1391,7 +1391,7 @@ local State: { [string]: any } = {
         SessionLikesSent = 0,
     },
     Extras = {
-        AutoAqualith = false,
+        AutoAqualith = true,
         AqualithReserveSecret = 0,
         AqualithCooldownUntil = 0,
         LastAqualithCheckAt = 0,
@@ -1837,8 +1837,8 @@ function Monitor.getBoostTelemetry()
     local nowEp = Util.serverNow()
     local srvParts = {}
     local sbd = Cfg.get("ServerBoostDisplay")
-    local sLuck = (sbd and type(sbd.display) == "function") and sbd.display() or 8
-    local sEnd = (sbd and type(sbd.endsAt) == "function") and sbd.endsAt() or 0
+    local sLuck = (sbd and type(sbd.display) == "function") and (tonumber(sbd.display()) or 8) or 8
+    local sEnd = (sbd and type(sbd.endsAt) == "function") and (tonumber(sbd.endsAt()) or 0) or 0
     if sLuck > 8 and sEnd > nowEp then
         table.insert(srvParts, string.format("Server Luck %gx (%s)", sLuck, Util.formatDur(sEnd - nowEp)))
     end
@@ -1848,7 +1848,7 @@ function Monitor.getBoostTelemetry()
         if okB and type(list) == "table" then
             for _, item in ipairs(list) do
                 if type(item) == "table" and item.ev then
-                    table.insert(srvParts, string.format("%s %s (%s)", tostring(item.ev.Short or item.ev.Id), tostring(item.ev.Tag or "+3.5%"), Util.formatDur((item.endsAt or 0) - nowEp)))
+                    table.insert(srvParts, string.format("%s %s (%s)", tostring(item.ev.Short or item.ev.Id), tostring(item.ev.Tag or "+3.5%"), Util.formatDur((tonumber(item.endsAt) or 0) - nowEp)))
                 end
             end
         end
@@ -2020,7 +2020,8 @@ function Monitor.snapshot()
     local xpHr, lvHr = activeXp / eHr, 0
     if xpHr > 0 and lvlCfg and type(lvlCfg.fromXp) == "function" and type(lvlCfg.xpToNext) == "function" then
         if curLvl and curTot and curLvl < (tonumber(lvlCfg.MaxLevel) or 2000) then
-            local fLvl, fInto = lvlCfg.fromXp(curTot + xpHr)
+            local fLvlRaw, fInto = lvlCfg.fromXp(curTot + xpHr)
+            local fLvl = tonumber(fLvlRaw) or curLvl
             local cReq = math.max(1, tonumber(lvlCfg.xpToNext(curLvl)) or 1)
             local fReq = math.max(1, tonumber(lvlCfg.xpToNext(fLvl)) or 1)
             local cTot = tonumber(lvlCfg.totalForLevel(curLvl)) or 0
@@ -2143,7 +2144,7 @@ function Webhook.sendNow(payload)
                     if type(res) == "table" and type(res.Body) == "string" then
                         local okDec, dec = pcall(Svc.Http.JSONDecode, Svc.Http, res.Body)
                         if okDec and type(dec) == "table" and tonumber(dec.retry_after) then
-                            retryAfter = math.clamp(tonumber(dec.retry_after), 1, 15)
+                            retryAfter = math.clamp(tonumber(dec.retry_after) or 3, 1, 15)
                         end
                     end
                     task.wait(retryAfter)
@@ -2182,7 +2183,7 @@ function Webhook.buildReport(titleOverride, colorOverride)
     elseif State.Primordial.CurrentEvent then
         local sp = CONST.PRIMORDIAL_SPOTS[State.Primordial.CurrentEvent]
         local cfg = sp and Cfg.get(sp.CfgName)
-        local leftSec = (cfg and type(cfg.secondsLeft) == "function") and cfg.secondsLeft(Util.serverNow()) or 0
+        local leftSec = (cfg and type(cfg.secondsLeft) == "function") and (tonumber(cfg.secondsLeft(Util.serverNow())) or 0) or 0
         local evCaught = tonumber(Svc.ReplicatedStorage:GetAttribute(sp.CaughtAttr)) or 0
         locText = string.format("%s (%s left | Server %dx)", sp.Name, Util.formatDur(leftSec), evCaught)
     elseif State.Magnet.InCrystalHollow then
@@ -2197,7 +2198,7 @@ function Webhook.buildReport(titleOverride, colorOverride)
     local levelText, etaNext = "N/A", "N/A"
     if snap.curLevel and lvlCfg then
         local rInfo = type(lvlCfg.rankFor) == "function" and lvlCfg.rankFor(snap.curLevel) or nil
-        local xpReq = snap.curXpReq or (type(lvlCfg.xpToNext) == "function" and lvlCfg.xpToNext(snap.curLevel) or 0)
+        local xpReq = snap.curXpReq or (type(lvlCfg.xpToNext) == "function" and tonumber(lvlCfg.xpToNext(snap.curLevel)) or 0) or 0
         levelText = string.format("Lv. %d (%s)\n%s / %s XP", snap.curLevel, rInfo and rInfo.Title or "", Util.formatNum(snap.curXpInto or 0), Util.formatNum(xpReq))
         if snap.xpPerSec > 0 and snap.curTotalXp and type(lvlCfg.totalForLevel) == "function" and snap.curLevel < (tonumber(lvlCfg.MaxLevel) or 2000) then
             local nextNeed = math.max(0, (tonumber(lvlCfg.totalForLevel(snap.curLevel + 1)) or 0) - snap.curTotalXp)
@@ -2261,7 +2262,7 @@ function Webhook.rareCatch(fishName, rarity, weightKg, rawChance)
         return
     end
     local fc = Cfg.get("FishConfig")
-    local oneInVal = tonumber(rawChance) or (fc and type(fc.oneIn) == "function" and fc.oneIn(fishName)) or nil
+    local oneInVal = tonumber(rawChance) or (fc and type(fc.oneIn) == "function" and tonumber(fc.oneIn(fishName))) or nil
     local chanceText = (oneInVal and oneInVal > 0) and ("1 in " .. Util.formatNum(oneInVal)) or "Rare Drop"
     if weightKg then
         chanceText = string.format("%s | %.1f kg", chanceText, weightKg)
@@ -2714,7 +2715,7 @@ function Reel.syncServerAutoFav()
                     State.SyncedAutoFav[rar] = want
                     changed = true
                 end
-                task.wait(0.05)
+                task.wait(0.04)
             end
         end
         if changed then
@@ -2752,7 +2753,7 @@ function Reel.syncServerAutoSell()
                         State.RodData.autoSellRarities = State.RodData.autoSellRarities or {}
                         State.RodData.autoSellRarities[rar] = want
                     end
-                    task.wait(0.05)
+                    task.wait(0.04)
                 end
             end
         end
@@ -2802,7 +2803,6 @@ function Reel.favoriteEligibleFish()
                 local okT = pcall(tf.InvokeServer, tf, item.u)
                 if okT then
                     starred += 1
-                    task.wait(0.04)
                 end
             end
         end
@@ -2821,7 +2821,7 @@ function Reel.burstSellFishList(uids)
     local soldAny, needTp = false, false
     local idx, n = 1, #uids
     while idx <= n and State.Monitor.Active and not State.BiteActive do
-        local endIdx = math.min(n, idx + 7)
+        local endIdx = math.min(n, idx + 19)
         local pending = 0
         for i = idx, endIdx do
             pending += 1
@@ -2838,7 +2838,7 @@ function Reel.burstSellFishList(uids)
         end
         local t0 = os.clock()
         while pending > 0 and (os.clock() - t0) < 2.5 do
-            task.wait(0.02)
+            task.wait(0.01)
         end
         if needTp then
             break
@@ -2857,7 +2857,7 @@ function Reel.sellFilteredBatch(isProactive, forceTrip)
     local maxRank = CONST.AUTO_SELL_MAX_RANK[State.AutoSellFilter] or 4
     local okF, list = pcall(gf.InvokeServer, gf)
     if not okF or type(list) ~= "table" then
-        State.ProactiveSellCooldownUntil, State.IsSelling = os.clock() + 10, false
+        State.ProactiveSellCooldownUntil, State.IsSelling = os.clock() + 8, false
         return
     end
     local fc = Cfg.get("FishConfig")
@@ -2879,13 +2879,13 @@ function Reel.sellFilteredBatch(isProactive, forceTrip)
     local soldAny, needTp = Reel.burstSellFishList(toSell)
     if needTp then
         local bagCnt, bagLim = Monitor.getBagCounts()
-        local isNearFull = forceTrip or (bagCnt ~= nil and bagLim > 0 and bagCnt >= (bagLim - 4)) or #toSell >= 30
+        local isNearFull = forceTrip or (bagCnt ~= nil and bagLim > 0 and bagCnt >= (bagLim - 5)) or #toSell >= 25
         if isNearFull and not State.InAfkServer and not Util.isActionLocked() and not State.BiteActive then
             local sCF = Util.findNpcCFrame("SellFish", "SellFish")
             if sCF then
                 State.IsSellingTp, State.SellingTpStartedAt = true, os.clock()
                 Util.withReturnHop(function(_, _, _, hopTo)
-                    if hopTo(sCF * CFrame.new(0, 0, -4), sCF.Position, false) then
+                    if hopTo(sCF * CFrame.new(0, 0, -4), sCF.Position, true) then
                         local s2 = Reel.burstSellFishList(toSell)
                         if s2 then
                             soldAny = true
@@ -2898,9 +2898,9 @@ function Reel.sellFilteredBatch(isProactive, forceTrip)
             State.WarnedSellTooFar = true
             UI.Window:Notify({ title = "Auto Sell Warning", content = "Too far from SellFish NPC & Sell Everywhere not owned.", duration = 4 })
         end
-        State.ProactiveSellCooldownUntil = os.clock() + 10
+        State.ProactiveSellCooldownUntil = os.clock() + 8
     elseif isProactive and soldAny then
-        State.ProactiveSellCooldownUntil = os.clock() + 3
+        State.ProactiveSellCooldownUntil = os.clock() + 2
     else
         State.ProactiveSellCooldownUntil = os.clock() + State.SellInterval
     end
@@ -2933,15 +2933,15 @@ function Reel.invokeSellAll(isProactive, forceTrip)
         State.BagFishCounts = nil
         if okS and res == false and info == "TooFar" then
             local bagCnt, bagLim = Monitor.getBagCounts()
-            local isNearFull = forceTrip or (bagCnt ~= nil and bagLim > 0 and bagCnt >= (bagLim - 4))
+            local isNearFull = forceTrip or (bagCnt ~= nil and bagLim > 0 and bagCnt >= (bagLim - 5))
             if isNearFull and not State.InAfkServer and not Util.isActionLocked() and not State.BiteActive then
                 local sCF = Util.findNpcCFrame("SellFish", "SellFish")
                 if sCF then
                     State.IsSellingTp, State.SellingTpStartedAt = true, os.clock()
                     Util.withReturnHop(function(_, _, _, hopTo)
-                        if hopTo(sCF * CFrame.new(0, 0, -4), sCF.Position, false) then
+                        if hopTo(sCF * CFrame.new(0, 0, -4), sCF.Position, true) then
                             pcall(sellRem.InvokeServer, sellRem)
-                            task.wait(0.1)
+                            task.wait(0.05)
                         end
                     end)
                     State.IsSellingTp = false
@@ -2950,11 +2950,11 @@ function Reel.invokeSellAll(isProactive, forceTrip)
                 State.WarnedSellTooFar = true
                 UI.Window:Notify({ title = "Auto Sell Warning", content = "Too far from SellFish NPC & Sell Everywhere not owned.", duration = 4 })
             end
-            State.ProactiveSellCooldownUntil = os.clock() + 10
+            State.ProactiveSellCooldownUntil = os.clock() + 8
         elseif okS and (res == false or info == 0 or info == "Nothing") then
             State.ProactiveSellCooldownUntil = os.clock() + State.SellInterval
         elseif isProactive then
-            State.ProactiveSellCooldownUntil = os.clock() + 3
+            State.ProactiveSellCooldownUntil = os.clock() + 2
         end
         State.IsSelling = false
     end)
@@ -2981,6 +2981,10 @@ function Reel.onCleanCatch(now)
             State.LastBufferAdjustAt, State.ConsecutiveCatches = now, 0
             Reel.updatePingSlider()
         end
+    end
+    if State.EnabledCast and State.CastMode == "Smart Cast" and Remotes.Cast and Remotes.Cast.Parent and not Util.isActionLocked() and not State.InAfkServer and not State.IsFarmPausedNoWater and not State.Coffee.HoldingTool then
+        State.LastCastSentAt, State.CastPendingUntil = now, now + 0.35
+        pcall(Remotes.Cast.FireServer, Remotes.Cast, Engine.getCastTargetVector(), State.CastPower)
     end
 end
 
@@ -3023,15 +3027,15 @@ function Reel.onServerEvent(eventName, data)
         m.RarityCounts[rarity] = (m.RarityCounts[rarity] or 0) + 1
         local lvlCfg = Cfg.get("LevelConfig")
         local xpTbl = (lvlCfg and lvlCfg.FishXp) or CONST.DEFAULT_FISH_XP
-        local vipMult = (Monitor.detectVip() and (1 + ((lvlCfg and lvlCfg.VipBonus) or 0.25))) or 1
-        m.SessionFishXp += ((xpTbl[rarity] or 5) * vipMult)
+        local vipMult = (Monitor.detectVip() and (1 + ((lvlCfg and tonumber(lvlCfg.VipBonus)) or 0.25))) or 1
+        m.SessionFishXp += ((tonumber(xpTbl[rarity]) or 5) * vipMult)
         Webhook.rareCatch(fishName, rarity, weightKg, rawChance)
         if rarity == "Primordial" and State.Progression.AutoForgePrimordial then
             State.Progression.LastForgeCheckAt = 0
         end
         if State.EnabledSell and now >= State.ProactiveSellCooldownUntil then
             local bagCnt, bagLim = Monitor.getBagCounts()
-            if bagCnt ~= nil and bagLim > 0 and bagCnt >= (bagLim - 2) then
+            if bagCnt ~= nil and bagLim > 0 and bagCnt >= (bagLim - 4) then
                 Reel.invokeSellAll(true, true)
             end
         end
@@ -3073,7 +3077,7 @@ function Reel.onServerEvent(eventName, data)
     elseif eventName == "CastFail" and type(data) == "table" then
         State.CastPendingUntil = 0
         if data.reason == "Busy" then
-            State.CastBusyUntil = now + 0.04
+            State.CastBusyUntil = now + 0.03
             if not State.BiteActive and not State.WaitingForBite then
                 State.ConsecutiveBusyFails += 1
                 if State.ConsecutiveBusyFails >= 12 then
@@ -3192,7 +3196,9 @@ function Coffee.getInvCount(coffeeId)
     local frame = Coffee.getItemsFrame()
     local tile = frame and frame:FindFirstChild("Coffee_" .. coffeeId)
     local amtLbl = tile and tile:FindFirstChild("Amount")
-    return (amtLbl and tonumber(string.match(amtLbl.Text or "", "(%d+)"))) or (tile and 1 or 0)
+    local matchStr = amtLbl and amtLbl:IsA("TextLabel") and string.match(amtLbl.Text or "", "(%d+)") or nil
+    local parsed = matchStr and tonumber(matchStr) or nil
+    return parsed or (tile and 1 or 0)
 end
 
 function Coffee.hasTicket(coffeeId)
@@ -3204,7 +3210,8 @@ function Coffee.hasTicket(coffeeId)
     local tile = frame and frame:FindFirstChild("CoffeeTicket_" .. coffeeId)
     if tile then
         local amtLbl = tile:FindFirstChild("Amount")
-        return true, (amtLbl and tonumber(string.match(amtLbl.Text or "", "(%d+)"))) or 1
+        local matchStr = amtLbl and amtLbl:IsA("TextLabel") and string.match(amtLbl.Text or "", "(%d+)") or nil
+        return true, (matchStr and tonumber(matchStr)) or 1
     end
     return false, 0
 end
@@ -3226,7 +3233,7 @@ function Coffee.tradesRemaining()
     local used = (tonumber(LocalPlayer:GetAttribute("CoffeeDay")) == dayNum) and (tonumber(LocalPlayer:GetAttribute("CoffeeN")) or 0) or 0
     local attrLimit = tonumber(LocalPlayer:GetAttribute("CoffeeLimit"))
     local cfgLimit = (cc and type(cc.limitFor) == "function") and tonumber(cc.limitFor(LocalPlayer)) or nil
-    local limit = (attrLimit and attrLimit > 0 and attrLimit) or cfgLimit or (LocalPlayer:GetAttribute("CoffeeMember") == true and CONST.COFFEE_MEMBER_LIMIT or CONST.COFFEE_DEFAULT_LIMIT)
+    local limit = (attrLimit and attrLimit > 0) and attrLimit or (cfgLimit or (LocalPlayer:GetAttribute("CoffeeMember") == true and CONST.COFFEE_MEMBER_LIMIT or CONST.COFFEE_DEFAULT_LIMIT))
     return math.max(0, limit - used)
 end
 
@@ -3283,7 +3290,8 @@ function Coffee.getStatusSummary()
     end
     local cc, parts = Cfg.syncCoffeeCache(), {}
     for _, cid in ipairs(Cache.CoffeeOrder or CONST.COFFEE_ORDER) do
-        local inv, _, tix = Coffee.getInvCount(cid), Coffee.hasTicket(cid)
+        local inv = Coffee.getInvCount(cid)
+        local _, tix = Coffee.hasTicket(cid)
         if inv > 0 or tix > 0 then
             table.insert(parts, string.format("%s (%d bag, %d tix)", (cc and cc.ById and cc.ById[cid] and cc.ById[cid].Name) or cid, inv, tix))
         end
@@ -4548,39 +4556,72 @@ function Extras.feedPenguinsWork(char, hrp, hum, hopTo)
         end
         task.wait(0.25)
     end
-    local pengMap = {}
-    local rawPeng = fhFolder and fhFolder:GetAttribute("Penguins")
-    if type(rawPeng) == "string" then
-        local okD, dec = pcall(Svc.Http.JSONDecode, Svc.Http, rawPeng)
-        if okD and type(dec) == "table" then
-            for k, v in pairs(dec) do
-                local pid = tonumber(k)
-                if pid and type(v) == "table" then
-                    pengMap[pid] = Vector3.new(v[1], v[2], v[3])
+    local pengMap, pengInsts = {}, {}
+    local function scanPenguins()
+        local rawPeng = fhFolder and fhFolder:GetAttribute("Penguins")
+        if type(rawPeng) == "string" then
+            local okD, dec = pcall(Svc.Http.JSONDecode, Svc.Http, rawPeng)
+            if okD and type(dec) == "table" then
+                for k, v in pairs(dec) do
+                    local pid = tonumber(k)
+                    if pid and type(v) == "table" then
+                        pengMap[pid] = Vector3.new(v[1], v[2], v[3])
+                    end
+                end
+            end
+        end
+        if fhCfg and type(fhCfg.penguins) == "function" then
+            for _, p in ipairs(fhCfg.penguins()) do
+                local pid = tonumber(p:GetAttribute("PenguinId"))
+                if pid then
+                    pengMap[pid] = pengMap[pid] or p.Position
+                    pengInsts[pid] = p
                 end
             end
         end
     end
-    if fhCfg and type(fhCfg.penguins) == "function" then
-        for _, p in ipairs(fhCfg.penguins()) do
-            local pid = tonumber(p:GetAttribute("PenguinId"))
-            if pid and not pengMap[pid] then
-                pengMap[pid] = p.Position
-            end
-        end
+    scanPenguins()
+    if not next(pengMap) then
+        pcall(LocalPlayer.RequestStreamAroundAsync, LocalPlayer, CONST.FROSTHAVEN_SHORE_CF.Position)
+        task.wait(0.35)
+        scanPenguins()
     end
-    local fedSet = (fhCfg and fhCfg.parseList and fhCfg.parseList(LocalPlayer:GetAttribute((fhCfg and fhCfg.FedAttr) or "FrostFed"))) or {}
+    local firePromptFn = Util.getExecutorFunc("fireproximityprompt")
     local fedCount = 0
     for pid = 1, 10 do
         if not State.Monitor.Active or State.InAfkServer or not char.Parent or not hrp.Parent or hum.Health <= 0 then
             break
         end
+        local fedSet = (fhCfg and fhCfg.parseList and fhCfg.parseList(LocalPlayer:GetAttribute((fhCfg and fhCfg.FedAttr) or "FrostFed"))) or {}
         if not fedSet[pid] and pengMap[pid] then
             local pos = pengMap[pid]
             if hopTo(CFrame.new(pos + Vector3.new(0, 3, 0)), pos, true) then
-                for _ = 1, 12 do
-                    if not State.Monitor.Active or not char.Parent or not hrp.Parent then
+                local pPart = pengInsts[pid]
+                if not pPart and fhCfg and type(fhCfg.penguins) == "function" then
+                    for _, p in ipairs(fhCfg.penguins()) do
+                        if tonumber(p:GetAttribute("PenguinId")) == pid then
+                            pPart = p
+                            break
+                        end
+                    end
+                end
+                local prompt = pPart and (pPart:FindFirstChild("FrostFeedPrompt") or pPart:FindFirstChildWhichIsA("ProximityPrompt", true))
+                local tries = 0
+                while tries < 10 and State.Monitor.Active and char.Parent and hrp.Parent do
+                    local curFedSet = (fhCfg and fhCfg.parseList and fhCfg.parseList(LocalPlayer:GetAttribute((fhCfg and fhCfg.FedAttr) or "FrostFed"))) or {}
+                    if curFedSet[pid] then
+                        fedCount += 1
                         break
+                    end
+                    if prompt and prompt.Parent and prompt:IsA("ProximityPrompt") and firePromptFn then
+                        prompt.Enabled = true
+                        pcall(firePromptFn, prompt)
+                        task.wait(0.3)
+                        local afterPromptSet = (fhCfg and fhCfg.parseList and fhCfg.parseList(LocalPlayer:GetAttribute((fhCfg and fhCfg.FedAttr) or "FrostFed"))) or {}
+                        if afterPromptSet[pid] then
+                            fedCount += 1
+                            break
+                        end
                     end
                     local okF, resF = pcall(fhRem.InvokeServer, fhRem, "Feed", pid)
                     if okF and type(resF) == "table" then
@@ -4589,16 +4630,21 @@ function Extras.feedPenguinsWork(char, hrp, hum, hopTo)
                                 fedCount += 1
                                 break
                             end
-                            task.wait(0.55)
+                            tries += 1
+                            task.wait(0.6)
                         elseif resF.reason == "AlreadyFed" then
                             break
                         elseif resF.reason == "TooFast" then
-                            task.wait(1.05)
-                        else
+                            task.wait(1.35)
+                        elseif resF.reason == "NoMission" then
                             break
+                        else
+                            tries += 1
+                            task.wait(0.5)
                         end
                     else
-                        break
+                        tries += 1
+                        task.wait(0.5)
                     end
                 end
             end
@@ -5435,7 +5481,7 @@ function Extras.checkProgression()
         spendable = Extras.buyBestShopGear("RodConfig", "Rods", State.RodData.rods, Remotes.BuyRod, spendable, "Rod", RodSys.recheckBestRod)
     end
     if pr.AutoBuyBetterBait then
-        Extras.buyBestShopGear("BaitConfig", "Baits", State.RodData.baits, Remotes.BuyBait, spendable, "Bait", RodSys.checkBestBait)
+        spendable = Extras.buyBestShopGear("BaitConfig", "Baits", State.RodData.baits, Remotes.BuyBait, spendable, "Bait", RodSys.checkBestBait)
     end
 end
 
@@ -6420,7 +6466,7 @@ function Coordinator.transition(kind, data)
                 co.HomeCFrame = curHrp.CFrame
             end
             local function finishArrival(modeName, primKey, crysFlag, standbyName)
-                task.wait(0.35)
+                task.wait(0.6)
                 State.Galatama.InEvent = (modeName == "Galatama")
                 State.Primordial.CurrentEvent = primKey
                 State.Magnet.InCrystalHollow = crysFlag
@@ -6478,7 +6524,7 @@ function Coordinator.transition(kind, data)
                 end
                 finishArrival("Primordial", data.Key, false, nil)
                 local cfg = Cfg.get(data.CfgName)
-                local leftSec = (cfg and type(cfg.secondsLeft) == "function") and cfg.secondsLeft(Util.serverNow()) or 0
+                local leftSec = (cfg and type(cfg.secondsLeft) == "function") and (tonumber(cfg.secondsLeft(Util.serverNow())) or 0) or 0
                 local gear = Monitor.getGearSummary(true)
                 local chStr = "N/A"
                 if cfg and type(cfg.chance) == "function" then
@@ -6736,7 +6782,9 @@ function Perf.applyCatchToastVisibility()
 end
 
 function Perf.applySoundMute()
-    pcall(LocalPlayer.SetAttribute, LocalPlayer, "MuteFishSounds", State.Perf.MuteFishSounds == true)
+    pcall(function()
+        LocalPlayer:SetAttribute("MuteFishSounds", State.Perf.MuteFishSounds == true)
+    end)
 end
 
 function Perf.applyLowestGraphics()
@@ -6790,7 +6838,9 @@ end
 function Perf.setMusicGenre(genre, switchLive)
     local clean = Util.normalizeGenre(genre)
     State.Perf.MusicGenre = clean
-    pcall(LocalPlayer.SetAttribute, LocalPlayer, "MusicGenre", clean)
+    pcall(function()
+        LocalPlayer:SetAttribute("MusicGenre", clean)
+    end)
     if switchLive and PlayerGui then
         local g = PlayerGui:FindFirstChild("GameUI")
         local music = g and g:FindFirstChild("Menus") and g.Menus:FindFirstChild("Music")
@@ -6893,7 +6943,9 @@ function Perf.unbindCinemaSteps()
         pcall(Svc.RunService.UnbindFromRenderStep, Svc.RunService, stepName)
     end
     if LocalPlayer:GetAttribute("MusicHold") ~= nil then
-        pcall(LocalPlayer.SetAttribute, LocalPlayer, "MusicHold", nil)
+        pcall(function()
+            LocalPlayer:SetAttribute("MusicHold", nil)
+        end)
     end
 end
 
@@ -6911,7 +6963,9 @@ function Perf.suppressFxConnections(fxRemote)
     end
     for _, conn in ipairs(conns) do
         if conn.Function and not table.find(Conns.DisabledFxConns, conn) then
-            local okI, src = pcall(debug.info, conn.Function, "s")
+            local okI, src = pcall(function()
+                return debug.info(conn.Function, "s")
+            end)
             if okI and type(src) == "string" and string.find(src, "FishEffects", 1, true) then
                 if pcall(conn.Disable, conn) then
                     table.insert(Conns.DisabledFxConns, conn)
@@ -7089,14 +7143,6 @@ function RodSys.findBestBackpack(bp, targetName)
     return best
 end
 
-function RodSys.getContentContainer()
-    if Cache.RodContent and Cache.RodContent.Parent then return Cache.RodContent end
-    local bpGui = PlayerGui and PlayerGui:FindFirstChild("Backpack")
-    local cf = bpGui and bpGui:FindFirstChild("Inventory") and bpGui.Inventory:FindFirstChild("ContentFrame")
-    Cache.RodContent = (cf and cf:FindFirstChild("RodContent")) or (bpGui and bpGui:FindFirstChild("RodContent", true))
-    return Cache.RodContent
-end
-
 function RodSys.bestOwnedRodName()
     local bestName, bestScore = nil, -999999
     for _, rName in ipairs(State.RodData.rods or {}) do
@@ -7268,7 +7314,7 @@ function Binder.onMarketNotice(kind, data)
     if type(data) ~= "table" or not State.Webhook.Enabled then
         return
     end
-    local nameStr = (data.k == "fish") and tostring(data.n or "Fish") or (tostring(data.n or "Item") .. (tonumber(data.q) and data.q > 1 and (" x" .. data.q) or ""))
+    local nameStr = (data.k == "fish") and tostring(data.n or "Fish") or (tostring(data.n or "Item") .. (tonumber(data.q) and tonumber(data.q) > 1 and (" x" .. tostring(data.q)) or ""))
     if kind == "Sold" then
         Webhook.enqueue({
             title = "Marketplace Stall Sold!",
@@ -7695,7 +7741,7 @@ function Engine.slowTick(now)
         local bagCnt, bagLim = Monitor.getBagCounts()
         if bagCnt ~= nil and bagCnt == 0 then
             State.LastSellTime = now
-        elseif bagCnt ~= nil and bagLim > 0 and bagCnt >= (bagLim - 2) and now >= State.ProactiveSellCooldownUntil then
+        elseif bagCnt ~= nil and bagLim > 0 and bagCnt >= (bagLim - 5) and now >= State.ProactiveSellCooldownUntil then
             Reel.invokeSellAll(true, true)
         elseif (now - State.LastSellTime) >= State.SellInterval then
             if bagCnt == nil or bagCnt > 0 then Reel.invokeSellAll(false, false) else State.LastSellTime = now end
@@ -7729,8 +7775,8 @@ function Engine.mainLoop()
             local targetVec = Engine.getCastTargetVector()
             if State.CastMode == "Heartbeat Cast" then
                 pcall(castRem.FireServer, castRem, targetVec, State.CastPower)
-            elseif not State.BiteActive and not State.WaitingForBite and now >= State.CastPendingUntil and (now - State.LastCastSentAt) >= 0.05 then
-                State.LastCastSentAt, State.CastPendingUntil = now, now + 0.45
+            elseif not State.BiteActive and not State.WaitingForBite and now >= State.CastPendingUntil and (now - State.LastCastSentAt) >= 0.03 then
+                State.LastCastSentAt, State.CastPendingUntil = now, now + 0.35
                 pcall(castRem.FireServer, castRem, targetVec, State.CastPower)
             end
         end
@@ -7780,10 +7826,15 @@ do
         local chunk, loadErr = loadstring(game:HttpGet("https://sirius.menu/gen2"))
         if type(chunk) ~= "function" then error(tostring(loadErr)) end
         if usePlayerGuiProxy and type(setfenv) == "function" and type(getfenv) == "function" then
-            pcall(setfenv, chunk, setmetatable({
+            local baseEnv: { [string]: any } = getfenv(chunk)
+            local proxyEnv: any = setmetatable({
                 gethui = function() return PlayerGui end,
-                getgenv = function() return setmetatable({ gethui = function() return PlayerGui end }, { __index = envGlobal }) end,
-            }, { __index = getfenv(chunk) }))
+                getgenv = function()
+                    local gProxy: any = setmetatable({ gethui = function() return PlayerGui end }, { __index = envGlobal })
+                    return gProxy
+                end,
+            }, { __index = baseEnv })
+            pcall(setfenv, chunk, proxyEnv)
         end
         return chunk()
     end
@@ -8024,9 +8075,9 @@ do
     })
     FarmTab:CreateSlider({
         name = "Sell Interval",
-        range = { 3, 30 },
+        range = { 1, 30 },
         increment = 1,
-        value = 20,
+        value = 6,
         suffix = "s",
         flag = "SellInterval",
         callback = function(v)
@@ -8078,12 +8129,12 @@ do
     })
     EventTab:CreateDropdown({
         name = "Event Mode / Priority",
-        options = { "Galatama First", "Primordial First", "Galatama Only", "Primordial Only" },
-        value = "Galatama First",
+        options = { "Primordial First", "Galatama First", "Galatama Only", "Primordial Only" },
+        value = "Primordial First",
         flag = "GalatamaPriority",
         callback = function(sel)
             if type(sel) == "table" then sel = sel[1] end
-            State.Galatama.Priority = (sel == "Primordial First" or sel == "Galatama Only" or sel == "Primordial Only") and sel or "Galatama First"
+            State.Galatama.Priority = (sel == "Galatama First" or sel == "Galatama Only" or sel == "Primordial Only") and sel or "Primordial First"
             task.defer(Coordinator.evaluate)
         end,
     })
@@ -8257,10 +8308,10 @@ do
             if v and State.Quests.Mode ~= "Disabled" then task.spawn(Quests.checkDailyLogin, true) end
         end,
     })
-    EventTab:CreateToggle({
+    UI.AutoDailyMazeToggle = EventTab:CreateToggle({
         name = "Auto-Solve Daily Maze",
         flag = "AutoDailyMaze",
-        value = false,
+        value = true,
         callback = function(v)
             State.Maze.AutoDaily, State.Maze.CooldownUntil = v, 0
             Engine.updateLoop()
@@ -8289,10 +8340,10 @@ do
     EventTab:CreateToggle({ name = "Auto-Decline Low Offers", flag = "DeclineLowMazeChal", value = false, callback = function(v) State.MazeChal.AutoDeclineLow = v end })
     div(EventTab)
     EventTab:CreateSection({ name = "Aqualith, Dexter Black Market & Weather" })
-    EventTab:CreateToggle({
+    UI.AutoAqualithToggle = EventTab:CreateToggle({
         name = "Auto Aqualith Wishes",
         flag = "AutoAqualithWishes",
-        value = false,
+        value = true,
         callback = function(v)
             State.Extras.AutoAqualith, State.Extras.AqualithCooldownUntil = v, 0
             Engine.updateLoop()
@@ -8636,26 +8687,27 @@ end
 if PlayerGui then
     Binder.cacheUI()
     table.insert(Conns.Global, PlayerGui.ChildAdded:Connect(function(c)
-        if c.Name == "LemonadeLoadingScreen" then
+        local guiName: string = c.Name
+        if guiName == "LemonadeLoadingScreen" then
             State.Perf.LoadingHandled = false
             Perf.handleLoadingScreen(c)
-        elseif c.Name == "FishingGui" then
+        elseif guiName == "FishingGui" then
             task.wait()
             Binder.cacheUI()
-        elseif c.Name == "FishingNotifications" then
+        elseif guiName == "FishingNotifications" then
             task.defer(Perf.applyCatchToastVisibility)
-        elseif CONST.MODAL_POPUP_GUIS[c.Name] then
+        elseif CONST.MODAL_POPUP_GUIS[guiName] then
             task.defer(Reel.bindModalPopup, c)
-        elseif c.Name == "PetEggGui" then
+        elseif guiName == "PetEggGui" then
             task.defer(Reel.bindPetEggGui, c)
-        elseif c.Name == "CelestraNotifUI" or c.Name == "ThalvyraNotifUI" or c.Name == "SoreKrakenNotifUI" or c.Name == "FrosthydraNotifUI" then
+        elseif guiName == "CelestraNotifUI" or guiName == "ThalvyraNotifUI" or guiName == "SoreKrakenNotifUI" or guiName == "FrosthydraNotifUI" then
             task.defer(Primordial.bindNotifUI, c)
-        elseif (CONST.BLOCKED_FX_GUIS[c.Name] or c.Name == "AfkServerBanner") and State.Perf.DisableCutscenes then
+        elseif (CONST.BLOCKED_FX_GUIS[guiName] or guiName == "AfkServerBanner") and State.Perf.DisableCutscenes then
             task.defer(Perf.hideOverlayGui, c)
-            if c.Name == "PrimordialCinema" or c.Name == "SupremacyCinema" then
+            if guiName == "PrimordialCinema" or guiName == "SupremacyCinema" then
                 task.defer(Perf.unbindCinemaSteps)
             end
-        elseif c.Name == "Backpack" then
+        elseif guiName == "Backpack" then
             Cache.RodContent, Cache.ItemsFrame = nil, nil
         end
     end))
@@ -8746,6 +8798,9 @@ task.spawn(function()
     if Remotes.SetAuto and Remotes.SetAuto.Parent then
         pcall(Remotes.SetAuto.InvokeServer, Remotes.SetAuto, false)
     end
+    if State.AutoFavoriteRarity ~= "Off" then
+        Reel.syncServerAutoFav()
+    end
     task.spawn(function()
         for _ = 1, 20 do
             Binder.resolveRemotes()
@@ -8761,6 +8816,7 @@ task.spawn(function()
         if State.Magnet.AutoUpgrade then Magnet.evaluateUpgrade() end
         if State.Social.AutoLikeProfiles then Extras.checkProfileLikes() end
         Extras.checkForgeReadiness(false)
+        if State.Extras.AutoAqualith then Extras.checkAqualith() end
     end)
 end)
 
@@ -8776,6 +8832,8 @@ for _, pair in ipairs({
     { UI.CrystalStandbyToggle, State.Magnet.CrystalHollowStandby },
     { UI.AutoLikeToggle, true },
     { UI.ReturnHomeToggle, false },
+    { UI.AutoDailyMazeToggle, true },
+    { UI.AutoAqualithToggle, true },
 }) do
     if pair[1] and pair[1].Set then pair[1]:Set(pair[2]) end
 end
@@ -8809,7 +8867,7 @@ end)
 task.defer(function()
     pcall(UI.Window.Notify, UI.Window, {
         title = "Saujana Hub v" .. SCRIPT_VERSION,
-        content = "Ready | Adaptive Speed + Everwinter/Frosthaven Fixed + Server AutoSell Sync",
+        content = "Ready | Type-Safe + Instant Sell + Primordial First + AutoMaze/Aqualith ON",
         duration = 4,
     })
 end)
