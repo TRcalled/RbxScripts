@@ -7,8 +7,9 @@ local S = {
 	WS = game:GetService("Workspace"),
 	Debris = game:GetService("Debris"),
 	VIM = game:GetService("VirtualInputManager"),
+	VU = game:GetService("VirtualUser"),
 	Gui = game:GetService("GuiService"),
-	Sound = game:GetService("SoundService"),
+	Http = game:GetService("HttpService"),
 }
 
 local lp = S.Players.LocalPlayer
@@ -33,9 +34,208 @@ local PERK_PRIORITY = {
 local ROCKET_WEAPONS: { [string]: boolean } = {
 	["RPG-7"] = true,
 	["SMAW"] = true,
-	["M1A1 Bazooka"] = true,
-	["Panzerschreck"] = true,
 	["PzF 3"] = true,
+	["Panzerschreck"] = true,
+	["M1A1 Bazooka"] = true,
+	["PAW-20"] = true,
+	["MGL"] = true,
+	["M79 Thumper"] = true,
+}
+
+local LAUNCHER_STATS: { [string]: { speed: number, gravity: number, radius: number } } = {
+	["PAW-20"] = { speed = 150, gravity = 196.2, radius = 15 },
+	["MGL"] = { speed = 135, gravity = 196.2, radius = 16 },
+	["M79 Thumper"] = { speed = 135, gravity = 196.2, radius = 16 },
+	["RPG-7"] = { speed = 200, gravity = 196.2, radius = 20 },
+	["SMAW"] = { speed = 220, gravity = 196.2, radius = 20 },
+	["PzF 3"] = { speed = 220, gravity = 196.2, radius = 20 },
+	["Panzerschreck"] = { speed = 200, gravity = 196.2, radius = 20 },
+	["M1A1 Bazooka"] = { speed = 200, gravity = 196.2, radius = 20 },
+}
+
+local SUPPORT_WEAPONS: { [string]: boolean } = {
+	["Medical Box"] = true,
+	["Ammo Box"] = true,
+}
+
+local TUBE_SHOTGUNS: { [string]: boolean } = {
+	["870 MCS"] = true,
+	["SPAS-12"] = true,
+	["M1014"] = true,
+	["Shorty"] = true,
+	["Striker"] = true,
+	["KS-23M"] = true,
+	["KS-23K"] = true,
+	["M500"] = true,
+	["M1897 Trench Gun"] = true,
+	["Double Barrel Shotgun"] = true,
+	["TP-82"] = true,
+}
+
+local QUEST_TIERS: { [string]: { string } } = {
+	["Shotgun"] = {
+		"TS12",
+		"GEN-12",
+		"AA-12",
+		"KS-23K",
+		"USAS-12",
+		"KS-23M",
+		"TAC-14",
+		"SAIGA-12K",
+		"Striker",
+		"M1014",
+		"Shorty",
+		"SPAS-12",
+		"M500",
+		"Double Barrel Shotgun",
+		"870 MCS",
+	},
+	["LMG"] = {
+		"XM250",
+		"M249",
+		"RPK",
+		"M240",
+		"M60",
+		"MG4",
+		"PKP",
+		"LSAT",
+		"M60E4",
+		"RPD",
+	},
+	["Assault Rifle"] = {
+		"AK-15",
+		"HK 416",
+		"CZ 805",
+		"AK-12",
+		"VHS-2",
+		"MCX",
+		"XM8",
+		"AKM",
+		"AK-74M",
+		"AK-200",
+		"AK-103",
+		"G36",
+		"AS VAL",
+		"AR160",
+		"FAMAS",
+		"AEK-971",
+		"AUG A3",
+		"StG 44",
+		"M16A1",
+		"Galil",
+		"F2000",
+		"QBZ-95-1",
+		"M16A3",
+	},
+	["Sniper Rifle"] = {
+		"M95",
+		"GM6 Lynx",
+		"M82",
+		"HECATE II",
+		"AS50",
+		"BOAR .50",
+		"M98B",
+		"M200",
+		"Scout",
+		"M40A5",
+		"L96",
+		"Kar98k",
+		"Mosin Nagant",
+		"R700",
+		"SV98",
+	},
+	["PDW"] = {
+		"Vector 9mm",
+		"MPX",
+		"PP-19 Bizon",
+		"Vector .45",
+		"MP5",
+		"UMP-45",
+		"P90",
+		"PPSh-41",
+		"SR-2",
+		"MP7",
+		"Thompson",
+		"MP 40",
+		"KP-31",
+		"Sten",
+		"PDW-R",
+	},
+	["Carbine"] = {
+		"Pulse Rifle",
+		"CZ Scorpion",
+		"Honey Badger",
+		"Groza-1",
+		"QBZ-192",
+		"M4A1",
+		"SG-553",
+		"ACW-R",
+		"AKS-74U",
+		"MDRX Micron",
+		"G36C",
+		"Mini-14",
+		"AKU-205",
+		"QBB-95B",
+		"Commando",
+		"M4",
+	},
+	["Pistol"] = {
+		"Uzi",
+		"M17",
+		"MAC-10",
+		"CZ 75",
+		"Five Seven",
+		"93R",
+		"G40",
+		"USP",
+		"G17",
+		"G18",
+		"M1911",
+		"TEC-9",
+		"APS",
+		"Micro Uzi",
+		"MP5K",
+		"P30L",
+		"M9",
+	},
+	["Hand Cannon"] = {
+		"Rsh-12",
+		"DEAGLE XIX",
+		".500 Magnum",
+		"Plascannon",
+		"Anaconda",
+		"DEAGLE",
+		"Model 1860",
+	},
+	["Explosive"] = {
+		"PAW-20",
+		"MGL",
+		"M79 Thumper",
+		"PzF 3",
+		"SMAW",
+		"RPG-7",
+		"Panzerschreck",
+		"M1A1 Bazooka",
+	},
+}
+
+local ATT_PRIO = {
+	Optic = { "COYOTE", "HD-33", "REFLEX", "HOLO", "COBRA" },
+	SniperOptic = { "CL", "PKS-07", "RS", "BLS", "COYOTE" },
+	Barrel = { "XL Muzzle Break", "Muzzle Brake", "Compensator", "Long Suppressor", "Suppressor" },
+	Grip = { "Advanced", "Vertical", "Stubby", "Ergonomic", "Slanted", "Potato", "Angled" },
+	Side = { "Laser Pointer Blue", "Laser Pointer Green", "Laser Pointer Red" },
+	Ammunition = { "AP RIP", "Armor Piercing", "RIP", "FMJ", "Hollow Point" },
+	Capacity = {
+		"XXL Speed Loader",
+		"XXL Magazine",
+		"XL Speed Loader",
+		"Extra Large",
+		"Ext. Speed Loader",
+		"Speed Loader",
+		"Extended",
+	},
+	TubeCapacity = { "XXL Speed Loader", "Ext. Speed Loader", "XL Speed Loader", "Speed Loader", "Extended" },
 }
 
 local HAZARD_RADIUS: { [string]: number } = {
@@ -89,16 +289,19 @@ end
 
 local st: { [string]: any } = {
 	autoFarm = true,
-	autoRpg = true,
-	smartFocus = true,
-	stickyAim = true,
 	visualAim = true,
-	repSound = true,
+	stickyTarget = true,
+	autoRpg = true,
+	autoSupport = true,
+	autoGrenade = true,
+	smartFocus = true,
 	instantReload = true,
 	autoWalk = true,
 	proOrbit = true,
 	stayInsideFences = true,
 	maxSpeed = true,
+	autoRepair = true,
+	autoTurrets = true,
 	autoSelfRevive = true,
 	autoReviveTeam = true,
 	walkToRevive = true,
@@ -107,9 +310,17 @@ local st: { [string]: any } = {
 	autoAmmo = true,
 	autoPerks = true,
 	autoUpgrade = true,
+	autoBuyGuns = false,
+	autoQuestMode = true,
+	questPriority = "Daily First",
+	autoEquipBestAtt = true,
 	bulletLines = true,
 	esp = false,
 	teamEsp = true,
+	antiAfk = true,
+	webhookEnabled = false,
+	webhookUrl = "",
+	webhookInterval = 120,
 	destroyed = false,
 	gen = 0,
 	walkGen = 0,
@@ -118,6 +329,8 @@ local st: { [string]: any } = {
 	revGen = 0,
 	perkGen = 0,
 	joinGen = 0,
+	bpGen = 0,
+	whGen = 0,
 	extraDelay = 0.0,
 	combatRange = 20,
 	waveMax = 0,
@@ -125,19 +338,43 @@ local st: { [string]: any } = {
 	ammoRefills = 0,
 	perksBought = 0,
 	revivesDone = 0,
+	barriersRepaired = 0,
+	turretsActivated = 0,
+	gunsBought = 0,
 	walkStatus = "Initializing",
+	activeQuestLabel = "None",
 	pendingLootPos = nil,
 	downedTeammatePos = nil,
-	currentAimPos = nil,
-	aimUpdatedAt = 0,
+	aimPos = nil,
 	instaKillUntil = 0,
 	doubleDmgUntil = 0,
 	lastRpgAt = 0,
-	swappingRpg = false,
+	lastSupportAt = 0,
+	lastGrenadeAt = 0,
+	swappingSlot = false,
 	lastInstantReload = 0,
 	lastArmoryAt = 0,
 	lastUpgradeAt = 0,
-	lastSoundEmitAt = 0,
+	lastRepairAt = 0,
+	lastTurretAt = 0,
+	lastBuyAt = 0,
+	preferredCombatSlot = 1,
+	questMeleeMode = false,
+	questExplosiveMode = false,
+	questSoulSphereMode = false,
+	defaultLoadout = {
+		Primary = "",
+		Secondary = "",
+		Tertiary = "",
+		Melee = "",
+		Grenade = "",
+		Perk = "",
+	},
+	sessionStart = os.clock(),
+	startKills = nil,
+	startMoney = nil,
+	startExp = nil,
+	afkConn = nil,
 	destroy = nil,
 }
 rawset(env, "ZUState", st)
@@ -159,9 +396,7 @@ end
 local H: { [string]: any } = {}
 H.cachedU0 = nil
 H.lastU0Scan = 0
-H.hookedU0 = nil
-H.origFnt = nil
-H.aimLookDir = nil
+H.lastCharSeen = nil
 H.cachedArenaCenter = nil
 H.cachedArenaRadius = 65
 H.cachedBoundaryParts = {}
@@ -170,6 +405,7 @@ H.lastArenaScan = 0
 H.lastBuffScan = 0
 H.cachedInsta = false
 H.cachedDouble = false
+H.stuckSince = 0
 H.zombieTrack = makeWeak()
 H.prevTracerPos = makeWeak()
 H.navParams = RaycastParams.new()
@@ -177,90 +413,16 @@ H.navParams.FilterType = Enum.RaycastFilterType.Exclude
 H.losParams = RaycastParams.new()
 H.losParams.FilterType = Enum.RaycastFilterType.Exclude
 
-function H.restoreAimHook()
-	if H.hookedU0 and H.origFnt then
-		pcall(function()
-			H.hookedU0.f_nt = H.origFnt
-		end)
-	end
-	H.hookedU0 = nil
-	H.origFnt = nil
-	H.aimLookDir = nil
-end
-
-function H.ensureAimHook(u0: any)
-	if not u0 or type(u0.f_nt) ~= "function" then
-		return
-	end
-	if H.hookedU0 == u0 and H.origFnt then
-		return
-	end
-	H.restoreAimHook()
-	local orig = u0.f_nt
-	H.hookedU0 = u0
-	H.origFnt = orig
-	u0.f_nt = function(a1: any)
-		local targetPos: Vector3? = st.currentAimPos
-		local active = st.visualAim
-			and st.autoFarm
-			and not st.destroyed
-			and targetPos ~= nil
-			and (os.clock() - st.aimUpdatedAt < 0.45)
-			and u0.deployed == true
-			and u0.downed ~= true
-			and u0.hrp
-			and u0.humanoid
-			and u0.humanoid.Sit == false
-		if not active or not targetPos then
-			H.aimLookDir = nil
-			orig(a1)
-			return
-		end
-
-		local srcPos = if u0.head then u0.head.Position else (u0.hrp.Position + Vector3.new(0, 1.5, 0))
-		local rawDelta = targetPos - srcPos
-		if rawDelta.Magnitude < 0.05 then
-			orig(a1)
-			return
-		end
-		local wantDir = rawDelta.Unit
-		local curDir: Vector3? = H.aimLookDir
-		if not curDir or curDir.Magnitude < 0.1 then
-			curDir = wantDir
-		else
-			curDir = curDir:Lerp(wantDir, 0.35).Unit
-		end
-		H.aimLookDir = curDir
-		local dir = curDir :: Vector3
-
-		if a1 == true then
-			u0.humanoid.AutoRotate = false
-			u0.hrp.CFrame = CFrame.new(u0.hrp.Position) * CFrame.Angles(0, math.atan2(dir.X, dir.Z) + math.pi, 0)
-			return
-		end
-
-		local v2 = 0
-		if u0.proned == true or u0.proning == true then
-			v2 = u0.f_angd(u0.hrp.CFrame.lookVector, u0.torso.CFrame.lookVector)
-			if v2 ~= v2 then
-				v2 = 0
-			end
-		end
-		u0.Motor6Ds.Neck = nil
-		local pitch = math.asin(math.clamp(dir.Y, -0.94, 0.94))
-		if u0.humanoid.RigType == Enum.HumanoidRigType.R15 then
-			u0.neck.Transform = CFrame.Angles(pitch + v2, 0, 0)
-		else
-			u0.neck.Transform = CFrame.Angles(-pitch + v2, 0, 0)
-		end
-		return
-	end
-end
-
 function H.getU0(forceScan: boolean?): any
 	local now = os.clock()
+	local char = lp.Character
+	if char and H.lastCharSeen ~= char then
+		H.lastCharSeen = char
+		H.cachedArenaCenter = nil
+		H.lastArenaScan = 0
+		forceScan = true
+	end
 	if not forceScan and H.cachedU0 and H.cachedU0.f ~= nil and (now - H.lastU0Scan < 2.0) then
-		H.ensureAimHook(H.cachedU0)
 		return H.cachedU0
 	end
 	if filtergc then
@@ -270,11 +432,41 @@ function H.getU0(forceScan: boolean?): any
 		end)
 		if ok and type(res) == "table" then
 			H.cachedU0 = res
-			H.ensureAimHook(res)
 			return res
 		end
 	end
 	return H.cachedU0
+end
+
+function H.clearStuckFlags(u0: any)
+	if not u0 or st.swappingSlot then
+		return
+	end
+	local now = os.clock()
+	if u0.ce_in_action == true or u0.changinggun == true or u0.throwing == true or u0.free == false then
+		if H.stuckSince == 0 then
+			H.stuckSince = now
+		elseif now - H.stuckSince >= 2.2 then
+			u0.ce_in_action = false
+			u0.changinggun = false
+			u0.throwing = false
+			u0.reloading = false
+			u0.bolting = false
+			u0.free = true
+			H.stuckSince = 0
+		end
+	else
+		H.stuckSince = 0
+	end
+end
+
+function H.getStats(): Folder?
+	local statsFolder = S.RS:FindFirstChild("Stats")
+	if not statsFolder then
+		return nil
+	end
+	local res = statsFolder:FindFirstChild(lp.Name)
+	return if res and res:IsA("Folder") then res else nil
 end
 
 function H.flatUnit(v: Vector3): Vector3
@@ -807,15 +999,31 @@ function H.pickProKiteDir(
 		then Vector3.new(-packDir.Z * orbitSign, 0, packDir.X * orbitSign)
 		else Vector3.zero
 
+	local backCorner = false
+	if packDir.Magnitude > 0.05 then
+		local backD = H.feelersMinDist(myPos, -packDir, 9.0, exc)
+		if backD < 7.5 then
+			backCorner = true
+		end
+	end
+
 	for _, cand in ipairs(DIRS_24) do
-		local clearD = H.feelersMinDist(myPos, cand, 8.5, exc)
+		local clearD = H.feelersMinDist(myPos, cand, 15.0, exc)
 		local nearFloor = H.navRaycast(myPos + cand * 4.0 + Vector3.new(0, 2.2, 0), Vector3.new(0, -18, 0), exc)
 
-		local score = math.min(clearD, 8.5) * 2.2
+		local score = math.min(clearD, 15.0) * 1.9
 		if clearD < 2.5 then
-			score -= 180
+			score -= 190
 		elseif clearD < 4.5 then
-			score -= (4.5 - clearD) * 16
+			score -= (4.5 - clearD) * 18
+		elseif clearD < 8.5 then
+			local leftProbe = H.navRaycast(myPos + Vector3.new(0, 1.1, 0), H.rotateY(cand, 40) * 9.5, exc)
+			local rightProbe = H.navRaycast(myPos + Vector3.new(0, 1.1, 0), H.rotateY(cand, -40) * 9.5, exc)
+			if leftProbe and rightProbe then
+				score -= 48
+			end
+		elseif clearD >= 13.5 then
+			score += 14
 		end
 
 		if not nearFloor then
@@ -823,11 +1031,13 @@ function H.pickProKiteDir(
 		end
 
 		if preferredDir.Magnitude > 0.05 then
-			score += cand:Dot(preferredDir) * (aggroMode and 26 or 22)
+			local pWeight = if backCorner then 14 else (aggroMode and 25 or 21)
+			score += cand:Dot(preferredDir) * pWeight
 		end
 
 		if st.proOrbit and orbitTangent.Magnitude > 0.05 and #threats > 0 then
-			score += cand:Dot(orbitTangent) * 9.5
+			local oWeight = if backCorner then 19.0 else 9.5
+			score += cand:Dot(orbitTangent) * oWeight
 		end
 
 		local futurePos = myPos + cand * stepLook
@@ -836,18 +1046,18 @@ function H.pickProKiteDir(
 			local dotNow = if toZ.Magnitude > 0.05 then cand:Dot(toZ) else 0
 			local predD = H.flatDist(futurePos, z.predPos)
 			local curD = z.dist
-			local dangerR = z.dodgeR
+			local dangerR = if backCorner then math.max(3.5, z.dodgeR - 2.5) else z.dodgeR
 			local bossMult = if z.isBoss then 1.4 else 1.0
 
 			if predD < dangerR then
-				local pen = (dangerR - predD) / dangerR
-				score -= (pen * pen * 155 + 35) * bossMult
+				local pen = (dangerR - predD) / math.max(dangerR, 1)
+				score -= (pen * pen * 145 + 32) * bossMult
 			elseif predD < dangerR + 5 then
-				score -= ((dangerR + 5 - predD) / 5) * 22 * bossMult
+				score -= ((dangerR + 5 - predD) / 5) * 20 * bossMult
 			end
 
 			if curD < dangerR + 2.5 and dotNow > 0.3 then
-				score -= dotNow * ((dangerR + 2.5 - curD) * 6.5) * bossMult
+				score -= dotNow * ((dangerR + 2.5 - curD) * 6.0) * bossMult
 			end
 		end
 
@@ -883,8 +1093,11 @@ local UI: { [string]: any } = {
 	window = nil,
 	progBar = nil,
 	statsText = nil,
+	questText = nil,
+	dropdowns = {},
 	lastStatusKey = "",
 	lastStatsKey = "",
+	lastQuestKey = "",
 }
 
 function UI.setStatus(pct: number, text: string)
@@ -915,6 +1128,21 @@ function UI.updateStats(titleTxt: string, bodyTxt: string)
 	pcall(function()
 		UI.statsText:SetTitle(titleTxt)
 		UI.statsText:Set(bodyTxt)
+	end)
+end
+
+function UI.updateQuestText(titleTxt: string, bodyTxt: string)
+	if st.destroyed or not UI.questText then
+		return
+	end
+	local key = titleTxt .. "|" .. bodyTxt
+	if key == UI.lastQuestKey then
+		return
+	end
+	UI.lastQuestKey = key
+	pcall(function()
+		UI.questText:SetTitle(titleTxt)
+		UI.questText:Set(bodyTxt)
 	end)
 end
 
@@ -1039,6 +1267,32 @@ end
 
 local NAV = {}
 
+function NAV.findNearestBrokenBarricade(myPos: Vector3): (Model?, Vector3?)
+	local map = S.WS:FindFirstChild("Map")
+	local barFolder = map and map:FindFirstChild("Barricades")
+	if not barFolder then
+		return nil, nil
+	end
+	local bestBar: Model? = nil
+	local bestPos: Vector3? = nil
+	local bestDist = math.huge
+	for _, b in ipairs(barFolder:GetChildren()) do
+		if b:IsA("Model") then
+			local hp = b:FindFirstChild("Health")
+			local pv = b:FindFirstChild("PositionValue")
+			if hp and hp:IsA("IntValue") and hp.Value < 100 and pv and pv:IsA("Vector3Value") then
+				local d = H.flatDist(pv.Value, myPos)
+				if d < 120 and d < bestDist then
+					bestDist = d
+					bestBar = b
+					bestPos = pv.Value
+				end
+			end
+		end
+	end
+	return bestBar, bestPos
+end
+
 function NAV.stop()
 	st.walkGen += 1
 	pcall(function()
@@ -1047,6 +1301,7 @@ function NAV.stop()
 	local hum = lp.Character and lp.Character:FindFirstChildOfClass("Humanoid")
 	if hum then
 		pcall(function()
+			hum.AutoRotate = true
 			hum:Move(Vector3.zero, false)
 		end)
 	end
@@ -1195,7 +1450,7 @@ function NAV.start()
 			nav.lastHazardAt = now
 			local arenaCenter, arenaRadius = H.scanArenaGeometry(myPos)
 			local instaOn, dblOn = H.getActiveBuffs(u0)
-			local aggroMode = instaOn or dblOn
+			local aggroMode = instaOn or dblOn or st.questMeleeMode
 
 			local dodgeVec = Vector3.zero
 			local closeCount = 0
@@ -1223,6 +1478,13 @@ function NAV.start()
 							local zVel = H.getSmoothedZombieVel(z, zHrp, now)
 							local zSpd = Vector3.new(zVel.X, 0, zVel.Z).Magnitude
 							local dodgeR, isBoss = H.getZombieDodgeRadius(z, zSpd, aggroMode)
+							if st.questMeleeMode and not isBoss then
+								local zn = z:FindFirstChild("ZombieName")
+								local zType = (zn and zn:IsA("StringValue") and zn.Value) or ""
+								if zType ~= "Boomer" then
+									dodgeR = 2.6
+								end
+							end
 							local predPos = zHrp.Position + Vector3.new(zVel.X, 0, zVel.Z) * 0.4
 							local predDist = H.flatDist(predPos, myPos)
 
@@ -1242,11 +1504,11 @@ function NAV.start()
 								if away.Magnitude < 0.1 then
 									away = H.flatUnit(arenaCenter - myPos)
 								end
-								local weight = ((dodgeR - effDist) / dodgeR) * (isBoss and 1.85 or 1.15)
+								local weight = ((dodgeR - effDist) / math.max(dodgeR, 1)) * (isBoss and 1.85 or 1.15)
 								local tangent = Vector3.new(-away.Z * nav.orbitSign, 0, away.X * nav.orbitSign)
 								dodgeVec += (away * 1.1 + tangent * 0.7) * weight
 								closeCount += 1
-								if d < 8.0 then
+								if d < 7.5 then
 									criticalClose = true
 								end
 								if isBoss then
@@ -1255,10 +1517,15 @@ function NAV.start()
 							end
 
 							local blockedUntil = nav.unreachable[z]
-							if (not blockedUntil or now >= blockedUntil) and (not nearestHunt or d < nearestHunt.dist) then
+							if
+								(not blockedUntil or now >= blockedUntil) and (not nearestHunt or d < nearestHunt.dist)
+							then
 								nearestHunt = { z = z, head = zHead, hrp = zHrp, dist = d }
 							end
-							if H.hasClearLOS(head.Position, zHead.Position, char) and (not nearestVis or d < nearestVis.dist) then
+							if
+								H.hasClearLOS(head.Position, zHead.Position, char)
+								and (not nearestVis or d < nearestVis.dist)
+							then
 								nearestVis = { z = z, head = zHead, hrp = zHrp, dist = d }
 							end
 						end
@@ -1298,13 +1565,41 @@ function NAV.start()
 				end
 			end
 
-			local effRange = if aggroMode then math.min(st.combatRange, 15) else st.combatRange
-			local minRange = math.max(10, effRange - 4)
-			local maxRange = effRange + 4
+			local brokenBar, barPos = nil, nil
+			if st.autoRepair then
+				brokenBar, barPos = NAV.findNearestBrokenBarricade(myPos)
+				if brokenBar and barPos and H.flatDist(barPos, myPos) <= 7.5 and (now - st.lastRepairAt >= 0.45) then
+					st.lastRepairAt = now
+					if u0.f_fe then
+						pcall(u0.f_fe, "Repair", brokenBar)
+					else
+						pcall(function()
+							REM.Ev:FireServer("Repair", brokenBar)
+						end)
+					end
+					st.barriersRepaired += 1
+				end
+			end
+
+			local meleeMax = 5.5
+			if st.questMeleeMode and u0._stats and u0._stats:FindFirstChild("Loadout") then
+				local mSlot = u0._stats.Loadout:FindFirstChild("Melee")
+				local rr = mSlot and mSlot:FindFirstChild("RaycastRange")
+				if rr and rr:IsA("ValueBase") then
+					meleeMax = math.max(3.5, (tonumber((rr :: any).Value) or 8) - 2.2)
+				end
+			end
+
+			local effRange = if st.questMeleeMode
+				then math.max(3.2, meleeMax - 1.0)
+				elseif aggroMode then math.min(st.combatRange, 15)
+				else st.combatRange
+			local minRange = if st.questMeleeMode then 2.2 else math.max(10, effRange - 4)
+			local maxRange = if st.questMeleeMode then meleeMax else (effRange + 4)
 
 			if now < nav.escapeUntil and nav.escapeDir.Magnitude > 0.1 then
 				nav.desiredDir = nav.escapeDir
-				st.walkStatus = "Corner Escape"
+				st.walkStatus = "Juking Out"
 			elseif inHazard and hazardEscape.Magnitude > 0.05 then
 				nav.desiredDir = H.pickProKiteDir(
 					myPos,
@@ -1321,6 +1616,11 @@ function NAV.start()
 				)
 				st.walkStatus = "Dodging AoE/Rocket"
 			elseif dodgeVec.Magnitude > 0.05 or closeCount > 0 then
+				local leftD = H.feelersMinDist(myPos, H.rotateY(H.flatUnit(dodgeVec), 75), 11.0, exc)
+				local rightD = H.feelersMinDist(myPos, H.rotateY(H.flatUnit(dodgeVec), -75), 11.0, exc)
+				if math.abs(leftD - rightD) > 2.5 then
+					nav.orbitSign = if leftD > rightD then 1 else -1
+				end
 				nav.desiredDir = H.pickProKiteDir(
 					myPos,
 					mySpeed,
@@ -1416,7 +1716,9 @@ function NAV.start()
 				st.walkStatus = string.format("Boss Orbit (%d st)", math.floor(bossDist))
 			elseif nearestVis then
 				if nearestVis.dist > maxRange then
-					local raw = followPathDir(myPos, nearestVis.hrp.Position, exc, nearestVis.z)
+					local raw = if st.questMeleeMode
+						then H.flatUnit(nearestVis.hrp.Position - myPos)
+						else followPathDir(myPos, nearestVis.hrp.Position, exc, nearestVis.z)
 					nav.desiredDir = H.pickProKiteDir(
 						myPos,
 						mySpeed,
@@ -1430,7 +1732,11 @@ function NAV.start()
 						exc,
 						aggroMode
 					)
-					st.walkStatus = string.format("Engaging (%d st)", math.floor(nearestVis.dist))
+					st.walkStatus = string.format(
+						"%s (%d st)",
+						st.questMeleeMode and "Melee Rush" or "Engaging",
+						math.floor(nearestVis.dist)
+					)
 				elseif nearestVis.dist < minRange then
 					nav.desiredDir = H.pickProKiteDir(
 						myPos,
@@ -1483,11 +1789,12 @@ function NAV.start()
 					aggroMode
 				)
 				st.walkStatus = string.format("Hunting (%d st)", math.floor(nearestHunt.dist))
+			elseif st.autoRepair and brokenBar and barPos then
+				nav.desiredDir = followPathDir(myPos, barPos, exc, nil)
+				st.walkStatus = "Repairing Barrier"
 			else
 				local pg = nav.patrolGoal
-				local needPatrol = (pg == nil)
-					or (H.flatDist(pg, myPos) < 6.5)
-					or (now - nav.lastPatrolAt > 4.5)
+				local needPatrol = (pg == nil) or (H.flatDist(pg, myPos) < 6.5) or (now - nav.lastPatrolAt > 4.5)
 				if needPatrol then
 					nav.lastPatrolAt = now
 					local picked: Vector3? = nil
@@ -1519,11 +1826,11 @@ function NAV.start()
 
 			if nav.desiredDir.Magnitude > 0.15 then
 				local prevPos = nav.lastPosCheck
-				if prevPos and (now - nav.lastCheckAt) >= 0.4 then
+				if prevPos and (now - nav.lastCheckAt) >= 0.35 then
 					local moved = H.flatDist(myPos, prevPos)
 					nav.lastPosCheck = myPos
 					nav.lastCheckAt = now
-					if moved < 1.2 then
+					if moved < 1.1 then
 						nav.orbitSign = -nav.orbitSign
 						nav.waypoints = {}
 						nav.patrolGoal = nil
@@ -1541,7 +1848,7 @@ function NAV.start()
 							exc,
 							aggroMode
 						)
-						nav.escapeUntil = now + 0.4
+						nav.escapeUntil = now + 0.42
 					end
 				elseif not prevPos then
 					nav.lastPosCheck = myPos
@@ -1562,6 +1869,7 @@ function NAV.start()
 		local u0 = H.getU0(false)
 		local char = lp.Character
 		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		local head = char and char:FindFirstChild("Head")
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
 		if
 			not u0
@@ -1574,6 +1882,32 @@ function NAV.start()
 			or rawget(_G, "armory") == true
 		then
 			return
+		end
+
+		if st.visualAim and st.aimPos and head and head:IsA("BasePart") then
+			local ap: Vector3 = st.aimPos
+			local flatLook = H.flatUnit(ap - hrp.Position)
+			if flatLook.Magnitude > 0.05 then
+				hum.AutoRotate = false
+				local targetYaw = CFrame.lookAt(hrp.Position, hrp.Position + flatLook)
+				hrp.CFrame = hrp.CFrame:Lerp(targetYaw, math.clamp(dt * 26, 0, 1))
+			end
+			local dirUnit = (ap - head.Position).Unit
+			local pitch = math.asin(math.clamp(dirUnit.Y, -0.88, 0.88))
+			if u0.ftweld and typeof(u0.ftweld.C0) == "CFrame" then
+				local basePos = u0.ftweld.C0.Position
+				u0.ftweld.C0 = CFrame.new(basePos) * CFrame.Angles(pitch, 0, 0)
+			end
+			if u0.neck and typeof(u0.neck.Transform) == "CFrame" then
+				u0.neck.Transform = CFrame.Angles(pitch * 0.65, 0, 0)
+			end
+		else
+			local mode3 = u0._stats
+				and u0._stats:FindFirstChild("Settings")
+				and u0._stats.Settings:FindFirstChild("Mode3PS")
+			if not mode3 or mode3.Value ~= "Following" then
+				hum.AutoRotate = true
+			end
 		end
 
 		if st.maxSpeed and not u0.proned and not u0.crouched and nav.desiredDir.Magnitude > 0.05 then
@@ -1594,7 +1928,8 @@ function NAV.start()
 		local myPos = hrp.Position
 		local now = os.clock()
 		local clearD, hitRes = H.feelersMinDist(myPos, nav.desiredDir, 4.5, exc)
-		local floorAhead = H.navRaycast(myPos + nav.desiredDir * 4.0 + Vector3.new(0, 2.0, 0), Vector3.new(0, -18, 0), exc)
+		local floorAhead =
+			H.navRaycast(myPos + nav.desiredDir * 4.0 + Vector3.new(0, 2.0, 0), Vector3.new(0, -18, 0), exc)
 		local moveDir = nav.desiredDir
 
 		if clearD >= 3.4 and floorAhead then
@@ -1611,7 +1946,8 @@ function NAV.start()
 					local slide = H.flatUnit(nav.desiredDir - n * nav.desiredDir:Dot(n))
 					if slide.Magnitude > 0.25 then
 						local sClear = H.feelersMinDist(myPos, slide, 3.8, exc)
-						local sFloor = H.navRaycast(myPos + slide * 3.8 + Vector3.new(0, 2.0, 0), Vector3.new(0, -18, 0), exc)
+						local sFloor =
+							H.navRaycast(myPos + slide * 3.8 + Vector3.new(0, 2.0, 0), Vector3.new(0, -18, 0), exc)
 						if sClear >= 2.8 and sFloor then
 							moveDir = slide
 							picked = true
@@ -1730,7 +2066,17 @@ function ECO.triggerArmoryRefill(u0: any): boolean
 			pcall(u0.f_fe, "Update Loadout", mala[1], mala[2], mala[3], mala[4], mala[5], u0.grenade, u0.perk, "Exit")
 		else
 			pcall(function()
-				REM.Ev:FireServer("Update Loadout", mala[1], mala[2], mala[3], mala[4], mala[5], u0.grenade, u0.perk, "Exit")
+				REM.Ev:FireServer(
+					"Update Loadout",
+					mala[1],
+					mala[2],
+					mala[3],
+					mala[4],
+					mala[5],
+					u0.grenade,
+					u0.perk,
+					"Exit"
+				)
 			end)
 		end
 		pcall(function()
@@ -1815,6 +2161,43 @@ function ECO.tryUpgradePrimary(u0: any, ignoreReserve: boolean?): boolean
 			pcall(u0.f_updtb)
 		end
 		return true
+	end
+	return false
+end
+
+function ECO.tryActivateTurret(u0: any): boolean
+	if not st.autoTurrets or not u0 or not u0.deployed or u0.downed == true or not u0._stats then
+		return false
+	end
+	local now = os.clock()
+	if now - st.lastTurretAt < 4.0 then
+		return false
+	end
+	local ptsObj = u0._stats:FindFirstChild("Points")
+	local pts = (ptsObj and ptsObj.Value) or 0
+	local reserve = st.autoAmmo and 1500 or 0
+	if pts < (1000 + reserve) then
+		return false
+	end
+	local map = S.WS:FindFirstChild("Map")
+	local turFolder = map and map:FindFirstChild("Turrets")
+	if not turFolder then
+		return false
+	end
+	for _, tr in ipairs(turFolder:GetChildren()) do
+		local act = tr:FindFirstChild("Activated")
+		if act and act:IsA("BoolValue") and act.Value == false then
+			st.lastTurretAt = now
+			if u0.f_fe then
+				pcall(u0.f_fe, "Construct", "Turret", tr)
+			else
+				pcall(function()
+					REM.Ev:FireServer("Construct", "Turret", tr)
+				end)
+			end
+			st.turretsActivated += 1
+			return true
+		end
 	end
 	return false
 end
@@ -1908,7 +2291,7 @@ function ECO.runAutoPerks()
 	st.perkGen += 1
 	local myGen = st.perkGen
 	task.spawn(function()
-		while (st.autoPerks or st.autoUpgrade) and not st.destroyed and st.perkGen == myGen do
+		while (st.autoPerks or st.autoUpgrade or st.autoTurrets) and not st.destroyed and st.perkGen == myGen do
 			local u0 = H.getU0(false)
 			if u0 and u0.deployed then
 				if st.autoPerks then
@@ -1916,6 +2299,9 @@ function ECO.runAutoPerks()
 				end
 				if st.autoUpgrade then
 					ECO.tryUpgradePrimary(u0, false)
+				end
+				if st.autoTurrets then
+					ECO.tryActivateTurret(u0)
 				end
 			end
 			task.wait(1.0)
@@ -2111,27 +2497,614 @@ function ECO.runPowerupCollector()
 	end)
 end
 
-local CMB = {}
+local BP: { [string]: any } = {
+	catalogBuilt = false,
+	weaponsModule = nil,
+	unlockedBySlot = {
+		Primary = {},
+		Secondary = {},
+		Tertiary = {},
+		Melee = {},
+		Grenade = {},
+		Perk = {},
+	},
+	slotOfItem = {},
+	classOfItem = {},
+	tierOfItem = {},
+	priceOfItem = {},
+	isGoldItem = {},
+}
 
-function CMB.replicateFire(u0: any, mod: any, now: number)
-	if u0.f_mf then
-		pcall(u0.f_mf)
+function BP.buildCatalog()
+	if BP.catalogBuilt then
+		return
 	end
-	if st.repSound and mod and mod.sound then
-		if u0.f_fe then
-			local vol = tonumber(mod.volume) or 0.5
-			local pitch = tonumber(mod.pitch) or 1
-			local weaponsGroup = S.Sound:FindFirstChild("Weapons")
-			pcall(u0.f_fe, "Create Sound", mod.sound, vol, pitch, true, weaponsGroup, 1000)
+	local wzMod = S.RS:FindFirstChild("ModuleScripts") and S.RS.ModuleScripts:FindFirstChild("Weapons Zombies")
+	if not wzMod then
+		return
+	end
+	local ok, wz = pcall(require, wzMod)
+	if not ok or type(wz) ~= "table" then
+		return
+	end
+	BP.weaponsModule = wz
+	local u0 = H.getU0(false)
+	local wc = u0 and u0.weaponclasses or {}
+
+	for tierIdx, tierTbl in ipairs(wz.Weapons or {}) do
+		local tNum = tierIdx
+		for _, w in ipairs(tierTbl.List or {}) do
+			if w.Class ~= "Tool" then
+				local slot = "Primary"
+				if wc[w.Name] and wc[w.Name].Type then
+					slot = wc[w.Name].Type
+				elseif
+					w.Class == "Pistol"
+					or w.Class == "Automatic Pistol"
+					or w.Class == "Hand Cannon"
+					or w.Class == "Derringer"
+					or w.Name == "Shorty"
+					or w.Name == "TAC-14"
+					or w.Name == "KS-23M"
+					or w.Name == "Double Barrel Shotgun"
+					or w.Name == "TP-82"
+				then
+					slot = "Secondary"
+				elseif w.Class == "Rkt. Launcher" or w.Class == "Grenade Launcher" or w.Class == "Support" then
+					slot = "Tertiary"
+				elseif w.Class == "Perk" then
+					slot = "Perk"
+				elseif w.Class == "Grenade" then
+					slot = "Grenade"
+				end
+				BP.slotOfItem[w.Name] = slot
+				BP.classOfItem[w.Name] = w.Class
+				BP.tierOfItem[w.Name] = (wc[w.Name] and wc[w.Name].Tier) or tNum
+				BP.priceOfItem[w.Name] = w.Price or 0
+				BP.isGoldItem[w.Name] = (w.Gold ~= nil and w.Gold > 0) or (tierTbl.Name == "Event Tier")
+			end
 		end
-		if now - st.lastSoundEmitAt >= 2.0 then
-			st.lastSoundEmitAt = now
+	end
+
+	for _, m in ipairs(wz.Melee or {}) do
+		BP.slotOfItem[m.Name] = "Melee"
+		BP.classOfItem[m.Name] = m.Class
+		BP.tierOfItem[m.Name] = 1
+		BP.priceOfItem[m.Name] = m.Price or 50000
+		BP.isGoldItem[m.Name] = false
+	end
+
+	BP.catalogBuilt = true
+end
+
+function BP.isOwned(statsFolder: Folder, itemName: string): boolean
+	if not itemName or itemName == "" then
+		return false
+	end
+	local owned = statsFolder:FindFirstChild("Owned")
+	return owned ~= nil and owned:FindFirstChild(itemName) ~= nil
+end
+
+function BP.refreshUnlockedLists(): { [string]: { string } }
+	BP.buildCatalog()
+	local statsFolder = H.getStats()
+	local out: { [string]: { string } } = {
+		Primary = {},
+		Secondary = {},
+		Tertiary = {},
+		Melee = {},
+		Grenade = {},
+		Perk = {},
+	}
+	if not statsFolder then
+		return out
+	end
+	local owned = statsFolder:FindFirstChild("Owned")
+	if owned then
+		for _, c in ipairs(owned:GetChildren()) do
+			local slot = BP.slotOfItem[c.Name]
+			if slot and out[slot] then
+				table.insert(out[slot], c.Name)
+			end
+		end
+	end
+	for _, list in pairs(out) do
+		table.sort(list, function(a, b)
+			local ta = BP.tierOfItem[a] or 0
+			local tb = BP.tierOfItem[b] or 0
+			if ta ~= tb then
+				return ta > tb
+			end
+			return a < b
+		end)
+	end
+	local ld = statsFolder:FindFirstChild("Loadout")
+	if ld then
+		for _, slotName in ipairs({ "Primary", "Secondary", "Tertiary", "Melee", "Grenade", "Perk" }) do
+			local sv = ld:FindFirstChild(slotName)
+			if sv and sv:IsA("StringValue") and sv.Value ~= "" then
+				if st.defaultLoadout[slotName] == "" then
+					st.defaultLoadout[slotName] = sv.Value
+				end
+				if not table.find(out[slotName], sv.Value) then
+					table.insert(out[slotName], sv.Value)
+				end
+			end
+		end
+	end
+	BP.unlockedBySlot = out
+	return out
+end
+
+function BP.getPrestigeDiscount(prestige: number): number
+	if prestige == 1 then
+		return 0.15
+	elseif prestige == 2 then
+		return 0.175
+	elseif prestige == 3 then
+		return 0.2
+	elseif prestige == 4 then
+		return 0.25
+	elseif prestige >= 5 then
+		return 0.3
+	end
+	return 0
+end
+
+function BP.tryAutoBuyGuns(u0: any): string?
+	BP.buildCatalog()
+	local statsFolder = H.getStats()
+	if not statsFolder or not BP.weaponsModule then
+		return nil
+	end
+	local now = os.clock()
+	if now - st.lastBuyAt < 1.5 then
+		return nil
+	end
+	local tierVal = statsFolder:FindFirstChild("TierUnlocked")
+	local moneyVal = statsFolder:FindFirstChild("Money")
+	local presVal = statsFolder:FindFirstChild("Prestige")
+	local tierUnlocked = (tierVal and tierVal:IsA("IntValue") and tierVal.Value) or 1
+	local money = (moneyVal and moneyVal:IsA("IntValue") and moneyVal.Value) or 0
+	local prestige = (presVal and presVal:IsA("IntValue") and presVal.Value) or 0
+	local disc = BP.getPrestigeDiscount(prestige)
+
+	local bestItem: any = nil
+	for tierIdx, tierTbl in ipairs(BP.weaponsModule.Weapons or {}) do
+		if tierIdx <= tierUnlocked and tierTbl.Name ~= "Event Tier" then
+			for _, w in ipairs(tierTbl.List or {}) do
+				if
+					w.Class ~= "Tool"
+					and not w.Gold
+					and w.Price
+					and w.Price > 0
+					and not BP.isOwned(statsFolder, w.Name)
+				then
+					local cost = math.floor(w.Price * (1 - disc))
+					if money >= cost then
+						if
+							not bestItem
+							or tierIdx < bestItem.tier
+							or (tierIdx == bestItem.tier and cost < bestItem.cost)
+						then
+							bestItem = { name = w.Name, cost = cost, tier = tierIdx, slot = BP.slotOfItem[w.Name] }
+						end
+					end
+				end
+			end
+		end
+	end
+
+	if not bestItem then
+		return nil
+	end
+	st.lastBuyAt = now
+	local curSlotGun: any = false
+	if bestItem.slot == "Primary" then
+		curSlotGun = (u0 and u0.mala and u0.mala[1]) or false
+	elseif bestItem.slot == "Secondary" then
+		curSlotGun = (u0 and u0.mala and u0.mala[2]) or false
+	end
+	local ok, res = pcall(function()
+		return REM.Fn:InvokeServer("Purchase", bestItem.name, bestItem.name, curSlotGun)
+	end)
+	if ok and res == true then
+		st.gunsBought += 1
+		BP.refreshUnlockedLists()
+		return bestItem.name
+	end
+	return nil
+end
+
+function BP.equipBestAttachmentsForGun(u0: any, statsFolder: Folder, slotIdx: number, gunName: string)
+	if not u0 or not gunName or gunName == "" then
+		return
+	end
+	local owned = statsFolder:FindFirstChild("Owned")
+	local gunFolder = owned and owned:FindFirstChild(gunName)
+	if not gunFolder then
+		return
+	end
+	local attFolder = gunFolder:FindFirstChild("Attachments")
+	local curFolder = gunFolder:FindFirstChild("CurrentAttachments")
+	if not attFolder or not curFolder then
+		return
+	end
+
+	local gClass = BP.classOfItem[gunName] or ""
+	local isSniper = (gClass == "Sniper Rifle")
+	local isTube = (TUBE_SHOTGUNS[gunName] == true)
+
+	local function pickBest(catList: { string }, curVal: string): string
+		for _, attName in ipairs(catList) do
+			if attFolder:FindFirstChild(attName) then
+				return attName
+			end
+		end
+		return curVal
+	end
+
+	local curOptic = (curFolder:FindFirstChild("Optic") and (curFolder:FindFirstChild("Optic") :: StringValue).Value)
+		or ""
+	local curGrip = (curFolder:FindFirstChild("Grip") and (curFolder:FindFirstChild("Grip") :: StringValue).Value) or ""
+	local curBarrel = (curFolder:FindFirstChild("Barrel") and (curFolder:FindFirstChild("Barrel") :: StringValue).Value)
+		or ""
+	local curSide = (curFolder:FindFirstChild("Side") and (curFolder:FindFirstChild("Side") :: StringValue).Value) or ""
+	local curCap = (
+		curFolder:FindFirstChild("Capacity") and (curFolder:FindFirstChild("Capacity") :: StringValue).Value
+	) or ""
+	local curAmmo = (
+		curFolder:FindFirstChild("Ammunition") and (curFolder:FindFirstChild("Ammunition") :: StringValue).Value
+	) or ""
+
+	local bestOptic = if slotIdx == 1
+		then pickBest(isSniper and ATT_PRIO.SniperOptic or ATT_PRIO.Optic, curOptic)
+		else curOptic
+	local bestGrip = if slotIdx == 1 then pickBest(ATT_PRIO.Grip, curGrip) else curGrip
+	local bestBarrel = pickBest(ATT_PRIO.Barrel, curBarrel)
+	local bestSide = pickBest(ATT_PRIO.Side, curSide)
+	local bestAmmo = pickBest(ATT_PRIO.Ammunition, curAmmo)
+	local bestCap = pickBest(isTube and ATT_PRIO.TubeCapacity or ATT_PRIO.Capacity, curCap)
+
+	if
+		bestOptic == curOptic
+		and bestGrip == curGrip
+		and bestBarrel == curBarrel
+		and bestSide == curSide
+		and bestAmmo == curAmmo
+		and bestCap == curCap
+	then
+		return
+	end
+
+	local newTbl = {
+		Optic = bestOptic,
+		Grip = bestGrip,
+		Barrel = bestBarrel,
+		Side = bestSide,
+		Capacity = bestCap,
+		Ammunition = bestAmmo,
+	}
+	if u0.attachments and u0.attachments[slotIdx] then
+		u0.attachments[slotIdx] = newTbl
+	end
+	if u0.f_fe then
+		pcall(u0.f_fe, "Update attachments", gunName, newTbl)
+	else
+		pcall(function()
+			REM.Ev:FireServer("Update attachments", gunName, newTbl)
+		end)
+	end
+end
+
+function BP.applyLoadoutChange(u0: any, desired: { [string]: string }): boolean
+	local statsFolder = H.getStats()
+	if not u0 or not statsFolder then
+		return false
+	end
+	local ld = statsFolder:FindFirstChild("Loadout")
+	if not ld then
+		return false
+	end
+
+	local curP = (ld:FindFirstChild("Primary") :: StringValue?) and (ld:FindFirstChild("Primary") :: StringValue).Value
+		or u0.mala[1]
+	local curS = (ld:FindFirstChild("Secondary") :: StringValue?)
+			and (ld:FindFirstChild("Secondary") :: StringValue).Value
+		or u0.mala[2]
+	local curT = (ld:FindFirstChild("Tertiary") :: StringValue?)
+			and (ld:FindFirstChild("Tertiary") :: StringValue).Value
+		or u0.mala[3]
+	local curM = (ld:FindFirstChild("Melee") :: StringValue?) and (ld:FindFirstChild("Melee") :: StringValue).Value
+		or u0.mala[4]
+	local curG = (ld:FindFirstChild("Grenade") :: StringValue?) and (ld:FindFirstChild("Grenade") :: StringValue).Value
+		or u0.grenade
+	local curK = (ld:FindFirstChild("Perk") :: StringValue?) and (ld:FindFirstChild("Perk") :: StringValue).Value
+		or u0.perk
+
+	local newP = if desired.Primary
+			and desired.Primary ~= ""
+			and BP.isOwned(statsFolder, desired.Primary)
+		then desired.Primary
+		else curP
+	local newS = if desired.Secondary
+			and desired.Secondary ~= ""
+			and BP.isOwned(statsFolder, desired.Secondary)
+		then desired.Secondary
+		else curS
+	local newT = if desired.Tertiary
+			and desired.Tertiary ~= ""
+			and BP.isOwned(statsFolder, desired.Tertiary)
+		then desired.Tertiary
+		else curT
+	local newM = if desired.Melee
+			and desired.Melee ~= ""
+			and BP.isOwned(statsFolder, desired.Melee)
+		then desired.Melee
+		else curM
+	local newG = if desired.Grenade
+			and desired.Grenade ~= ""
+			and BP.isOwned(statsFolder, desired.Grenade)
+		then desired.Grenade
+		else curG
+	local newK = if desired.Perk
+			and desired.Perk ~= ""
+			and BP.isOwned(statsFolder, desired.Perk)
+		then desired.Perk
+		else curK
+
+	if newP == curP and newS == curS and newT == curT and newM == curM and newG == curG and newK == curK then
+		if st.autoEquipBestAtt then
+			BP.equipBestAttachmentsForGun(u0, statsFolder, 1, newP)
+			BP.equipBestAttachmentsForGun(u0, statsFolder, 2, newS)
+		end
+		return true
+	end
+
+	if st.autoEquipBestAtt then
+		BP.equipBestAttachmentsForGun(u0, statsFolder, 1, newP)
+		BP.equipBestAttachmentsForGun(u0, statsFolder, 2, newS)
+	end
+
+	if not u0.deployed then
+		u0.mala = { newP, newS, newT, newM, u0.mala and u0.mala[5] or "" }
+		u0.grenade = newG
+		u0.perk = newK
+		if u0.f_updld then
+			pcall(u0.f_updld, newP, newS, newT, newM, u0.mala[5], newK)
+		end
+		if u0.f_wg then
+			pcall(u0.f_wg, newP, true)
+		end
+		return true
+	end
+
+	local ptsObj = statsFolder:FindFirstChild("Points")
+	local pts = (ptsObj and ptsObj:IsA("IntValue") and ptsObj.Value) or 0
+	if pts < 1500 or u0.downed == true then
+		return false
+	end
+
+	local ok, entered = pcall(function()
+		return REM.Fn:InvokeServer("Armory", "Enter")
+	end)
+	if not ok or entered ~= true then
+		return false
+	end
+
+	u0.mala = { newP, newS, newT, newM, u0.mala and u0.mala[5] or "" }
+	u0.grenade = newG
+	u0.perk = newK
+	if u0.f_fe then
+		pcall(u0.f_fe, "Update Loadout", newP, newS, newT, newM, u0.mala[5], newG, newK, "Exit")
+	else
+		pcall(function()
+			REM.Ev:FireServer("Update Loadout", newP, newS, newT, newM, u0.mala[5], newG, newK, "Exit")
+		end)
+	end
+	pcall(function()
+		REM.Fn:InvokeServer("Armory", "Exit")
+	end)
+	if u0.f_updld then
+		pcall(u0.f_updld, newP, newS, newT, newM, u0.mala[5], newK)
+	end
+	if u0.f_updtb then
+		pcall(u0.f_updtb)
+	end
+	if u0.f_cg then
+		pcall(u0.f_cg, u0.gunnaseo, u0.gunnaseo)
+	end
+	if u0.f_fe then
+		pcall(u0.f_fe, "updategunandarms")
+	end
+	return true
+end
+
+function BP.getIncompleteMissions(statsFolder: Folder): { { name: string, prog: number, target: number, src: string } }
+	local out = {}
+	local missions = statsFolder:FindFirstChild("Missions")
+	if not missions then
+		return out
+	end
+	local order = if st.questPriority == "Season First" then { "Season", "Daily" } else { "Daily", "Season" }
+	for _, catName in ipairs(order) do
+		local f = missions:FindFirstChild(catName)
+		if f then
+			for _, m in ipairs(f:GetChildren()) do
+				local p = m:FindFirstChild("Progress")
+				local t = m:FindFirstChild("Target")
+				if p and p:IsA("IntValue") and t and t:IsA("IntValue") and p.Value < t.Value then
+					table.insert(out, { name = m.Name, prog = p.Value, target = t.Value, src = catName })
+				end
+			end
+		end
+	end
+	return out
+end
+
+function BP.findBestUnlockedForQuest(statsFolder: Folder, questName: string): (string?, number)
+	local list = QUEST_TIERS[questName]
+	if not list then
+		return nil, 1
+	end
+	for _, gunName in ipairs(list) do
+		if BP.isOwned(statsFolder, gunName) then
+			local sl = BP.slotOfItem[gunName]
+			local slotIdx = if sl == "Secondary" then 2 elseif sl == "Tertiary" then 3 else 1
+			return gunName, slotIdx
+		end
+	end
+	return nil, 1
+end
+
+function BP.stepBattlePass()
+	BP.buildCatalog()
+	local statsFolder = H.getStats()
+	local u0 = H.getU0(false)
+	if not statsFolder or not u0 then
+		return
+	end
+
+	if st.autoBuyGuns then
+		local bought = BP.tryAutoBuyGuns(u0)
+		if bought and UI.window then
 			pcall(function()
-				REM.Ev:FireServer("Sound Emitted", "Character", "Weapon")
+				UI.window:Notify({ title = "Progression", content = "Bought " .. bought, duration = 2.5 })
 			end)
 		end
 	end
+
+	if st.autoEquipBestAtt and u0.mala then
+		if u0.mala[1] then
+			BP.equipBestAttachmentsForGun(u0, statsFolder, 1, u0.mala[1])
+		end
+		if u0.mala[2] then
+			BP.equipBestAttachmentsForGun(u0, statsFolder, 2, u0.mala[2])
+		end
+	end
+
+	if not st.autoQuestMode then
+		st.preferredCombatSlot = 1
+		st.questMeleeMode = false
+		st.questExplosiveMode = false
+		st.questSoulSphereMode = false
+		st.activeQuestLabel = "Manual / Default"
+		UI.updateQuestText("Quest Mode: OFF", "Using Default Loadout")
+		return
+	end
+
+	local inc = BP.getIncompleteMissions(statsFolder)
+	local chosenQuest: any = nil
+	local chosenGun: string? = nil
+	local chosenSlot = 1
+	local meleeQuest: any = nil
+	local soulQuest: any = nil
+
+	if st.questPriority == "Guns First" then
+		for _, q in ipairs(inc) do
+			if QUEST_TIERS[q.name] then
+				local g, s = BP.findBestUnlockedForQuest(statsFolder, q.name)
+				if g then
+					chosenQuest = q
+					chosenGun = g
+					chosenSlot = s
+					break
+				end
+			elseif q.name == "Melee" and not meleeQuest then
+				meleeQuest = q
+			elseif q.name == "Soul Sphere" and not soulQuest then
+				soulQuest = q
+			end
+		end
+	else
+		for _, q in ipairs(inc) do
+			if QUEST_TIERS[q.name] then
+				local g, s = BP.findBestUnlockedForQuest(statsFolder, q.name)
+				if g then
+					chosenQuest = q
+					chosenGun = g
+					chosenSlot = s
+					break
+				end
+			elseif q.name == "Melee" then
+				meleeQuest = q
+				break
+			elseif q.name == "Soul Sphere" and not soulQuest then
+				soulQuest = q
+			end
+		end
+	end
+
+	if chosenQuest and chosenGun then
+		st.questMeleeMode = false
+		st.questSoulSphereMode = false
+		st.questExplosiveMode = (chosenQuest.name == "Explosive")
+		st.preferredCombatSlot = chosenSlot
+
+		local desired = table.clone(st.defaultLoadout)
+		if chosenSlot == 1 then
+			desired.Primary = chosenGun
+		elseif chosenSlot == 2 then
+			desired.Secondary = chosenGun
+		elseif chosenSlot == 3 then
+			desired.Tertiary = chosenGun
+		end
+		BP.applyLoadoutChange(u0, desired)
+
+		local lbl = string.format("%s (%s %d/%d)", chosenQuest.name, chosenGun, chosenQuest.prog, chosenQuest.target)
+		st.activeQuestLabel = lbl
+		UI.updateQuestText(
+			"Active Quest: " .. chosenQuest.name,
+			string.format("%s · %d / %d (%s)", chosenGun, chosenQuest.prog, chosenQuest.target, chosenQuest.src)
+		)
+	elseif meleeQuest then
+		st.questMeleeMode = true
+		st.questExplosiveMode = false
+		st.questSoulSphereMode = false
+		st.preferredCombatSlot = 4
+		BP.applyLoadoutChange(u0, st.defaultLoadout)
+		local mName = (u0.mala and u0.mala[4]) or "Melee"
+		local lbl = string.format("Melee (%s %d/%d)", mName, meleeQuest.prog, meleeQuest.target)
+		st.activeQuestLabel = lbl
+		UI.updateQuestText(
+			"Active Quest: Melee",
+			string.format("%s · %d / %d (%s)", mName, meleeQuest.prog, meleeQuest.target, meleeQuest.src)
+		)
+	elseif soulQuest then
+		st.questMeleeMode = false
+		st.questExplosiveMode = false
+		st.questSoulSphereMode = true
+		st.preferredCombatSlot = 1
+		BP.applyLoadoutChange(u0, st.defaultLoadout)
+		local lbl = string.format("Soul Sphere (%d/%d)", soulQuest.prog, soulQuest.target)
+		st.activeQuestLabel = lbl
+		UI.updateQuestText(
+			"Active Quest: Soul Sphere",
+			string.format("%d / %d (%s)", soulQuest.prog, soulQuest.target, soulQuest.src)
+		)
+	else
+		st.questMeleeMode = false
+		st.questExplosiveMode = false
+		st.questSoulSphereMode = false
+		st.preferredCombatSlot = 1
+		BP.applyLoadoutChange(u0, st.defaultLoadout)
+		st.activeQuestLabel = "All Complete · Default"
+		UI.updateQuestText("All Missions Complete", "Restored Default Loadout")
+	end
 end
+
+function BP.startLoop()
+	st.bpGen += 1
+	local myGen = st.bpGen
+	task.spawn(function()
+		while not st.destroyed and st.bpGen == myGen do
+			pcall(BP.stepBattlePass)
+			task.wait(2.5)
+		end
+	end)
+end
+
+local CMB = {}
 
 function CMB.pickHitPart(z: Model, fromPos: Vector3, char: Model): (BasePart?, boolean)
 	local headPart = z:FindFirstChild("Head")
@@ -2152,50 +3125,54 @@ function CMB.pickHitPart(z: Model, fromPos: Vector3, char: Model): (BasePart?, b
 	return nil, false
 end
 
-function CMB.findRpgTarget(char: Model, headPos: Vector3, myPos: Vector3, bossPos: Vector3?): (Vector3?, Vector3?, number)
-	local zFolder = S.WS:FindFirstChild("Zombies")
-	if not zFolder then
+function CMB.computeBallisticAim(headPos: Vector3, targetPos: Vector3, targetVel: Vector3, weaponName: string): Vector3
+	local stats = LAUNCHER_STATS[weaponName] or { speed = 160, gravity = 196.2, radius = 16 }
+	local dist = (targetPos - headPos).Magnitude
+	local t = math.clamp(dist / math.max(stats.speed, 60), 0.02, 1.2)
+	local leadPos = targetPos + Vector3.new(targetVel.X, 0, targetVel.Z) * (t * 0.72)
+	local dropComp = 0.5 * stats.gravity * (t * t) * 0.42
+	return leadPos + Vector3.new(0, dropComp, 0)
+end
+
+function CMB.findRpgCluster(targets: { any }, myPos: Vector3, bossPos: Vector3?): (Vector3?, Vector3?, number)
+	local minNeed = if st.questExplosiveMode then 2 else 3
+	if #targets < minNeed and not (bossPos and #targets >= 2) then
 		return nil, nil, 0
 	end
-	local aliveParts: { { pos: Vector3, vel: Vector3 } } = {}
-	for _, z in ipairs(zFolder:GetChildren()) do
-		if z:IsA("Model") then
-			local hum = z:FindFirstChildOfClass("Humanoid")
-			local body = z:FindFirstChild("HumanoidRootPart") or z:FindFirstChild("UpperTorso") or z:FindFirstChild("Head")
-			if hum and hum.Health > 0 and body and body:IsA("BasePart") then
-				table.insert(aliveParts, { pos = body.Position, vel = body.AssemblyLinearVelocity })
-			end
-		end
-	end
-	if #aliveParts < 2 then
-		return nil, nil, 0
-	end
-	local bestPos: Vector3? = nil
+	local bestCenter: Vector3? = nil
 	local bestVel = Vector3.zero
 	local bestScore = 0
-	for i, anchor in ipairs(aliveParts) do
-		local distToMe = (anchor.pos - headPos).Magnitude
-		if distToMe >= 14 and distToMe <= 220 and H.hasClearLOS(headPos, anchor.pos, char) then
-			local cnt = 0
-			for _, other in ipairs(aliveParts) do
-				if (other.pos - anchor.pos).Magnitude <= 21 then
-					cnt += 1
+	for i, a in ipairs(targets) do
+		if not a.isBoss then
+			local zCnt = 0
+			local sum = Vector3.zero
+			local velSum = Vector3.zero
+			for _, b in ipairs(targets) do
+				if not b.isBoss and (b.part.Position - a.part.Position).Magnitude <= 21 then
+					zCnt += 1
+					local hrpB = b.model:FindFirstChild("HumanoidRootPart")
+					local posB = if hrpB and hrpB:IsA("BasePart") then hrpB.Position else b.part.Position
+					sum += posB
+					velSum += b.part.AssemblyLinearVelocity
 				end
 			end
-			local bossBonus = if bossPos and (bossPos - anchor.pos).Magnitude <= 22 then 2 else 0
-			local total = cnt + bossBonus
-			if total > bestScore then
-				bestScore = total
-				bestPos = anchor.pos
-				bestVel = anchor.vel
+			local bossBonus = if bossPos and (bossPos - a.part.Position).Magnitude <= 21 then 2 else 0
+			local totalScore = zCnt + bossBonus
+			if totalScore > bestScore and zCnt > 0 then
+				local ctr = sum / zCnt
+				if H.flatDist(ctr, myPos) >= 13 then
+					bestScore = totalScore
+					bestCenter = ctr
+					bestVel = velSum / zCnt
+				end
 			end
 		end
-		if i >= 24 then
+		if i > 14 then
 			break
 		end
 	end
-	if bestScore >= 3 and bestPos then
-		return bestPos, bestVel, bestScore
+	if bestScore >= minNeed then
+		return bestCenter, bestVel, bestScore
 	end
 	return nil, nil, 0
 end
@@ -2207,29 +3184,125 @@ function CMB.switchSlot(u0: any, slotIdx: number): boolean
 	if u0.gunnaseo == slotIdx and u0.ce_in_action ~= true then
 		return true
 	end
-	local waitCe = os.clock() + 0.9
-	while (u0.ce_in_action == true or u0.changinggun == true or u0.free == false) and os.clock() < waitCe do
+	local waitCe = os.clock() + 0.85
+	while (u0.ce_in_action == true or u0.changinggun == true) and os.clock() < waitCe do
 		S.Run.Heartbeat:Wait()
 	end
 	if u0.ce_in_action == true then
 		return false
 	end
+	u0.reloading = false
+	u0.bolting = false
+	u0.throwing = false
+	u0.free = true
 	task.spawn(function()
 		pcall(u0.f_ce, slotIdx)
 	end)
-	local deadline = os.clock() + 1.1
+	local deadline = os.clock() + 1.15
 	while (u0.gunnaseo ~= slotIdx or u0.ce_in_action == true) and os.clock() < deadline do
 		S.Run.Heartbeat:Wait()
+	end
+	if u0.gunnaseo == slotIdx and u0.f_fe then
+		pcall(u0.f_fe, "updategunandarms")
 	end
 	return u0.gunnaseo == slotIdx and u0.ce_in_action ~= true
 end
 
-function CMB.scanTargets(char: Model, headPos: Vector3, myPos: Vector3, aimLook: Vector3)
+function CMB.tryAutoGrenade(u0: any, char: Model, headPos: Vector3, myPos: Vector3, targets: { any }, bossTarget: any)
+	if not st.autoGrenade or not u0 or not u0.ammo or not u0.ammo.G then
+		return
+	end
+	if u0.ammo.G.Value <= 0 then
+		return
+	end
+	local now = os.clock()
+	if now - st.lastGrenadeAt < 4.0 then
+		return
+	end
+	local gName = u0.grenade
+	if not gName or gName == "" or gName == "Flashbang" then
+		return
+	end
+	local gStat = u0.gmodule and u0.gmodule.Stats and u0.gmodule.Stats[gName]
+	if not gStat or (tonumber(gStat.Damage) or 0) <= 0 then
+		return
+	end
+
+	local throwPos: Vector3? = nil
+	local throwVel = Vector3.zero
+	local rad = tonumber(gStat.Radius) or 20
+	local minCluster = if st.questExplosiveMode then 2 else 3
+	local bestCnt = 0
+	for i, a in ipairs(targets) do
+		if not a.isBoss and H.flatDist(a.part.Position, myPos) <= 44 then
+			local cnt = 0
+			local sum = Vector3.zero
+			local vSum = Vector3.zero
+			for _, b in ipairs(targets) do
+				if not b.isBoss and (b.part.Position - a.part.Position).Magnitude <= rad then
+					cnt += 1
+					local hrpB = b.model:FindFirstChild("HumanoidRootPart")
+					sum += (if hrpB and hrpB:IsA("BasePart") then hrpB.Position else b.part.Position)
+					vSum += b.part.AssemblyLinearVelocity
+				end
+			end
+			if cnt >= minCluster and cnt > bestCnt then
+				local c = sum / cnt
+				if H.flatDist(c, myPos) >= 11 then
+					bestCnt = cnt
+					throwPos = c
+					throwVel = vSum / cnt
+				end
+			end
+		end
+		if i > 12 then
+			break
+		end
+	end
+
+	if not throwPos and bossTarget and H.flatDist(bossTarget.part.Position, myPos) <= 46 then
+		throwPos = bossTarget.part.Position
+		throwVel = bossTarget.part.AssemblyLinearVelocity
+	end
+	if not throwPos then
+		return
+	end
+
+	st.lastGrenadeAt = now
+	if gStat.Adhesive or gStat.Impact then
+		pcall(function()
+			REM.EvF:FireServer({
+				ModelType = "Character",
+				PlayerName = lp.Name,
+				WeaponName = gName,
+				Model = char,
+				SourcePart = u0.head,
+				SourcePos = headPos,
+				TargetPos = throwPos,
+			})
+		end)
+		VIS.spawnBulletLine(headPos, throwPos, Color3.fromRGB(255, 165, 45))
+	else
+		local lead = throwPos + Vector3.new(throwVel.X, 0, throwVel.Z) * 1.15
+		local dist = (lead - headPos).Magnitude
+		local aimUp = lead + Vector3.new(0, dist * 0.14, 0)
+		local dir = (aimUp - headPos).Unit
+		if u0.f_fe then
+			pcall(u0.f_fe, "Grenade", dir)
+		else
+			pcall(function()
+				REM.Ev:FireServer("Grenade", dir)
+			end)
+		end
+		VIS.spawnBulletLine(headPos, lead, Color3.fromRGB(255, 165, 45))
+	end
+end
+
+function CMB.scanTargets(char: Model, headPos: Vector3, myPos: Vector3, refDir: Vector3)
 	local zFolder = S.WS:FindFirstChild("Zombies")
 	local visibleTargets: { any } = {}
 	local blockedCount = 0
 	local bossModel, bossAlive = H.getBossModel()
-	local byModel: { [Model]: any } = {}
 
 	if zFolder then
 		for _, z in ipairs(zFolder:GetChildren()) do
@@ -2238,17 +3311,19 @@ function CMB.scanTargets(char: Model, headPos: Vector3, myPos: Vector3, aimLook:
 				if zHum and zHum.Health > 0 then
 					local hitPart, hasHeadLOS = CMB.pickHitPart(z, headPos, char)
 					if hitPart then
-						local delta = hitPart.Position - headPos
-						local d = delta.Magnitude
-						local unitDir = if d > 0.05 then (delta / d) else aimLook
-						local angleDeg = math.deg(math.acos(math.clamp(aimLook:Dot(unitDir), -1, 1)))
+						local d = (hitPart.Position - myPos).Magnitude
+						local flatTo = H.flatUnit(hitPart.Position - myPos)
+						local dotVal = if refDir.Magnitude > 0.05 and flatTo.Magnitude > 0.05
+							then math.clamp(refDir:Dot(flatTo), -1, 1)
+							else 1
+						local angleDeg = math.deg(math.acos(dotVal))
 						local toMe = H.flatUnit(myPos - hitPart.Position)
 						local vel = hitPart.AssemblyLinearVelocity
 						local approach = if toMe.Magnitude > 0.05
 							then math.max(0, H.flatUnit(vel):Dot(toMe) * vel.Magnitude)
 							else 0
 						local chasingBonus = if d < 32 then math.min(approach * 0.7, 18) else 0
-						local nearBonus = if d < 14 then 42 elseif d < 24 then 18 else 0
+						local urgentClose = if d < 16 then (16 - d) * 3.5 else 0
 						local zn = z:FindFirstChild("ZombieName")
 						local zType = (zn and zn:IsA("StringValue") and zn.Value) or ""
 						local specBonus = SPECIAL_BONUS[zType] or 0
@@ -2263,16 +3338,21 @@ function CMB.scanTargets(char: Model, headPos: Vector3, myPos: Vector3, aimLook:
 							end
 						end
 						local headBonus = if hasHeadLOS then 12 else 0
-						local bossPeel = if bossAlive and d > 22 and zType ~= "Boomer" and zType ~= "Parasite" then 500 else 0
-						local score = (angleDeg * 1.15)
-							+ (d * 0.45)
+						local bossPeel = if bossAlive
+								and d > 24
+								and zType ~= "Boomer"
+								and zType ~= "Parasite"
+							then 500
+							else 0
+						local score = (angleDeg * 0.8)
+							+ (d * 0.5)
 							- chasingBonus
-							- nearBonus
+							- urgentClose
 							- specBonus
 							- lowHpBonus
 							- headBonus
 							+ bossPeel
-						local entry = {
+						table.insert(visibleTargets, {
 							model = z,
 							modelName = z.Name,
 							part = hitPart,
@@ -2281,9 +3361,7 @@ function CMB.scanTargets(char: Model, headPos: Vector3, myPos: Vector3, aimLook:
 							score = score,
 							isBoss = false,
 							hasHeadLOS = hasHeadLOS,
-						}
-						table.insert(visibleTargets, entry)
-						byModel[z] = entry
+						})
 					else
 						blockedCount += 1
 					end
@@ -2305,12 +3383,11 @@ function CMB.scanTargets(char: Model, headPos: Vector3, myPos: Vector3, aimLook:
 					part = bPart,
 					hum = bHum,
 					dist = bd,
-					score = 100 + bd * 0.3,
+					score = 120 + bd * 0.4,
 					isBoss = true,
 					hasHeadLOS = bHeadLOS,
 				}
 				table.insert(visibleTargets, bossTarget)
-				byModel[bossModel] = bossTarget
 			else
 				blockedCount += 1
 			end
@@ -2321,7 +3398,7 @@ function CMB.scanTargets(char: Model, headPos: Vector3, myPos: Vector3, aimLook:
 		return a.score < b.score
 	end)
 
-	return visibleTargets, #visibleTargets + blockedCount, bossTarget, byModel
+	return visibleTargets, #visibleTargets + blockedCount, bossTarget
 end
 
 function CMB.start()
@@ -2332,14 +3409,13 @@ function CMB.start()
 		local lastSwapAt = 0
 		local lastScanAt = 0
 		local cachedTargets: { any } = {}
-		local cachedByModel: { [Model]: any } = {}
 		local cachedTotalAlive = 0
 		local cachedBossTarget: any = nil
-		local lockedModel: Model? = nil
-		local lockLostAt = 0
+		local lockedTarget: any = nil
 
 		while st.autoFarm and not st.destroyed and st.gen == myGen do
 			local u0 = H.getU0(false)
+			H.clearStuckFlags(u0)
 			local char = lp.Character
 			local head = char and char:FindFirstChild("Head")
 			local hrp = char and char:FindFirstChild("HumanoidRootPart")
@@ -2355,8 +3431,8 @@ function CMB.start()
 				or not hum
 				or hum.Health <= 0
 			then
-				st.currentAimPos = nil
-				lockedModel = nil
+				st.aimPos = nil
+				lockedTarget = nil
 				UI.setStatus(0, "Menu / Dead · Auto-Join Ready")
 				task.wait(0.2)
 				continue
@@ -2371,12 +3447,13 @@ function CMB.start()
 			end
 
 			local mod = u0.module or {}
-			local isRocket = (mod.Rocket == true)
 			local gunName = (u0.mala and u0.gunnaseo and u0.mala[u0.gunnaseo]) or "Weapon"
-			local rpm = tonumber(mod.rpm) or (isRocket and 10 or 450)
+			local isRocket = (mod.Rocket == true) or (ROCKET_WEAPONS[gunName] == true)
+			local isMeleeSlot = (u0.gunnaseo == 4)
+			local rpm = tonumber(mod.rpm) or (isMeleeSlot and 220 or (isRocket and 120 or 450))
 			local minInterval = math.max((60 / math.max(rpm, 1)) + st.extraDelay, 0.008)
 
-			if st.instantReload then
+			if st.instantReload and not isMeleeSlot then
 				ECO.tryInstantReload(u0, false)
 			end
 
@@ -2384,22 +3461,53 @@ function CMB.start()
 			local pSlot = ld and ld:FindFirstChild("Primary")
 			local sSlot = ld and ld:FindFirstChild("Secondary")
 			local tSlot = ld and ld:FindFirstChild("Tertiary")
+			local mSlot = ld and ld:FindFirstChild("Melee")
 			local magVal = (u0.ammo and u0.ammo.Mag and u0.ammo.Mag.Value) or 1
 			local storedVal = (u0.ammo and u0.ammo.Stored and u0.ammo.Stored.Value) or 0
+			local desiredBaseSlot = if st.questMeleeMode and not cachedBossTarget
+				then 4
+				elseif st.preferredCombatSlot == 3 and not cachedBossTarget then 3
+				elseif st.preferredCombatSlot == 2 then 2
+				else 1
 
-			if
-				not st.swappingRpg
-				and u0.gunnaseo ~= 1
-				and pSlot
-				and ((pSlot.Ammo_Loaded and pSlot.Ammo_Loaded.Value > 0) or (pSlot.Ammo_Stored and pSlot.Ammo_Stored.Value > 0))
-				and os.clock() - lastSwapAt > 0.8
-			then
-				lastSwapAt = os.clock()
-				CMB.switchSlot(u0, 1)
-				continue
+			if desiredBaseSlot == 3 and tSlot then
+				local tHasAmmo = (tSlot.Ammo_Loaded and tSlot.Ammo_Loaded.Value > 0)
+					or (tSlot.Ammo_Stored and tSlot.Ammo_Stored.Value > 0)
+				if not tHasAmmo then
+					if st.autoAmmo and ECO.triggerArmoryRefill(u0) then
+						ECO.tryInstantReload(u0, true)
+						task.wait(0.05)
+					else
+						desiredBaseSlot = 1
+					end
+				end
+			elseif desiredBaseSlot == 2 and sSlot then
+				local sHasAmmo = (sSlot.Ammo_Loaded and sSlot.Ammo_Loaded.Value > 0)
+					or (sSlot.Ammo_Stored and sSlot.Ammo_Stored.Value > 0)
+				if not sHasAmmo then
+					if st.autoAmmo and ECO.triggerArmoryRefill(u0) then
+						ECO.tryInstantReload(u0, true)
+						task.wait(0.05)
+					else
+						desiredBaseSlot = 1
+					end
+				end
 			end
 
-			if magVal <= 0 then
+			if not st.swappingSlot and u0.gunnaseo ~= desiredBaseSlot and os.clock() - lastSwapAt > 0.6 then
+				local canDesired = true
+				if desiredBaseSlot == 1 and pSlot then
+					canDesired = (pSlot.Ammo_Loaded and pSlot.Ammo_Loaded.Value > 0)
+						or (pSlot.Ammo_Stored and pSlot.Ammo_Stored.Value > 0)
+				end
+				if canDesired then
+					lastSwapAt = os.clock()
+					CMB.switchSlot(u0, desiredBaseSlot)
+					continue
+				end
+			end
+
+			if not isMeleeSlot and magVal <= 0 then
 				if storedVal > 0 then
 					ECO.tryInstantReload(u0, true)
 					S.Run.Heartbeat:Wait()
@@ -2410,16 +3518,19 @@ function CMB.start()
 					task.wait(0.05)
 					continue
 				elseif
-					u0.gunnaseo == 1
+					u0.gunnaseo ~= 2
 					and sSlot
 					and ((sSlot.Ammo_Loaded and sSlot.Ammo_Loaded.Value > 0) or (sSlot.Ammo_Stored and sSlot.Ammo_Stored.Value > 0))
-					and os.clock() - lastSwapAt > 0.8
+					and os.clock() - lastSwapAt > 0.75
 				then
 					lastSwapAt = os.clock()
 					CMB.switchSlot(u0, 2)
 					continue
+				elseif u0.gunnaseo ~= 4 then
+					lastSwapAt = os.clock()
+					CMB.switchSlot(u0, 4)
+					continue
 				else
-					st.currentAimPos = nil
 					UI.setStatus(0, tostring(gunName) .. " out of ammo")
 					task.wait(0.15)
 					continue
@@ -2428,22 +3539,20 @@ function CMB.start()
 
 			local now = os.clock()
 			local myPos = hrp.Position
-			local cam = S.WS.CurrentCamera
-			local aimLook = if cam then cam.CFrame.LookVector else hrp.CFrame.LookVector
 			local instaOn, dblOn = H.getActiveBuffs(u0)
+			local refDir = H.flatUnit(hrp.CFrame.LookVector)
 			local needRescan = (now - lastScanAt >= 0.04)
-				or (lockedModel ~= nil and (not lockedModel.Parent or not cachedByModel[lockedModel] or cachedByModel[lockedModel].hum.Health <= 0))
+				or (lockedTarget ~= nil and (not lockedTarget.model.Parent or lockedTarget.hum.Health <= 0))
 
 			if needRescan then
 				lastScanAt = now
-				cachedTargets, cachedTotalAlive, cachedBossTarget, cachedByModel =
-					CMB.scanTargets(char, head.Position, myPos, aimLook)
+				cachedTargets, cachedTotalAlive, cachedBossTarget = CMB.scanTargets(char, head.Position, myPos, refDir)
 			end
 
 			if cachedTotalAlive == 0 then
 				st.waveMax = 0
-				st.currentAimPos = nil
-				lockedModel = nil
+				st.aimPos = nil
+				lockedTarget = nil
 				if
 					st.autoAmmo
 					and pSlot
@@ -2464,41 +3573,90 @@ function CMB.start()
 				st.waveMax = cachedTotalAlive
 			end
 
-			local muzzlePos = (u0.t and u0.t:FindFirstChild("Barrel") and u0.t.Barrel.Position) or head.Position
 			local tertName = (u0.mala and u0.mala[3]) or (tSlot and tSlot.Value) or ""
+			local isTertSupport = SUPPORT_WEAPONS[tertName] == true
+			local isTertRocket = ROCKET_WEAPONS[tertName] == true
+
+			if
+				st.autoSupport
+				and isTertSupport
+				and not st.swappingSlot
+				and tSlot
+				and ((tSlot.Ammo_Loaded and tSlot.Ammo_Loaded.Value > 0) or (tSlot.Ammo_Stored and tSlot.Ammo_Stored.Value > 0))
+				and (now - st.lastSupportAt >= 12.0)
+			then
+				local needMed = (tertName == "Medical Box") and (hum.Health <= hum.MaxHealth * 0.65)
+				local needAmmoBox = (tertName == "Ammo Box")
+					and pSlot
+					and pSlot.Ammo_Stored
+					and pSlot.Net_Loaded
+					and (pSlot.Ammo_Stored.Value <= pSlot.Net_Loaded.Value * 2)
+				if needMed or needAmmoBox then
+					local prevSlot = tonumber(u0.gunnaseo) or 1
+					st.swappingSlot = true
+					st.lastSupportAt = now
+					pcall(function()
+						if CMB.switchSlot(u0, 3) then
+							ECO.tryInstantReload(u0, true)
+							task.wait(0.12)
+							pcall(function()
+								REM.Ev:FireServer("Drop Box")
+							end)
+							task.wait(0.12)
+							CMB.switchSlot(u0, prevSlot)
+						end
+					end)
+					st.swappingSlot = false
+					lastSwapAt = os.clock()
+					continue
+				end
+			end
 
 			if
 				st.autoRpg
-				and not st.swappingRpg
+				and isTertRocket
+				and not st.questExplosiveMode
+				and not st.questMeleeMode
+				and desiredBaseSlot ~= 3
+				and not st.swappingSlot
 				and not instaOn
-				and ROCKET_WEAPONS[tertName] == true
 				and tSlot
 				and ((tSlot.Ammo_Loaded and tSlot.Ammo_Loaded.Value > 0) or (tSlot.Ammo_Stored and tSlot.Ammo_Stored.Value > 0))
 				and (now - st.lastRpgAt >= 5.0)
 			then
 				local bossPos: Vector3? = if cachedBossTarget then cachedBossTarget.part.Position else nil
-				local rpgPos, rpgVel, rpgCnt = CMB.findRpgTarget(char, head.Position, myPos, bossPos)
-				if rpgPos and rpgCnt >= 3 then
+				local ctr, ctrVel, cnt = CMB.findRpgCluster(cachedTargets, myPos, bossPos)
+				if ctr and cnt >= 3 then
 					local prevSlot = tonumber(u0.gunnaseo) or 1
-					st.swappingRpg = true
+					st.swappingSlot = true
 					pcall(function()
 						if CMB.switchSlot(u0, 3) then
-							local rMod = u0.module or {}
-							if u0.ammo and u0.ammo.Mag and u0.ammo.Mag.Value <= 0 and u0.ammo.Stored and u0.ammo.Stored.Value > 0 then
+							if
+								u0.ammo
+								and u0.ammo.Mag
+								and u0.ammo.Mag.Value <= 0
+								and u0.ammo.Stored
+								and u0.ammo.Stored.Value > 0
+							then
 								ECO.tryInstantReload(u0, true)
-								local rDead = os.clock() + 0.55
-								while u0.ammo.Mag.Value <= 0 and os.clock() < rDead do
+								local rWait = os.clock() + 0.35
+								while u0.ammo.Mag.Value <= 0 and os.clock() < rWait do
 									S.Run.Heartbeat:Wait()
 								end
 							end
-							local freshPos, freshVel = CMB.findRpgTarget(char, head.Position, hrp.Position, bossPos)
-							local firePos = freshPos or rpgPos
-							local fireVel = freshVel or rpgVel or Vector3.zero
-							if rMod.Rocket == true and u0.ammo and u0.ammo.Mag and u0.ammo.Mag.Value > 0 and firePos then
-								st.currentAimPos = firePos
-								st.aimUpdatedAt = os.clock()
+							local canFire = (u0.ammo and u0.ammo.Mag and u0.ammo.Mag.Value > 0)
+								or (tSlot.Ammo_Loaded and tSlot.Ammo_Loaded.Value > 0)
+							if canFire then
+								local fireAim = CMB.computeBallisticAim(
+									head.Position,
+									ctr :: Vector3,
+									ctrVel or Vector3.zero,
+									tertName
+								)
 								st.lastRpgAt = os.clock()
-								S.Run.Heartbeat:Wait()
+								st.aimPos = fireAim
+								local muzzle = (u0.t and u0.t:FindFirstChild("Barrel") and u0.t.Barrel.Position)
+									or head.Position
 								REM.EvF:FireServer({
 									ModelType = "Character",
 									PlayerName = lp.Name,
@@ -2506,92 +3664,119 @@ function CMB.start()
 									Model = char,
 									SourcePart = head,
 									SourcePos = head.Position,
-									TargetPos = firePos,
+									TargetPos = fireAim,
 									SourceVelocity = Vector3.new(),
-									TargetVelocity = fireVel,
+									TargetVelocity = Vector3.new(),
 								})
-								u0.ammo.Mag.Value = 0
-								CMB.replicateFire(u0, rMod, os.clock())
-								VIS.spawnBulletLine(muzzlePos, firePos, Color3.fromRGB(255, 115, 45))
-								task.wait(0.16)
-								if u0.ammo.Stored and u0.ammo.Stored.Value > 0 then
-									ECO.tryInstantReload(u0, true)
-									task.wait(0.06)
-								end
+								VIS.spawnBulletLine(muzzle, fireAim, Color3.fromRGB(255, 115, 45))
+								task.wait(0.08)
 							end
 							CMB.switchSlot(u0, prevSlot)
 						end
 					end)
-					st.swappingRpg = false
+					st.swappingSlot = false
 					lastSwapAt = os.clock()
 					lastScanAt = 0
 					continue
 				end
 			end
 
-			local chosenTgt: any = nil
-			if st.stickyAim and lockedModel then
-				local lm = lockedModel
-				local lHum = lm:FindFirstChildOfClass("Humanoid")
-				if lm.Parent and lHum and lHum.Health > 0 then
-					local entry = cachedByModel[lm]
-					if entry then
-						if entry.isBoss and cachedTargets[1] and not cachedTargets[1].isBoss and cachedTargets[1].dist <= 18 then
-							chosenTgt = cachedTargets[1]
-							lockedModel = chosenTgt.model
-						else
-							chosenTgt = entry
-							lockLostAt = 0
-						end
-					else
-						if lockLostAt == 0 then
-							lockLostAt = now
-						end
-						if now - lockLostAt > 0.12 then
-							lockedModel = nil
+			CMB.tryAutoGrenade(u0, char, head.Position, myPos, cachedTargets, cachedBossTarget)
+
+			local primaryTgt: any = nil
+			if
+				st.stickyTarget
+				and lockedTarget
+				and lockedTarget.model
+				and lockedTarget.model.Parent
+				and lockedTarget.hum
+				and lockedTarget.hum.Health > 0
+			then
+				local lPart, lHead = CMB.pickHitPart(lockedTarget.model, head.Position, char)
+				if lPart then
+					local lDist = (lPart.Position - myPos).Magnitude
+					local urgentMob = nil
+					if lockedTarget.isBoss then
+						for _, cand in ipairs(cachedTargets) do
+							if not cand.isBoss and cand.dist <= 18 and cand.part.Parent and cand.hum.Health > 0 then
+								urgentMob = cand
+								break
+							end
 						end
 					end
-				else
-					lockedModel = nil
-					lockLostAt = 0
+					if urgentMob then
+						primaryTgt = urgentMob
+					else
+						lockedTarget.part = lPart
+						lockedTarget.hasHeadLOS = lHead
+						lockedTarget.dist = lDist
+						primaryTgt = lockedTarget
+					end
 				end
 			end
 
-			if not chosenTgt and #cachedTargets > 0 then
+			if not primaryTgt and #cachedTargets > 0 then
 				for _, cand in ipairs(cachedTargets) do
 					if cand.part.Parent and cand.hum.Health > 0 then
-						chosenTgt = cand
-						lockedModel = cand.model
-						lockLostAt = 0
+						primaryTgt = cand
 						break
 					end
 				end
 			end
 
-			if chosenTgt then
-				st.currentAimPos = chosenTgt.part.Position
-				st.aimUpdatedAt = now
-			else
-				st.currentAimPos = nil
+			lockedTarget = primaryTgt
+			st.aimPos = if primaryTgt and primaryTgt.part then primaryTgt.part.Position else nil
+
+			local meleeRange = 8.0
+			if isMeleeSlot and mSlot and mSlot:FindFirstChild("RaycastRange") then
+				local rr = mSlot:FindFirstChild("RaycastRange")
+				if rr and rr:IsA("ValueBase") then
+					meleeRange = tonumber((rr :: any).Value) or 8.0
+				end
 			end
 
-			if chosenTgt and (now - lastShotAt >= minInterval) then
+			if primaryTgt and (now - lastShotAt >= minInterval) then
 				if now - lastShotAt > minInterval * 1.5 then
 					lastShotAt = now - minInterval
 				end
-				local shotsThisFrame = math.min(3, math.floor((now - lastShotAt) / minInterval))
+				local shotsThisFrame = if isMeleeSlot or isRocket
+					then 1
+					else math.min(3, math.floor((now - lastShotAt) / minInterval))
+				local muzzlePos = (u0.t and u0.t:FindFirstChild("Barrel") and u0.t.Barrel.Position) or head.Position
 
 				for _ = 1, shotsThisFrame do
-					if not chosenTgt.part.Parent or chosenTgt.hum.Health <= 0 then
-						lockedModel = nil
+					if not primaryTgt.part.Parent or primaryTgt.hum.Health <= 0 then
+						lockedTarget = nil
 						lastScanAt = 0
 						break
 					end
-
 					lastShotAt += minInterval
-					local hitPartName = if chosenTgt.hasHeadLOS then "Head" else chosenTgt.part.Name
+					local hitPartName = if primaryTgt.hasHeadLOS then "Head" else primaryTgt.part.Name
 
-					if isRocket then
+					if isMeleeSlot then
+						if primaryTgt.dist <= (meleeRange - 0.25) then
+							pcall(function()
+								REM.Ev:FireServer(
+									u0.f,
+									head.Position,
+									{ { primaryTgt.modelName, hitPartName, CFrame.new() } },
+									tick()
+								)
+							end)
+						end
+						break
+					elseif isRocket then
+						local zHrp = primaryTgt.model:FindFirstChild("HumanoidRootPart")
+						local aimBase = if zHrp and zHrp:IsA("BasePart")
+							then zHrp.Position
+							else primaryTgt.part.Position
+						local fireAim = CMB.computeBallisticAim(
+							head.Position,
+							aimBase,
+							primaryTgt.part.AssemblyLinearVelocity,
+							gunName
+						)
+						st.aimPos = fireAim
 						pcall(function()
 							REM.EvF:FireServer({
 								ModelType = "Character",
@@ -2600,13 +3785,12 @@ function CMB.start()
 								Model = char,
 								SourcePart = head,
 								SourcePos = head.Position,
-								TargetPos = chosenTgt.part.Position,
+								TargetPos = fireAim,
 								SourceVelocity = Vector3.new(),
-								TargetVelocity = chosenTgt.part.AssemblyLinearVelocity,
+								TargetVelocity = Vector3.new(),
 							})
 						end)
-						CMB.replicateFire(u0, mod, now)
-						VIS.spawnBulletLine(muzzlePos, chosenTgt.part.Position, Color3.fromRGB(255, 120, 45))
+						VIS.spawnBulletLine(muzzlePos, fireAim, Color3.fromRGB(255, 120, 45))
 						break
 					else
 						local shootKey = u0.f
@@ -2614,30 +3798,41 @@ function CMB.start()
 							local pellets = math.max(1, tonumber(mod.pellets) or 1)
 							local hits = {}
 							for _ = 1, pellets do
-								table.insert(hits, { chosenTgt.modelName, hitPartName, CFrame.new() })
+								table.insert(hits, { primaryTgt.modelName, hitPartName, CFrame.new() })
 							end
 							pcall(function()
 								REM.Ev:FireServer(shootKey, head.Position, hits, tick())
 							end)
-							CMB.replicateFire(u0, mod, now)
+							if u0.f_fb and mod.tracer then
+								pcall(
+									u0.f_fb,
+									primaryTgt.part.Position,
+									BrickColor.new(mod.tracer),
+									muzzlePos,
+									primaryTgt.dist
+								)
+							end
+							if u0.f_mf then
+								pcall(u0.f_mf)
+							end
 							VIS.spawnBulletLine(
 								muzzlePos,
-								chosenTgt.part.Position,
-								chosenTgt.isBoss and Color3.fromRGB(220, 90, 255)
+								primaryTgt.part.Position,
+								primaryTgt.isBoss and Color3.fromRGB(220, 90, 255)
 									or (instaOn and Color3.fromRGB(255, 65, 65) or Color3.fromRGB(255, 225, 80))
 							)
 						end
 					end
 				end
 
-				if st.instantReload and u0.ammo and u0.ammo.Mag and u0.ammo.Mag.Value <= 1 then
+				if st.instantReload and not isMeleeSlot and u0.ammo and u0.ammo.Mag and u0.ammo.Mag.Value <= 1 then
 					ECO.tryInstantReload(u0, true)
 				end
 			end
 
 			local cleared = math.max(0, st.waveMax - cachedTotalAlive)
 			local pct = st.waveMax > 0 and (cleared / st.waveMax) * 100 or 15
-			local tag = st.autoWalk and st.walkStatus or (cachedBossTarget and "Boss + Mob Fire" or "Angle Lock Fire")
+			local tag = st.autoWalk and st.walkStatus or (cachedBossTarget and "Boss + Mob Fire" or "Sticky Fire")
 			local buffTag = if instaOn and dblOn
 				then " · INSTA+2X"
 				elseif instaOn then " · INSTA-KILL"
@@ -2650,10 +3845,151 @@ function CMB.start()
 
 			S.Run.Heartbeat:Wait()
 		end
-		st.currentAimPos = nil
+		st.aimPos = nil
 		if st.gen == myGen and not st.destroyed and not st.autoWalk then
 			UI.setStatus(0, "Idle")
 		end
+	end)
+end
+
+local WH = {}
+
+function WH.getReqFn(): any
+	local g: any = (getgenv and getgenv()) or _G
+	local synTbl = rawget(g, "syn")
+	local httpTbl = rawget(g, "http")
+	return rawget(g, "request")
+		or rawget(g, "http_request")
+		or (type(synTbl) == "table" and synTbl.request)
+		or (type(httpTbl) == "table" and httpTbl.request)
+end
+
+function WH.sendReport(manual: boolean?): boolean
+	local url = tostring(st.webhookUrl or "")
+	if url == "" or not string.find(url, "https://", 1, true) then
+		return false
+	end
+	local reqFn = WH.getReqFn()
+	if not reqFn then
+		return false
+	end
+
+	local statsFolder = H.getStats()
+	local ls = lp:FindFirstChild("leaderstats")
+	local killsVal = (ls and ls:FindFirstChild("Kills")) or (statsFolder and statsFolder:FindFirstChild("Kills"))
+	local curKills = if killsVal and killsVal:IsA("ValueBase") then tonumber((killsVal :: any).Value) or 0 else 0
+	local moneyVal = statsFolder and statsFolder:FindFirstChild("Money")
+	local curMoney = if moneyVal and moneyVal:IsA("IntValue") then moneyVal.Value else 0
+	local expVal = statsFolder and statsFolder:FindFirstChild("Experience")
+	local curExp = if expVal and expVal:IsA("IntValue") then expVal.Value else 0
+
+	if not st.startKills then
+		st.startKills = curKills
+	end
+	if not st.startMoney then
+		st.startMoney = curMoney
+	end
+	if not st.startExp then
+		st.startExp = curExp
+	end
+
+	local elapsedSec = math.max(os.clock() - st.sessionStart, 1)
+	local elapsedMin = elapsedSec / 60
+	local hrs = math.floor(elapsedSec / 3600)
+	local mins = math.floor((elapsedSec % 3600) / 60)
+	local secs = math.floor(elapsedSec % 60)
+	local uptimeStr = string.format("%02d:%02d:%02d", hrs, mins, secs)
+
+	local dKills = math.max(0, curKills - st.startKills)
+	local dMoney = math.max(0, curMoney - st.startMoney)
+	local dExp = math.max(0, curExp - st.startExp)
+	local kpm = dKills / elapsedMin
+	local kph = kpm * 60
+	local mph = (dMoney / elapsedMin) * 60
+	local xph = (dExp / elapsedMin) * 60
+
+	local mm = S.RS:FindFirstChild("Matchmaking")
+	local roundVal = mm and mm:FindFirstChild("Round")
+	local roundNum = if roundVal and roundVal:IsA("IntValue") then roundVal.Value else 0
+	local bossVal = mm and mm:FindFirstChild("Boss")
+	local bossOn = bossVal and bossVal:IsA("BoolValue") and bossVal.Value
+
+	local payload = {
+		username = "Zombie Uprising Hub",
+		embeds = {
+			{
+				title = if manual then "ZU Hub · Manual Rate Snapshot" else "ZU Hub · Overnight Farm Report",
+				color = if bossOn then 10181046 else 3066993,
+				fields = {
+					{ name = "Player", value = lp.Name, inline = true },
+					{
+						name = "Wave / Round",
+						value = tostring(roundNum) .. (bossOn and " (BOSS)" or ""),
+						inline = true,
+					},
+					{ name = "Uptime", value = uptimeStr, inline = true },
+					{
+						name = "Kills Gained",
+						value = string.format("%d (%.1f/m · %.0f/hr)", dKills, kpm, kph),
+						inline = true,
+					},
+					{ name = "Cash Gained", value = string.format("$%d ($%.0f/hr)", dMoney, mph), inline = true },
+					{ name = "XP Gained", value = string.format("%d (%.0f/hr)", dExp, xph), inline = true },
+					{ name = "Active Quest", value = tostring(st.activeQuestLabel), inline = false },
+					{
+						name = "Utilities",
+						value = string.format(
+							"Drops: %d | Refills: %d | Barriers: %d | Turrets: %d | Guns: %d",
+							st.powerupsCollected,
+							st.ammoRefills,
+							st.barriersRepaired,
+							st.turretsActivated,
+							st.gunsBought
+						),
+						inline = false,
+					},
+				},
+			},
+		},
+	}
+
+	local ok = pcall(function()
+		reqFn({
+			Url = url,
+			Method = "POST",
+			Headers = { ["Content-Type"] = "application/json" },
+			Body = S.Http:JSONEncode(payload),
+		})
+	end)
+	return ok
+end
+
+function WH.startLoop()
+	st.whGen += 1
+	local myGen = st.whGen
+	task.spawn(function()
+		while st.webhookEnabled and not st.destroyed and st.whGen == myGen do
+			WH.sendReport(false)
+			task.wait(math.max(30, tonumber(st.webhookInterval) or 120))
+		end
+	end)
+end
+
+local function setupAntiAfk()
+	if st.afkConn then
+		pcall(function()
+			st.afkConn:Disconnect()
+		end)
+		st.afkConn = nil
+	end
+	st.afkConn = lp.Idled:Connect(function()
+		if not st.antiAfk or st.destroyed then
+			return
+		end
+		pcall(function()
+			S.VU:CaptureController()
+			S.VU:ClickButton2(Vector2.new())
+		end)
 	end)
 end
 
@@ -2671,22 +4007,33 @@ local function destroyHub()
 	st.autoAmmo = false
 	st.autoPerks = false
 	st.autoUpgrade = false
+	st.autoTurrets = false
 	st.autoRpg = false
+	st.autoSupport = false
+	st.autoGrenade = false
 	st.autoSelfRevive = false
 	st.autoReviveTeam = false
-	st.visualAim = false
-	st.repSound = false
+	st.autoBuyGuns = false
+	st.autoQuestMode = false
+	st.webhookEnabled = false
+	st.antiAfk = false
 	st.bulletLines = false
 	st.esp = false
 	st.teamEsp = false
-	st.currentAimPos = nil
 	st.gen += 1
 	st.puGen += 1
 	st.rlGen += 1
 	st.revGen += 1
 	st.perkGen += 1
 	st.joinGen += 1
-	H.restoreAimHook()
+	st.bpGen += 1
+	st.whGen += 1
+	if st.afkConn then
+		pcall(function()
+			st.afkConn:Disconnect()
+		end)
+		st.afkConn = nil
+	end
 	NAV.stop()
 	VIS.clearESP()
 	if UI.window then
@@ -2698,9 +4045,10 @@ end
 st.destroy = destroyHub
 
 function UI.build()
+	local unlocked = BP.refreshUnlockedLists()
 	local win = Rayfield:CreateWindow({
-		name = "Zombie Uprising Hub · Pro AI",
-		subtitle = "Boss Hybrid AI & Smooth Roamer",
+		name = "Zombie Uprising Hub · Overnight AI",
+		subtitle = "Sticky Aim, Quests, Auto-Loadout & Rates",
 		toggleKeybind = Enum.KeyCode.K,
 		configuration = {
 			autoSave = false,
@@ -2722,9 +4070,9 @@ function UI.build()
 		text = "WS: 0 | Z: 0 | Pts: 0 | Drops: 0",
 	})
 
-	combatTab:CreateSection({ name = "Auto Kill & Weapons" })
+	combatTab:CreateSection({ name = "Aim & Weapons" })
 	combatTab:CreateToggle({
-		name = "Auto Kill (Boss + Zombies)",
+		name = "Auto Kill (Boss + Sticky Angle Lock)",
 		value = st.autoFarm,
 		flag = "AutoFarm",
 		callback = function(v)
@@ -2732,21 +4080,12 @@ function UI.build()
 			if v then
 				CMB.start()
 			else
-				st.currentAimPos = nil
 				st.gen += 1
 			end
 		end,
 	})
 	combatTab:CreateToggle({
-		name = "Sticky Angle Target Lock",
-		value = st.stickyAim,
-		flag = "StickyAim",
-		callback = function(v)
-			st.stickyAim = v
-		end,
-	})
-	combatTab:CreateToggle({
-		name = "Visual Character & Gun Aim",
+		name = "Visual Character Aim (Server Sync)",
 		value = st.visualAim,
 		flag = "VisualAim",
 		callback = function(v)
@@ -2754,19 +4093,35 @@ function UI.build()
 		end,
 	})
 	combatTab:CreateToggle({
-		name = "Replicate Gun Sounds to Others",
-		value = st.repSound,
-		flag = "RepSound",
+		name = "Sticky Target Lock (Finish Each Zombie)",
+		value = st.stickyTarget,
+		flag = "StickyTarget",
 		callback = function(v)
-			st.repSound = v
+			st.stickyTarget = v
 		end,
 	})
 	combatTab:CreateToggle({
-		name = "Auto RPG Clusters",
+		name = "Auto Tertiary Clusters (Launchers)",
 		value = st.autoRpg,
 		flag = "AutoRPG",
 		callback = function(v)
 			st.autoRpg = v
+		end,
+	})
+	combatTab:CreateToggle({
+		name = "Auto Tertiary Support (Med/Ammo Box)",
+		value = st.autoSupport,
+		flag = "AutoSupport",
+		callback = function(v)
+			st.autoSupport = v
+		end,
+	})
+	combatTab:CreateToggle({
+		name = "Auto Grenade Clusters & Boss",
+		value = st.autoGrenade,
+		flag = "AutoGrenade",
+		callback = function(v)
+			st.autoGrenade = v
 		end,
 	})
 	combatTab:CreateToggle({
@@ -2803,7 +4158,7 @@ function UI.build()
 	})
 
 	local moveTab = win:CreateTab({ name = "Movement" })
-	moveTab:CreateSection({ name = "Smart Roaming & Dodge" })
+	moveTab:CreateSection({ name = "Smart Roaming & Juke" })
 	moveTab:CreateToggle({
 		name = "Auto Roam, Hunt & AoE Dodge",
 		value = st.autoWalk,
@@ -2818,7 +4173,7 @@ function UI.build()
 		end,
 	})
 	moveTab:CreateToggle({
-		name = "Pro Train & Orbit Strafe",
+		name = "Pro Train, Orbit & Corner Juke",
 		value = st.proOrbit,
 		flag = "ProOrbit",
 		callback = function(v)
@@ -2839,6 +4194,14 @@ function UI.build()
 		flag = "MaxSpeed",
 		callback = function(v)
 			st.maxSpeed = v
+		end,
+	})
+	moveTab:CreateToggle({
+		name = "Auto Repair Barricades",
+		value = st.autoRepair,
+		flag = "AutoRepair",
+		callback = function(v)
+			st.autoRepair = v
 		end,
 	})
 	moveTab:CreateSlider({
@@ -2889,6 +4252,100 @@ function UI.build()
 		end,
 	})
 
+	local questTab = win:CreateTab({ name = "Quests & Loadout" })
+	questTab:CreateSection({ name = "Battle Pass & Progression" })
+	UI.questText = questTab:CreateText({
+		name = "Quest Mode: ON",
+		text = "Scanning incomplete missions...",
+	})
+	questTab:CreateToggle({
+		name = "Auto Battle Pass & Daily Quest Mode",
+		value = st.autoQuestMode,
+		flag = "AutoQuestMode",
+		callback = function(v)
+			st.autoQuestMode = v
+			task.spawn(BP.stepBattlePass)
+		end,
+	})
+	questTab:CreateDropdown({
+		name = "Quest Priority Order",
+		options = { "Daily First", "Season First", "Guns First" },
+		value = st.questPriority,
+		flag = "QuestPriority",
+		callback = function(selected)
+			local val = if type(selected) == "table" then selected[1] else selected
+			st.questPriority = val or "Daily First"
+			task.spawn(BP.stepBattlePass)
+		end,
+	})
+	questTab:CreateToggle({
+		name = "Auto Buy Guns (Unlocked Tiers)",
+		value = st.autoBuyGuns,
+		flag = "AutoBuyGuns",
+		callback = function(v)
+			st.autoBuyGuns = v
+		end,
+	})
+	questTab:CreateToggle({
+		name = "Auto Equip Best Unlocked Attachments",
+		value = st.autoEquipBestAtt,
+		flag = "AutoEquipBestAtt",
+		callback = function(v)
+			st.autoEquipBestAtt = v
+		end,
+	})
+
+	questTab:CreateSection({ name = "Default Loadout (Unlocked Only)" })
+	for _, slotName in ipairs({ "Primary", "Secondary", "Tertiary", "Melee", "Grenade", "Perk" }) do
+		local opts = unlocked[slotName] or {}
+		local curVal = st.defaultLoadout[slotName]
+		if (not curVal or curVal == "") and #opts > 0 then
+			curVal = opts[1]
+			st.defaultLoadout[slotName] = curVal
+		end
+		UI.dropdowns[slotName] = questTab:CreateDropdown({
+			name = "Default " .. slotName,
+			options = opts,
+			value = curVal,
+			flag = "Default_" .. slotName,
+			callback = function(selected)
+				local val = if type(selected) == "table" then selected[1] else selected
+				if type(val) == "string" and val ~= "" then
+					st.defaultLoadout[slotName] = val
+					if not st.autoQuestMode then
+						task.spawn(function()
+							BP.applyLoadoutChange(H.getU0(false), st.defaultLoadout)
+						end)
+					end
+				end
+			end,
+		})
+	end
+	questTab:CreateButton({
+		name = "Refresh Unlocked Items & Apply Default",
+		callback = function()
+			task.spawn(function()
+				local fresh = BP.refreshUnlockedLists()
+				for _, slotName in ipairs({ "Primary", "Secondary", "Tertiary", "Melee", "Grenade", "Perk" }) do
+					if UI.dropdowns[slotName] and UI.dropdowns[slotName].Refresh then
+						pcall(function()
+							UI.dropdowns[slotName]:Refresh(fresh[slotName] or {})
+						end)
+					end
+				end
+				local applied = BP.applyLoadoutChange(H.getU0(false), st.defaultLoadout)
+				pcall(function()
+					win:Notify({
+						title = "Loadout",
+						content = applied and "Unlocked lists refreshed & loadout applied."
+							or "Refreshed list (need 1500 pts or menu to swap).",
+						duration = 2.5,
+					})
+				end)
+			end)
+		end,
+	})
+
 	local econTab = win:CreateTab({ name = "Economy" })
 	econTab:CreateSection({ name = "Wave & Shop Automation" })
 	econTab:CreateToggle({
@@ -2902,6 +4359,14 @@ function UI.build()
 			else
 				st.joinGen += 1
 			end
+		end,
+	})
+	econTab:CreateToggle({
+		name = "Anti-AFK (20-Min Overnight Protection)",
+		value = st.antiAfk,
+		flag = "AntiAFK",
+		callback = function(v)
+			st.antiAfk = v
 		end,
 	})
 	econTab:CreateToggle({
@@ -2931,7 +4396,7 @@ function UI.build()
 		flag = "AutoPerks",
 		callback = function(v)
 			st.autoPerks = v
-			if st.autoPerks or st.autoUpgrade then
+			if st.autoPerks or st.autoUpgrade or st.autoTurrets then
 				ECO.runAutoPerks()
 			else
 				st.perkGen += 1
@@ -2944,7 +4409,20 @@ function UI.build()
 		flag = "AutoUpgrade",
 		callback = function(v)
 			st.autoUpgrade = v
-			if st.autoPerks or st.autoUpgrade then
+			if st.autoPerks or st.autoUpgrade or st.autoTurrets then
+				ECO.runAutoPerks()
+			else
+				st.perkGen += 1
+			end
+		end,
+	})
+	econTab:CreateToggle({
+		name = "Auto Activate Map Turrets",
+		value = st.autoTurrets,
+		flag = "AutoTurrets",
+		callback = function(v)
+			st.autoTurrets = v
+			if st.autoPerks or st.autoUpgrade or st.autoTurrets then
 				ECO.runAutoPerks()
 			else
 				st.perkGen += 1
@@ -2965,7 +4443,7 @@ function UI.build()
 				pcall(function()
 					win:Notify({
 						title = "Armory",
-						content = ok and "Ammo refilled successfully." or "Need points or wait cooldown.",
+						content = ok and "Ammo refilled successfully." or "Need 1500 points or wait cooldown.",
 						duration = 2.5,
 					})
 				end)
@@ -3005,7 +4483,57 @@ function UI.build()
 		end,
 	})
 
-	local visTab = win:CreateTab({ name = "Visuals" })
+	local visTab = win:CreateTab({ name = "Webhook & Visuals" })
+	visTab:CreateSection({ name = "Discord Webhook Rates" })
+	visTab:CreateInput({
+		name = "Webhook URL",
+		value = st.webhookUrl,
+		placeholder = "https://discord.com/api/webhooks/...",
+		flag = "WebhookURL",
+		callback = function(txt)
+			st.webhookUrl = txt
+		end,
+	})
+	visTab:CreateToggle({
+		name = "Enable Auto Rate Webhook",
+		value = st.webhookEnabled,
+		flag = "WebhookEnabled",
+		callback = function(v)
+			st.webhookEnabled = v
+			if v then
+				WH.startLoop()
+			else
+				st.whGen += 1
+			end
+		end,
+	})
+	visTab:CreateSlider({
+		name = "Webhook Interval",
+		range = { 30, 600 },
+		increment = 30,
+		suffix = "s",
+		value = st.webhookInterval,
+		flag = "WebhookInterval",
+		callback = function(v)
+			st.webhookInterval = v
+		end,
+	})
+	visTab:CreateButton({
+		name = "Send Webhook Snapshot Now",
+		callback = function()
+			task.spawn(function()
+				local ok = WH.sendReport(true)
+				pcall(function()
+					win:Notify({
+						title = "Webhook",
+						content = ok and "Rate report sent to Discord." or "Invalid URL or request blocked.",
+						duration = 2.5,
+					})
+				end)
+			end)
+		end,
+	})
+
 	visTab:CreateSection({ name = "Visual Indicators" })
 	visTab:CreateToggle({
 		name = "Visual Bullet Tracer Lines",
@@ -3043,16 +4571,33 @@ function UI.build()
 end
 
 UI.build()
+setupAntiAfk()
 
 task.spawn(function()
 	while not st.destroyed do
 		local ls = lp:FindFirstChild("leaderstats")
 		local killsVal = ls and ls:FindFirstChild("Kills")
-		local kills = if killsVal and killsVal:IsA("ValueBase") then (killsVal :: any).Value else 0
+		local kills = if killsVal and killsVal:IsA("ValueBase") then tonumber((killsVal :: any).Value) or 0 else 0
+		local statsFolder = H.getStats()
+		local moneyVal = statsFolder and statsFolder:FindFirstChild("Money")
+		local curMoney = if moneyVal and moneyVal:IsA("IntValue") then moneyVal.Value else 0
+		local expVal = statsFolder and statsFolder:FindFirstChild("Experience")
+		local curExp = if expVal and expVal:IsA("IntValue") then expVal.Value else 0
+		if not st.startKills then
+			st.startKills = kills
+		end
+		if not st.startMoney then
+			st.startMoney = curMoney
+		end
+		if not st.startExp then
+			st.startExp = curExp
+		end
+
 		local u0 = H.getU0(false)
 		local gunName = (u0 and u0.mala and u0.gunnaseo and u0.mala[u0.gunnaseo]) or "None"
 		local magVal = (u0 and u0.ammo and u0.ammo.Mag and u0.ammo.Mag.Value) or 0
 		local storedVal = (u0 and u0.ammo and u0.ammo.Stored and u0.ammo.Stored.Value) or 0
+		local gVal = (u0 and u0.ammo and u0.ammo.G and u0.ammo.G.Value) or 0
 		local pts = (u0 and u0._stats and u0._stats:FindFirstChild("Points") and u0._stats.Points.Value) or 0
 		local charHum = lp.Character and lp.Character:FindFirstChildOfClass("Humanoid")
 		local ws = charHum and math.floor(charHum.WalkSpeed + 0.5) or 0
@@ -3068,9 +4613,28 @@ task.spawn(function()
 				and bossHealth:IsA("NumberValue")
 			then (" | Boss: " .. tostring(bossHealth.Value))
 			else ""
+		local elapsedMin = math.max((os.clock() - st.sessionStart) / 60, 0.05)
+		local kpm = math.max(0, kills - st.startKills) / elapsedMin
 		UI.updateStats(
-			string.format("Kills: %s | %s (%s/%s)", tostring(kills), tostring(gunName), tostring(magVal), tostring(storedVal)),
-			string.format("WS: %d | Z: %d%s | Pts: %s | Drops: %d | Refills: %d", ws, zc, bossTxt, tostring(pts), st.powerupsCollected, st.ammoRefills)
+			string.format(
+				"Kills: %s (%.1f/m) | %s (%s/%s | G:%s)",
+				tostring(kills),
+				kpm,
+				tostring(gunName),
+				tostring(magVal),
+				tostring(storedVal),
+				tostring(gVal)
+			),
+			string.format(
+				"WS: %d | Z: %d%s | Pts: %s | $: %d | Drops: %d | Tur: %d",
+				ws,
+				zc,
+				bossTxt,
+				tostring(pts),
+				curMoney,
+				st.powerupsCollected,
+				st.turretsActivated
+			)
 		)
 		if not st.autoFarm and st.autoWalk then
 			UI.setStatus(0, st.walkStatus)
@@ -3087,14 +4651,15 @@ ECO.runInstantReload()
 ECO.runAutoRevive()
 ECO.runAutoPerks()
 ECO.runAutoJoin()
+BP.startLoop()
 NAV.start()
 CMB.start()
 
 if UI.window then
 	pcall(function()
 		UI.window:Notify({
-			title = "Zombie Uprising (Auto Player)",
-			content = "Bot Auto Farr Loaded",
+			title = "Zombie Uprising Hub · Overnight AI",
+			content = "Quests (Explosive/Melee/Turret), Auto-Loadout, Grenade, Anti-AFK & Webhook active.",
 			duration = 4,
 		})
 	end)
