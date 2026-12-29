@@ -10,11 +10,12 @@ local S: { [string]: any } = {
 	chestOpen = false, chestSlots = nil, chestMs = nil, chestSkip = {}, myChests = {},
 	autoArmor = false, autoSort = false, pvp = false, pvpRange = 10, pvpDelay = 0.5,
 	pvpBlock = true, autoHeal = true, healHp = 60, autoLoot = false, lootStep = false, mobAura = false, mobChase = false, mobRange = 120, mobTarget = nil,
-	antiAfk = true, noVfx = false, no3d = false, alive = true, invBusy = false, invLockUntil = 0, selling = false,
+	antiAfk = true, autoRejoin = true, noVfx = false, no3d = false, alive = true, invBusy = false, invLockUntil = 0, selling = false,
 	dunAuto = false, dunFarm = false, dunHover = true, dunHoverY = 11.0, dunDelay = 0.05, dunHealHp = 75,
 	dunPortal = true, dunSup = true, dunUp = false, dunGear = false, dunRew = false, dunRewKey = "None",
 	dunRun = nil, dunShop = nil, dunShopPending = false, dunShopSyncAt = 0, eappleUntil = 0, dunMobs = {}, worldMobs = {}, dunHitAt = {}, dunIFrame = {}, dunHpCache = {}, lastDunAct = 0, lastDunSup = 0, lastDunShop = 0, lastDunCreate = 0, lastDunStart = 0, dunBody = nil, dunMov = nil, eatUntil = 0, dodgePhase = 0, shotDodgeUntil = 0, dunShots = {},
-	syncOn = true, syncRole = "Auto", syncSplit = true, dunCoop = true, rkCoop = true, endCoop = true, bfMode = nil, bfLobby = nil, syncPeers = {}, syncPeersByName = {}, syncPick = {}, syncPickList = {}, syncLobbyAt = 0, syncLastWrite = 0, syncOff = 0, lastInvChk = 0,
+	syncOn = true, syncRole = "Auto", syncSplit = true, syncWaitMax = 20, dunCoop = true, rkCoop = true, endCoop = true, bfMode = nil, bfLobby = nil, syncPeers = {}, syncPeersByName = {}, syncPick = {}, syncPickList = {}, syncLobbyAt = 0, syncLastWrite = 0, syncOff = 0, lastInvChk = 0,
+	minionUp = false, contractsAuto = false, essAutoBuy = false, essBuyList = {"finder", "speed", "tokens"}, schedMode = "Balanced", lastMinionUp = 0, lastContract = 0, lastEssBuy = 0,
 	rkAuto = false, rkFarm = true, rkSkip = true, rkSignUp = false, rkDiff = 1, rkMode = "Auto (On Break)", rkAlwaysCrit = true, bowDrawAt = 0, rkRun = nil, rkState = nil, rkModel = nil, lastRkJoin = 0, lastRkAct = 0, lastRkMove = 0,
 	hkAuto = false, hkFarm = true, hkRun = nil, hkState = nil, hkModel = nil, lastHkJoin = 0, lastHkAct = 0,
 	endAuto = false, endFarm = true, endRun = nil, endState = nil, endModel = nil, lastEndJoin = 0, lastEndAct = 0,
@@ -29,6 +30,7 @@ local G = {
 	Players = game:GetService("Players"), RS = game:GetService("ReplicatedStorage"),
 	Run = game:GetService("RunService"), VU = game:GetService("VirtualUser"),
 	Cam = workspace.CurrentCamera, HTTP = game:GetService("HttpService"),
+	GS = game:GetService("GuiService"), TS = game:GetService("TeleportService"),
 }
 G.LP = G.Players.LocalPlayer
 S.mineId = "plot_" .. tostring(G.LP.UserId)
@@ -50,6 +52,8 @@ local R = {
 	Souls = G.RS.PPPrison:WaitForChild("Souls"),
 	BossFight = G.RS.PPPrison:WaitForChild("BossFight"),
 	Hollow = G.RS.PPPrison:WaitForChild("HollowBoss"),
+	Essence = G.RS.PPPrison:WaitForChild("Essence"),
+	ContractSync = G.RS.PPPrison:WaitForChild("ContractSync"),
 	CS = require(G.RS.MC:WaitForChild("ClientState")),
 	IC = require(G.RS.MC:WaitForChild("ItemConfig")),
 	Prestige = require(G.RS.PPPrison:WaitForChild("Prestige")),
@@ -63,6 +67,7 @@ local R = {
 	RkMod = require(G.RS.PPPrison:WaitForChild("ReaperKing")),
 	HkFight = require(G.RS.PPPrison:WaitForChild("HollowFight")),
 	EndMod = require(G.RS.PPPrison:WaitForChild("EndFight")),
+	EssShop = require(G.RS.PPPrison:WaitForChild("EssenceShop")),
 }
 local K = {
 	pickOrder = {"Fortune", "Speed", "TokenDetector", "TreasureFinder"},
@@ -773,7 +778,7 @@ function F.refreshBatch(hrpPos, wantK)
 		elseif bk == wantK then
 			local pos = b.Position
 			local d2 = (pos.X - hrpPos.X) ^ 2 + (pos.Y - hrpPos.Y) ^ 2 + (pos.Z - hrpPos.Z) ^ 2
-			local isBeacon = b.Name == "Beacon" or b:GetAttribute("BlockType") == "Beacon"
+			local isBeacon = b.Name == "Beacon" or b.Name == "Essence Crystal" or b:GetAttribute("BlockType") == "Beacon" or b:GetAttribute("BlockType") == "Essence Crystal"
 			if d2 <= 220 then
 				S.nearBatch[#S.nearBatch + 1] = b
 				if isBeacon and not beaconNear then beaconNear = b end
@@ -786,7 +791,7 @@ function F.refreshBatch(hrpPos, wantK)
 	S.target, S.lastBatch, S.batchPos = beaconNear or bestNear or beaconFar or best, os.clock(), hrpPos
 end
 function F.mineStep()
-	if not S.mine or S.chestBusy or S.dunRun or S.pvpTarget or S.mobTarget or F.attr("InSpawn", false) == true then return end
+	if not S.mine or S.chestBusy or S.dunRun or S.rkRun or S.hkRun or S.endRun or S.bfLobby or S.pvpTarget or S.mobTarget or F.attr("InSpawn", false) == true then return end
 	local hrp, hum, wild = F.hrp(), F.hum(), F.wantWild()
 	if not hrp then return end
 	if hum and hum.MoveDirection.Magnitude > 0.05 then S.manualMoveUntil = os.clock() + 0.5 end
@@ -1181,7 +1186,7 @@ function F.syncStep(force)
 			local ok, raw = pcall(readfile, "_pp_sync_" .. p.UserId .. ".json")
 			if ok and type(raw) == "string" and #raw > 2 then
 				ok, raw = pcall(function() return G.HTTP:JSONDecode(raw) end)
-				if ok and type(raw) == "table" and raw.u == p.UserId and raw.j == game.JobId and os.time() - (tonumber(raw.t) or 0) <= 10 then
+				if ok and type(raw) == "table" and raw.u == p.UserId and raw.j == game.JobId and os.time() - (tonumber(raw.t) or 0) <= 15 then
 					S.syncPeers[p.UserId] = raw; S.syncPeersByName[p.Name] = raw; newN += 1
 				end
 			end
@@ -1228,7 +1233,7 @@ function F.syncGroup(mode)
 end
 function F.syncExpected(mode) local _, exp = F.syncGroup(mode); return exp end
 function F.syncCanAccept(name)
-	if #S.syncPickList > 0 then return S.syncPick[name] == true end
+	if #S.syncPickList > 0 then return S.syncPick[name] == true or S.syncPeersByName[name] ~= nil end
 	return S.syncPeersByName[name] ~= nil
 end
 function F.syncInvite(mode, rem)
@@ -1239,14 +1244,16 @@ function F.dunAutoLoop()
 	local run, now = S.dunRun, os.clock()
 	if run then
 		if (S.dunAuto or S.bfMode == "dun") and run.phase == "lobby" and run.leader == G.LP.Name then
-			if (run.total or 1) >= (S.dunCoop and F.syncExpected("dun") or 1) or (now - S.syncLobbyAt >= 4.2 and now - S.lastDunStart >= 1.2) then
+			if (run.total or 1) >= (S.dunCoop and F.syncExpected("dun") or 1) or (now - S.syncLobbyAt >= (S.syncWaitMax or 20) and now - S.lastDunStart >= 1.2) then
 				S.lastDunStart = now; if S.bfMode == "dun" then S.bfMode = nil end; R.Dungeon:FireServer("Item", "Start")
-			elseif S.syncOn and S.dunCoop and now - S.lastDunStart >= 1.0 then
+			elseif S.syncOn and S.dunCoop and now - S.lastDunStart >= 1.5 then
 				S.lastDunStart = now; F.syncInvite("dun", R.Dungeon)
 			end
 		elseif S.dunPortal and run.phase == "running" and (run.souls or 0) >= (run.portalCost or 50) then R.Dungeon:FireServer("Buy", "portal")
 		elseif (S.dunAuto or (S.syncOn and (run.total or 1) > 1)) and (run.phase == "over" or F.attr("PPDungeonOut", false) == true) and now - S.lastDunStart >= 2 then S.lastDunStart = now; R.Dungeon:FireServer("Leave") end
 	elseif S.dunAuto and not S.rkRun and not S.hkRun and not S.endRun and not S.bfLobby and now - S.lastDunCreate >= 3.5 and F.attr("InPvP", false) == false then
+		if S.mine and S.schedMode == "Mine First" then return end
+		if S.schedMode == "Boss First" and ((S.rkAuto and G.RS.PPPrison:GetAttribute("ReaperKingOpen") == true) or (S.hkAuto and G.RS.PPPrison:GetAttribute("HollowOpen") == true)) then return end
 		if S.dunShopPending and now - S.lastDunShop < 5 then return end
 		if S.dunCoop and not F.syncGroup("dun") then return end
 		S.lastDunCreate = now; R.Dungeon:FireServer("Create", "starter")
@@ -1519,15 +1526,16 @@ function F.reaperAutoLoop()
 	if S.bfLobby and S.bfLobby.leader == G.LP.Name then
 		local m = (S.bfMode == "rk" or S.bfMode == "end") and S.bfMode or ((G.RS.PPPrison:GetAttribute("ReaperKingOpen") == true and S.rkAuto) and "rk" or (S.endAuto and "end" or nil))
 		if not m then R.BossFight:FireServer("Leave"); return end
-		if (S.bfLobby.total or 1) >= (((m == "rk" and S.rkCoop) or (m == "end" and S.endCoop)) and F.syncExpected(m) or 1) or (now - S.syncLobbyAt >= 4.2 and now - S.lastRkJoin >= 1.2) then
+		if (S.bfLobby.total or 1) >= (((m == "rk" and S.rkCoop) or (m == "end" and S.endCoop)) and F.syncExpected(m) or 1) or (now - S.syncLobbyAt >= (S.syncWaitMax or 20) and now - S.lastRkJoin >= 1.2) then
 			S.lastRkJoin = now; S.bfMode = nil
 			if m == "rk" then R.BossFight:FireServer("Start", S.rkDiff) else R.BossFight:FireServer("Start") end
-		elseif S.syncOn and now - S.lastRkJoin >= 1.0 then
+		elseif S.syncOn and now - S.lastRkJoin >= 1.5 then
 			S.lastRkJoin = now; F.syncInvite(m, R.BossFight)
 		end
 		return
 	end
 	if not S.rkRun and not S.hkRun and not S.endRun and not S.dunRun and not S.bfLobby and F.attr("InPvP", false) == false and F.attr("PPEvent", "") == "" then
+		if (S.mine and S.schedMode == "Mine First") or (S.dunAuto and S.schedMode == "Dungeon First") then return end
 		local isLead, exp = false, 1
 		if S.rkAuto and G.RS.PPPrison:GetAttribute("ReaperKingOpen") == true and now - S.lastRkJoin >= 4 then
 			isLead, exp = F.syncGroup("rk")
@@ -1740,6 +1748,8 @@ T.Dash:CreateInput({ name = "Manual Co-Op Partner(s) (Comma-Sep)", flag = "SyncM
 		if nm ~= G.LP.Name and not S.syncPick[nm] then S.syncPick[nm] = true; S.syncPickList[#S.syncPickList + 1] = nm end
 	end
 end })
+T.Dash:CreateSlider({ name = "Co-Op Wait Timeout (s)", flag = "SyncWaitMax", range = { 5, 45 }, increment = 1, value = 20, suffix = "s", callback = function(v) S.syncWaitMax = v end })
+T.Dash:CreateDropdown({ name = "Priority Scheduler", flag = "SchedMode", options = { "Balanced", "Boss First", "Dungeon First", "Mine First" }, value = "Balanced", callback = function(v) S.schedMode = F.pick1(v, "Balanced") end })
 U.GCoop = T.Dash:CreateGroup()
 U.GCoop:CreateButton({ name = "Refresh Co-Op Accounts", callback = F.refreshCoopList })
 U.GCoop:CreateButton({ name = "Co-Op: Create & Invite Reaper", callback = function() S.bfMode = "rk"; R.BossFight:FireServer("Create") end })
@@ -1788,6 +1798,9 @@ U.PickPres = T.Prog:CreateToggle({ name = "Auto Pickaxe Prestige", flag = "AutoP
 U.MineUp = T.Prog:CreateToggle({ name = "Auto Mine Upgrades", flag = "AutoMineUp", value = false, callback = function(v) S.mineUp = v end })
 U.MineSize = T.Prog:CreateToggle({ name = "Auto Mine Size (Wide/Deep)", flag = "AutoMineSize", value = false, callback = function(v) S.mineSize = v end })
 U.Minions = T.Prog:CreateToggle({ name = "Auto Sell Minion Chests", flag = "AutoMinions", value = false, callback = function(v) S.minions = v end })
+T.Prog:CreateToggle({ name = "Auto Upgrade Minions", flag = "AutoMinionUp", value = false, callback = function(v) S.minionUp = v end })
+T.Prog:CreateToggle({ name = "Auto Claim Contracts", flag = "AutoContracts", value = false, callback = function(v) S.contractsAuto = v end })
+T.Prog:CreateToggle({ name = "Auto Buy Essence Shop (Finder/Boosts)", flag = "AutoEssBuy", value = false, callback = function(v) S.essAutoBuy = v end })
 T.PvP:CreateSection({ name = "Combat Assist (Manual Movement)" })
 T.PvP:CreateToggle({ name = "Auto Combat (Kill-Aura + Sprint Crit)", flag = "AutoPvP", value = false, callback = function(v) S.pvp = v; if not v then S.pvpTarget = nil end end })
 T.PvP:CreateSlider({ name = "Attack Range", flag = "PvPRange", range = { 5, 10.2 }, increment = 0.2, value = 10, suffix = " st", callback = function(v) S.pvpRange = v end })
@@ -1910,6 +1923,7 @@ U.GEnd:CreateButton({ name = "Leave Void Dragon", callback = function() R.BossFi
 U.GEnd:CreateButton({ name = "Open Boss Fight UI", callback = function() if R.CS.openKitFrame then R.CS.openKitFrame("BossFight") end end })
 T.Misc:CreateSection({ name = "Optimization & AFK" })
 T.Misc:CreateToggle({ name = "Anti-AFK", flag = "AntiAFK", value = true, callback = function(v) S.antiAfk = v end })
+T.Misc:CreateToggle({ name = "Auto Rejoin on Disconnect", flag = "AutoRejoin", value = true, callback = function(v) S.autoRejoin = v end })
 U.NoVfx = T.Misc:CreateToggle({ name = "Disable Ability VFX", flag = "NoVfx", value = false, callback = function(v)
 	S.noVfx = v
 	if (F.attr("PPNoVfx", false) == true) ~= v then R.Act:FireServer("Vfx") end
@@ -1944,130 +1958,130 @@ F.conn(K.deathFolder.ChildRemoved, function(drop)
 		end
 	end
 end)
-local lsCoins = G.LP:WaitForChild("leaderstats"):WaitForChild("Coins")
-local lsBlocks = G.LP.leaderstats:WaitForChild("Blocks")
-F.conn(lsCoins.Changed, function(v)
+F.conn(G.GS.ErrorMessageChanged, function(msg)
+	if S.autoRejoin and S.alive and type(msg) == "string" and #msg > 0 then
+		task.delay(3, function() pcall(function() G.TS:TeleportToPlaceInstance(game.PlaceId, game.JobId, G.LP) end) end)
+	end
+end)
+F.conn(G.LP:WaitForChild("leaderstats"):WaitForChild("Coins").Changed, function(v)
 	U.Coins:Set(v)
 	F.tryRankup()
 	F.tryPrestige()
 end)
-F.conn(lsBlocks.Changed, function(v)
+F.conn(G.LP.leaderstats:WaitForChild("Blocks").Changed, function(v)
 	U.Blocks:Set(v)
 	F.tryPrestige()
 end)
 F.conn(G.Run.Heartbeat, function()
 	if not S.alive then return end
-	if S.rkRun then
-		S.pvpTarget = nil
-		F.reaperStep()
-		return
-	end
-	if S.hkRun then
-		S.pvpTarget = nil
-		F.hollowStep()
-		return
-	end
-	if S.endRun then
-		S.pvpTarget = nil
-		F.endStep()
-		return
-	end
-	if S.dunRun then
-		S.pvpTarget = nil
-		F.dunStep()
-		return
-	end
-	if S.pvp then F.pvpStep() else S.pvpTarget = nil end
-	F.worldMobStep()
-	if S.mine then F.mineStep() end
+	pcall(function()
+		if S.rkRun then S.pvpTarget = nil; F.reaperStep(); return end
+		if S.hkRun then S.pvpTarget = nil; F.hollowStep(); return end
+		if S.endRun then S.pvpTarget = nil; F.endStep(); return end
+		if S.dunRun then S.pvpTarget = nil; F.dunStep(); return end
+		if S.pvp then F.pvpStep() else S.pvpTarget = nil end
+		F.worldMobStep()
+		if S.mine then F.mineStep() end
+	end)
 end)
 F.spawn(function()
 	while S.alive do
-		local now = os.clock()
-		F.syncStep(false)
-		if not S.dunRun and not S.rkRun and not S.hkRun and not S.endRun and not S.bfLobby then
-			if (S.sell and now - S.lastSell >= S.sellDelay) or (S.sellFull and F.invCount() >= S.sellFullSlots and now - S.lastSell >= 0.8) then
-				F.sell(S.sellFull and F.invCount() >= S.sellFullSlots)
+		pcall(function()
+			local now = os.clock()
+			F.syncStep(false)
+			if not S.dunRun and not S.rkRun and not S.hkRun and not S.endRun and not S.bfLobby then
+				if (S.sell and now - S.lastSell >= S.sellDelay) or (S.sellFull and F.invCount() >= S.sellFullSlots and now - S.lastSell >= 0.8) then
+					F.sell(S.sellFull and F.invCount() >= S.sellFullSlots)
+				end
+				if S.reset and not F.wantWild() and S.mineMode ~= "Essence" and F.attr("InSpawn", false) == false and now - S.lastReset >= 3 and S.blockCount <= math.max(5, S.resetPct * 14) then
+					R.Act:FireServer("MineReset")
+					S.lastReset = now
+				end
 			end
-			if S.reset and not F.wantWild() and F.attr("InSpawn", false) == false and now - S.lastReset >= 3 and S.blockCount <= math.max(5, S.resetPct * 14) then
-				R.Act:FireServer("MineReset")
-				S.lastReset = now
-			end
-		end
+		end)
 		task.wait(0.08)
 	end
 end)
 F.spawn(function()
 	while S.alive do
-		local now = os.clock()
-		if S.minions and now - S.lastMinion >= 10 and F.ls("Blocks") >= 100000 then
-			R.Minion:FireServer("sellall", 1)
-			F.closeAutoUI(1.4)
-			S.lastMinion = now
-		end
-		if S.rankup then F.tryRankup() elseif S.mineSelect then F.selectBestMine() end
-		if (S.rewards or S.keys) and now - S.lastReward >= 3 then
-			F.tryRewards()
-			S.lastReward = now
-		end
-		if (S.pickUp or S.pickPres or S.mineUp or S.mineSize) and now - S.lastUp >= 2 then
-			F.tryUpgrades()
-			S.lastUp = now
-		end
-		if S.kits and now - S.lastKit >= 30 then
-			F.tryKits()
-			S.lastKit = now
-		end
-		if not S.dunRun and not S.rkRun and not S.hkRun and not S.endRun and not S.bfLobby and not S.pvpTarget and not S.mobTarget and now - S.lastInv >= 2 then
-			if S.useItems then F.tryUseItems() end
-			if S.autoArmor then F.equipBestArmor() end
-			if S.shopSell then F.sellShopDrops() end
-			if S.ahSell and F.attr("InPvP", false) == false then
-				F.cleanOrSellGear(false)
-				R.Act:FireServer("AH", "collect")
+		pcall(function()
+			local now = os.clock()
+			if S.minions and now - S.lastMinion >= 10 and F.ls("Blocks") >= 100000 then
+				R.Minion:FireServer("sellall", 1)
+				F.closeAutoUI(1.4)
+				S.lastMinion = now
 			end
-			if S.autoSort then F.sortInventory() end
-			if S.chestSell and now - S.lastChest >= S.chestDelay then F.sellChestDrops(false) end
-			S.lastInv = now
-		end
-		F.dunShopStep()
-		F.dunAutoLoop()
-		F.reaperAutoLoop()
-		if S.rkRun then
-			U.RkInfo:Set(string.format("Boss: %s | Goal: %s | Boss HP: %s/%s | Souls: %s",
-				tostring(S.rkRun.state), tostring(S.rkRun.goal or "-"), F.fmt(S.rkRun.hp or 0), F.fmt(S.rkRun.maxHp or 0), F.fmt(F.attr("Souls", 0))))
-		else
-			U.RkInfo:Set(string.format("Idle | Open: %s | Souls: %s | Soul Keys: %d",
-				tostring(G.RS.PPPrison:GetAttribute("ReaperKingOpen") == true), F.fmt(F.attr("Souls", 0)), F.attr("SoulKeys", 0)))
-		end
-		if S.hkRun then
-			U.BossInfo:Set(string.format("Hollow: %s (P%d) | HP: %s/%s | Embers: %d",
-				tostring(S.hkRun.state), S.hkRun.part or 1, F.fmt(S.hkRun.hp or 0), F.fmt(S.hkRun.maxHp or 0), F.attr("HollowEmbers", 0)))
-		elseif S.endRun then
-			U.BossInfo:Set(string.format("Dragon: %s | Crystals: %d/%d | HP: %s/%s",
-				tostring(S.endRun.phase), S.endRun.crystals or 0, S.endRun.crystalsTotal or 10, F.fmt(S.endRun.hp or 0), F.fmt(S.endRun.maxHp or 0)))
-		else
-			U.BossInfo:Set(string.format("Hollow Open: %s | Embers: %d | Dragon Rev: %s",
-				tostring(G.RS.PPPrison:GetAttribute("HollowOpen") == true), F.attr("HollowEmbers", 0), tostring(G.RS.PPPrison:GetAttribute("DragonRevealed") == true)))
-		end
-		if S.dunRun then
-			U.DunInfo:Set(string.format("Phase: %s | Wave %d (Zone %d) | Mobs:%d Souls:%d/%d | Alive:%d/%d",
-				tostring(S.dunRun.phase), S.dunRun.wave or 0, S.dunRun.zone or 1, S.dunRun.mobs or 0, S.dunRun.souls or 0, S.dunRun.portalCost or 50, S.dunRun.alive or 1, S.dunRun.total or 1))
-		else
-			U.DunInfo:Set(string.format("Idle | Credits: %s | Equipped: %s / %s",
-				F.fmt((S.dunShop and S.dunShop.credits) or F.attr("DungeonCredits", 0)),
-				tostring(S.dunShop and S.dunShop.gearUse and S.dunShop.gearUse.weapons or "iron_sword"),
-				tostring(S.dunShop and S.dunShop.gearUse and S.dunShop.gearUse.armor or "none")))
-		end
-		local pn, selTxt = {}, #S.syncPickList > 0 and (" | Selected: " .. table.concat(S.syncPickList, ", ")) or " | Targets: All"
-		for _, d in pairs(S.syncPeers) do pn[#pn + 1] = d.n end
-		local ptxt = string.format("Co-Op Peers: %d%s | Sync: %s (%s)%s", #pn, #pn > 0 and (" [" .. table.concat(pn, ", ") .. "]") or "", S.syncOn and "ON" or "OFF", tostring(S.syncRole), selTxt)
-		U.SyncInfo:Set(ptxt)
-		U.SyncDash:Set(ptxt)
-		U.Rate:Set(math.floor(math.max(0, F.ls("Coins") - S.startCoins) / math.max(0.05, (now - S.startTime) / 60)))
-		U.Info:Set(string.format("Rank %s (P%d) | Mine %s | Pick Lvl %d | Tokens %s | Bag %d/36 | Pvt:%d Wild:%d",
-			tostring(F.attr("Rank", "A")), F.attr("Prestige", 0), tostring(R.MineMixes.letter(F.attr("MineLetter", 1))), F.attr("PickLevel", 1), F.fmt(F.attr("Tokens", 0)),
-			F.invCount(), S.blockCount, S.wildCount))
+			if S.minionUp and now - S.lastMinionUp >= 15 and F.ls("Blocks") >= 100000 then
+				S.lastMinionUp = now
+				for mi = 1, math.max(1, math.min(15, F.attr("MinionsOwned", 1))) do
+					for ui = 1, 3 do R.Minion:FireServer("up", mi, ui) end
+				end
+			end
+			if S.contractsAuto and now - S.lastContract >= 30 then
+				S.lastContract = now
+				for ci = 1, 3 do R.ContractSync:FireServer("Claim", ci) end
+				R.ContractSync:FireServer("Claim", "bonus")
+			end
+			if S.essAutoBuy and now - S.lastEssBuy >= 10 then
+				S.lastEssBuy = now
+				for _, ek in ipairs(S.essBuyList) do
+					if R.EssShop.byKey[ek] and not R.EssShop.owned(G.LP, R.EssShop.byKey[ek]) and F.attr("Essence", 0) >= (R.EssShop.price(G.LP, R.EssShop.byKey[ek]) or 1e12) then
+						R.Essence:FireServer("Buy", ek); break
+					end
+				end
+			end
+			if S.rankup then F.tryRankup() elseif S.mineSelect then F.selectBestMine() end
+			if (S.rewards or S.keys) and now - S.lastReward >= 3 then F.tryRewards(); S.lastReward = now end
+			if (S.pickUp or S.pickPres or S.mineUp or S.mineSize) and now - S.lastUp >= 2 then F.tryUpgrades(); S.lastUp = now end
+			if S.kits and now - S.lastKit >= 30 then F.tryKits(); S.lastKit = now end
+			if not S.dunRun and not S.rkRun and not S.hkRun and not S.endRun and not S.bfLobby and not S.pvpTarget and not S.mobTarget and now - S.lastInv >= 2 then
+				if S.useItems then F.tryUseItems() end
+				if S.autoArmor then F.equipBestArmor() end
+				if S.shopSell then F.sellShopDrops() end
+				if S.ahSell and F.attr("InPvP", false) == false then F.cleanOrSellGear(false); R.Act:FireServer("AH", "collect") end
+				if S.autoSort then F.sortInventory() end
+				if S.chestSell and now - S.lastChest >= S.chestDelay then F.sellChestDrops(false) end
+				S.lastInv = now
+			end
+			F.dunShopStep()
+			F.dunAutoLoop()
+			F.reaperAutoLoop()
+			if S.rkRun then
+				U.RkInfo:Set(string.format("Boss: %s | Goal: %s | Boss HP: %s/%s | Souls: %s",
+					tostring(S.rkRun.state), tostring(S.rkRun.goal or "-"), F.fmt(S.rkRun.hp or 0), F.fmt(S.rkRun.maxHp or 0), F.fmt(F.attr("Souls", 0))))
+			else
+				U.RkInfo:Set(string.format("Idle | Open: %s | Souls: %s | Soul Keys: %d",
+					tostring(G.RS.PPPrison:GetAttribute("ReaperKingOpen") == true), F.fmt(F.attr("Souls", 0)), F.attr("SoulKeys", 0)))
+			end
+			if S.hkRun then
+				U.BossInfo:Set(string.format("Hollow: %s (P%d) | HP: %s/%s | Embers: %d",
+					tostring(S.hkRun.state), S.hkRun.part or 1, F.fmt(S.hkRun.hp or 0), F.fmt(S.hkRun.maxHp or 0), F.attr("HollowEmbers", 0)))
+			elseif S.endRun then
+				U.BossInfo:Set(string.format("Dragon: %s | Crystals: %d/%d | HP: %s/%s",
+					tostring(S.endRun.phase), S.endRun.crystals or 0, S.endRun.crystalsTotal or 10, F.fmt(S.endRun.hp or 0), F.fmt(S.endRun.maxHp or 0)))
+			else
+				U.BossInfo:Set(string.format("Hollow Open: %s | Embers: %d | Dragon Rev: %s",
+					tostring(G.RS.PPPrison:GetAttribute("HollowOpen") == true), F.attr("HollowEmbers", 0), tostring(G.RS.PPPrison:GetAttribute("DragonRevealed") == true)))
+			end
+			if S.dunRun then
+				U.DunInfo:Set(string.format("Phase: %s | Wave %d (Zone %d) | Mobs:%d Souls:%d/%d | Alive:%d/%d",
+					tostring(S.dunRun.phase), S.dunRun.wave or 0, S.dunRun.zone or 1, S.dunRun.mobs or 0, S.dunRun.souls or 0, S.dunRun.portalCost or 50, S.dunRun.alive or 1, S.dunRun.total or 1))
+			else
+				U.DunInfo:Set(string.format("Idle | Credits: %s | Equipped: %s / %s",
+					F.fmt((S.dunShop and S.dunShop.credits) or F.attr("DungeonCredits", 0)),
+					tostring(S.dunShop and S.dunShop.gearUse and S.dunShop.gearUse.weapons or "iron_sword"),
+					tostring(S.dunShop and S.dunShop.gearUse and S.dunShop.gearUse.armor or "none")))
+			end
+			local pn = {}
+			for _, d in pairs(S.syncPeers) do pn[#pn + 1] = d.n end
+			S.tmpPtxt = string.format("Co-Op Peers: %d%s | Sync: %s (%s)%s", #pn, #pn > 0 and (" [" .. table.concat(pn, ", ") .. "]") or "", S.syncOn and "ON" or "OFF", tostring(S.syncRole), #S.syncPickList > 0 and (" | Selected: " .. table.concat(S.syncPickList, ", ")) or " | Targets: All")
+			U.SyncInfo:Set(S.tmpPtxt)
+			U.SyncDash:Set(S.tmpPtxt)
+			U.Rate:Set(math.floor(math.max(0, F.ls("Coins") - S.startCoins) / math.max(0.05, (now - S.startTime) / 60)))
+			U.Info:Set(string.format("Rank %s (P%d) | Mine %s | Pick Lvl %d | Tokens %s | Bag %d/36 | Pvt:%d Wild:%d Ess:%d",
+				tostring(F.attr("Rank", "A")), F.attr("Prestige", 0), tostring(R.MineMixes.letter(F.attr("MineLetter", 1))), F.attr("PickLevel", 1), F.fmt(F.attr("Tokens", 0)),
+				F.invCount(), S.blockCount, S.wildCount, S.essenceCount))
+		end)
 		task.wait(1)
 	end
 end)
