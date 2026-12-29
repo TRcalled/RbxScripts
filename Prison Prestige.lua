@@ -18,7 +18,7 @@ local S: { [string]: any } = {
 	rkAuto = false, rkFarm = true, rkSkip = true, rkSignUp = false, rkDiff = 1, rkMode = "Auto (On Break)", rkAlwaysCrit = true, bowDrawAt = 0, rkRun = nil, rkState = nil, rkModel = nil, lastRkJoin = 0, lastRkAct = 0, lastRkMove = 0,
 	hkAuto = false, hkFarm = true, hkRun = nil, hkState = nil, hkModel = nil, lastHkJoin = 0, lastHkAct = 0,
 	endAuto = false, endFarm = true, endRun = nil, endState = nil, endModel = nil, lastEndJoin = 0, lastEndAct = 0,
-	mineId = "", blocks = {}, blockCount = 0, wildCount = 0, target = nil,
+	mineId = "", blocks = {}, blockCount = 0, wildCount = 0, essenceCount = 0, target = nil,
 	nearBatch = {}, lastBatch = 0, batchPos = Vector3.zero, lastMove = 0, manualMoveUntil = 0, lastSwing = 0, burstIdx = 0,
 	deathDrops = {}, groundDrops = {}, pvpTarget = nil,
 	conns = {}, threads = {}, lastMine = 0, lastSell = 0, lastReset = 0, lastMinion = 0,
@@ -80,7 +80,7 @@ local K = {
 	rkModeOpts = {"Auto (On Break)", "Sword Only", "Bow Only"},
 	syncRoles = {"Auto", "Leader", "Follower"},
 	dunRewOpts = {"None", "tokens", "ancient", "backpack", "sell15", "token30", "pickexp1", "pickexp2", "pickexp3", "pickexp4"},
-	wildPos = Vector3.new(0, 52, -187), wildSellPos = Vector3.new(0, 27.5, -288),
+	wildPos = Vector3.new(0, 52, -187), wildSellPos = Vector3.new(0, 27.5, -288), essencePos = Vector3.new(-8838.3, 24, 124.1),
 	up2 = Vector3.new(0, 2, 0), up3 = Vector3.new(0, 3, 0), up36 = Vector3.new(0, 3.6, 0), up4 = Vector3.new(0, 4, 0),
 	critPrev = Vector3.new(0, 0.85, 0), critVel = Vector3.new(0, -16, 0),
 	altarOff = Vector3.new(0, 4, 5), exitOff = Vector3.new(5, 0, 0),
@@ -158,12 +158,13 @@ end
 function F.blockKind(b)
 	S.tmpMid = b:GetAttribute("MineId")
 	if S.tmpMid == S.mineId then return 1 end
+	if S.tmpMid == "essence" then return 3 end
 	if S.tmpMid == "wild" or (S.tmpMid ~= nil and not tostring(S.tmpMid):match("^plot_")) then return 2 end
 	return nil
 end
 function F.wantWild()
 	if S.mineMode == "Wilderness" then return true end
-	if S.mineMode == "Private" then return false end
+	if S.mineMode == "Private" or S.mineMode == "Essence" then return false end
 	if F.attr("InPvP", false) == true or F.attr("NearWild", false) == true then return true end
 	return S.wildCount > 0 and S.blockCount == 0
 end
@@ -177,12 +178,12 @@ function F.addBlock(b)
 	S.tmpK = F.blockKind(b)
 	if S.tmpK and not S.blocks[b] then
 		S.blocks[b] = S.tmpK
-		if S.tmpK == 1 then S.blockCount += 1 else S.wildCount += 1 end
+		if S.tmpK == 1 then S.blockCount += 1 elseif S.tmpK == 3 then S.essenceCount += 1 else S.wildCount += 1 end
 	end
 end
 function F.remBlock(b)
 	if S.blocks[b] then
-		if S.blocks[b] == 1 then S.blockCount -= 1 else S.wildCount -= 1 end
+		if S.blocks[b] == 1 then S.blockCount -= 1 elseif S.blocks[b] == 3 then S.essenceCount -= 1 else S.wildCount -= 1 end
 		S.blocks[b] = nil
 		if S.target == b then S.target = nil end
 	end
@@ -214,37 +215,18 @@ function F.addMob(m)
 	end
 end
 function F.coopOptions()
-	local seen, opts = {}, {}
+	S.tmpSeen, S.tmpOpts = {}, {}
 	for _, p in ipairs(G.Players:GetPlayers()) do
-		if p ~= G.LP and not seen[p.Name] then seen[p.Name] = true; opts[#opts + 1] = p.Name end
+		if p ~= G.LP and not S.tmpSeen[p.Name] then S.tmpSeen[p.Name] = true; S.tmpOpts[#S.tmpOpts + 1] = p.Name end
 	end
 	for _, d in pairs(S.syncPeers) do
-		if d.n and d.n ~= G.LP.Name and not seen[d.n] then seen[d.n] = true; opts[#opts + 1] = d.n end
-	end
-	if type(listfiles) == "function" and type(readfile) == "function" then
-		local okL, files = pcall(listfiles, "")
-		if okL and type(files) == "table" then
-			for _, fp in ipairs(files) do
-				if tostring(fp):match("_pp_sync_%d+%.json$") then
-					local okR, raw = pcall(readfile, fp)
-					if okR and type(raw) == "string" and #raw > 2 then
-						local okJ, dec = pcall(function() return G.HTTP:JSONDecode(raw) end)
-						if okJ and type(dec) == "table" and dec.n and dec.n ~= G.LP.Name and not seen[dec.n] then seen[dec.n] = true; opts[#opts + 1] = dec.n end
-					end
-				end
-			end
-		end
+		if d.n and d.n ~= G.LP.Name and not S.tmpSeen[d.n] then S.tmpSeen[d.n] = true; S.tmpOpts[#S.tmpOpts + 1] = d.n end
 	end
 	for _, nm in ipairs(S.syncPickList) do
-		if nm ~= "" and nm ~= G.LP.Name and not seen[nm] then seen[nm] = true; opts[#opts + 1] = nm end
+		if nm ~= "" and nm ~= G.LP.Name and not S.tmpSeen[nm] then S.tmpSeen[nm] = true; S.tmpOpts[#S.tmpOpts + 1] = nm end
 	end
-	if U.SyncPick and type(U.SyncPick.value) == "table" then
-		for _, nm in ipairs(U.SyncPick.value) do
-			if tostring(nm) ~= "" and tostring(nm) ~= G.LP.Name and not seen[tostring(nm)] then seen[tostring(nm)] = true; opts[#opts + 1] = tostring(nm) end
-		end
-	end
-	table.sort(opts)
-	return opts
+	table.sort(S.tmpOpts)
+	return S.tmpOpts
 end
 function F.refreshCoopList()
 	if U.SyncPick and U.SyncPick.Refresh then pcall(function() U.SyncPick:Refresh(F.coopOptions()) end) end
@@ -808,8 +790,11 @@ function F.mineStep()
 	local hrp, hum, wild = F.hrp(), F.hum(), F.wantWild()
 	if not hrp then return end
 	if hum and hum.MoveDirection.Magnitude > 0.05 then S.manualMoveUntil = os.clock() + 0.5 end
-	local wantK = wild and 2 or 1
-	if not wild and S.mineMode == "Private" and F.attr("InMine", false) == false and S.blockCount == 0 and not (F.attr("InPvP", false) or F.attr("NearWild", false)) then
+	local wantK = S.mineMode == "Essence" and 3 or (wild and 2 or 1)
+	if wantK == 3 and S.essenceCount == 0 and (hrp.Position - K.essencePos).Magnitude > 120 then
+		hrp.AssemblyLinearVelocity = Vector3.zero; hrp.CFrame = CFrame.new(K.essencePos); return
+	end
+	if wantK == 1 and S.mineMode == "Private" and F.attr("InMine", false) == false and S.blockCount == 0 and not (F.attr("InPvP", false) or F.attr("NearWild", false)) then
 		R.Act:FireServer("MineHome"); return
 	end
 	local hrpPos, now = hrp.Position, os.clock()
@@ -843,6 +828,11 @@ function F.mineStep()
 	if now - S.lastSwing >= 0.25 then R.Mine:FireServer("swing"); S.lastSwing = now end
 	if S.multiMine <= 1 or #S.nearBatch <= 1 then
 		R.Mine:FireServer("mine", b)
+	elseif S.mineDelay == 0 and not S.autoPace then
+		for k = 1, math.min(S.multiMine, #S.nearBatch) do
+			S.burstIdx = (S.burstIdx % #S.nearBatch) + 1
+			if S.nearBatch[S.burstIdx] and S.nearBatch[S.burstIdx].Parent then R.Mine:FireServer("mine", S.nearBatch[S.burstIdx]) end
+		end
 	else
 		S.burstIdx = (S.burstIdx % #S.nearBatch) + 1
 		R.Mine:FireServer("mine", (S.nearBatch[S.burstIdx] and S.nearBatch[S.burstIdx].Parent) and S.nearBatch[S.burstIdx] or b)
@@ -934,7 +924,10 @@ function F.dunHoldFloat(hrp, targetY, crit, posXZ)
 		S.dunMov.airborne, S.dunMov.vy, S.dunMov.fall = crit == true, crit and -0.45 or 0, crit and 1.6 or 0
 		hrp.AssemblyLinearVelocity = crit and K.critVel or Vector3.zero
 	else
-		hrp.AssemblyLinearVelocity = crit and K.critVel or Vector3.new(hrp.AssemblyLinearVelocity.X, math.max(0.5, hrp.AssemblyLinearVelocity.Y), hrp.AssemblyLinearVelocity.Z)
+		hrp.AssemblyLinearVelocity = crit and K.critVel or Vector3.zero
+		if posXZ or math.abs(hrp.Position.Y - targetY) > 0.35 then
+			hrp.CFrame = CFrame.new(posXZ and posXZ.X or hrp.Position.X, targetY, posXZ and posXZ.Z or hrp.Position.Z)
+		end
 	end
 end
 function F.stepTo(hrp, goal, maxStep, crit)
@@ -985,7 +978,7 @@ function F.mobCombatStep(mobSet, allowMove, allowHover, hoverY, delay, maxRange2
 	if not hrp or not hum or hum.Health <= 0 then return nil end
 	local myPos, moveMob, movePos, moveScore, atkMob, atkScore, nearCnt, rangedNear, maxTopY, anyReadyNearXZ = hrp.Position, nil, nil, math.huge, nil, math.huge, 0, false, -9999, false
 	local splitDir = (S.syncOn and S.syncSplit and run and (run.total or 1) > 1 and run.leader ~= G.LP.Name) and -1 or 0
-	if hum.MoveDirection.Magnitude > 0.05 then S.manualMoveUntil = now + 0.5 end
+	if not run and hum.MoveDirection.Magnitude > 0.15 then S.manualMoveUntil = now + 0.5 end
 	for m in pairs(mobSet) do
 		if m.Parent then
 			if m:GetAttribute("Dead") ~= true then
@@ -1741,6 +1734,12 @@ U.SyncPick = T.Dash:CreateDropdown({ name = "Co-Op Accounts (Select Peers)", mul
 		S.syncPick[list] = true; S.syncPickList[1] = list
 	end
 end })
+T.Dash:CreateInput({ name = "Manual Co-Op Partner(s) (Comma-Sep)", flag = "SyncManual", value = "", placeholder = "e.g. alt1, alt2", callback = function(v)
+	table.clear(S.syncPick); table.clear(S.syncPickList)
+	for nm in tostring(v or ""):gmatch("[^,%s]+") do
+		if nm ~= G.LP.Name and not S.syncPick[nm] then S.syncPick[nm] = true; S.syncPickList[#S.syncPickList + 1] = nm end
+	end
+end })
 U.GCoop = T.Dash:CreateGroup()
 U.GCoop:CreateButton({ name = "Refresh Co-Op Accounts", callback = F.refreshCoopList })
 U.GCoop:CreateButton({ name = "Co-Op: Create & Invite Reaper", callback = function() S.bfMode = "rk"; R.BossFight:FireServer("Create") end })
@@ -1749,6 +1748,7 @@ U.GCoop:CreateButton({ name = "Co-Op: Create & Invite Dragon", callback = functi
 T.Dash:CreateSection({ name = "Quick Actions" })
 U.G1 = T.Dash:CreateGroup()
 U.G1:CreateButton({ name = "Teleport Mine", callback = function() R.Act:FireServer("MineHome") end })
+U.G1:CreateButton({ name = "Teleport Essence", callback = function() local h = F.hrp() if h then h.AssemblyLinearVelocity = Vector3.zero h.CFrame = CFrame.new(K.essencePos) end end })
 U.G1:CreateButton({ name = "Teleport Spawn", callback = function() R.Act:FireServer("Spawn") end })
 U.G1:CreateButton({ name = "Sell All", callback = F.sell })
 U.G1:CreateButton({ name = "Reset Mine", callback = function() R.Act:FireServer("MineReset") end })
@@ -1758,7 +1758,7 @@ U.Mine = T.Farm:CreateToggle({ name = "Auto Mine", flag = "AutoMine", value = fa
 	S.mine = v
 	if not v then S.target = nil; table.clear(S.nearBatch) end
 end })
-T.Farm:CreateDropdown({ name = "Mine Target Mode", flag = "MineTargetMode", options = { "Auto", "Private", "Wilderness" }, value = "Auto", callback = function(v)
+T.Farm:CreateDropdown({ name = "Mine Target Mode", flag = "MineTargetMode", options = { "Auto", "Private", "Wilderness", "Essence" }, value = "Auto", callback = function(v)
 	S.mineMode = F.pick1(v, "Auto")
 	S.target = nil
 	table.clear(S.nearBatch)
