@@ -1,7 +1,7 @@
 local E = getgenv()
 if type(E._PP_STOP) == "function" then pcall(E._PP_STOP) end
 local S: { [string]: any } = {
-	mine = false, mineMode = "Auto", mineDelay = 0.05, autoPace = false, multiMine = 2, flyRoam = true, flySpeed = 95, flyHeight = 4,
+	mine = false, mineMode = "Auto", mineDelay = 0.05, autoPace = false, multiMine = 2, minePrio = true, essHop = true, essInstant = true, moveDelay = 0.25, mineAnchor = nil, mineAnchorAt = 0, lastHop = 0, lastPrio = nil, lastPrioAt = 0, reachCnt = 0, prioInReach = false, badBlk = {}, lastBlkSeen = 0, lastBlkAt = 0, stallCnt = 0, flyRoam = true, flySpeed = 95, flyHeight = 4,
 	sell = false, sellDelay = 2, sellFull = true, sellFullSlots = 28, wildSellMode = "Step to Signs + Sell", reset = false, resetPct = 10,
 	rankup = false, mineSelect = true, prestige = false, pickUp = false, pickPres = false,
 	mineUp = false, mineSize = false, minions = false, rewards = false, keys = false,
@@ -15,11 +15,11 @@ local S: { [string]: any } = {
 	dunPortal = true, dunSup = true, dunUp = false, dunGear = false, dunRew = false, dunRewKey = "None",
 	dunRun = nil, dunShop = nil, dunShopPending = false, dunShopSyncAt = 0, eappleUntil = 0, dunMobs = {}, worldMobs = {}, dunHitAt = {}, dunIFrame = {}, dunHpCache = {}, lastDunAct = 0, lastDunSup = 0, lastDunShop = 0, lastDunCreate = 0, lastDunStart = 0, dunBody = nil, dunMov = nil, eatUntil = 0, dodgePhase = 0, shotDodgeUntil = 0, dunShots = {},
 	syncOn = true, syncRole = "Auto", syncSplit = true, syncWaitMax = 20, dunCoop = true, rkCoop = true, endCoop = true, bfMode = nil, bfLobby = nil, syncPeers = {}, syncPeersByName = {}, syncPick = {}, syncPickList = {}, syncLobbyAt = 0, syncLastWrite = 0, syncOff = 0, lastInvChk = 0,
-	minionUp = false, contractsAuto = false, essAutoBuy = false, essBuyList = {"finder", "speed", "tokens"}, schedMode = "Balanced", lastMinionUp = 0, lastContract = 0, lastEssBuy = 0,
+	minionUp = false, contractsAuto = false, essAutoBuy = false, essBoostCap = true, essBuyList = {"finder", "speed", "tokens"}, essBuyNames = {"Essence Finder", "3x Mining Speed", "2x Tokens"}, essReady = false, essPending = nil, essPendAt = 0, essBoughtKey = nil, essBoughtAt = 0, essSkip = {}, schedMode = "Balanced", lastMinionUp = 0, lastContract = 0, lastEssBuy = 0,
 	rkAuto = false, rkFarm = true, rkSkip = true, rkSignUp = false, rkDiff = 1, rkMode = "Auto (On Break)", rkAlwaysCrit = true, bowDrawAt = 0, rkRun = nil, rkState = nil, rkModel = nil, lastRkJoin = 0, lastRkAct = 0, lastRkMove = 0,
 	hkAuto = false, hkFarm = true, hkRun = nil, hkState = nil, hkModel = nil, lastHkJoin = 0, lastHkAct = 0,
 	endAuto = false, endFarm = true, endRun = nil, endState = nil, endModel = nil, lastEndJoin = 0, lastEndAct = 0,
-	mineId = "", blocks = {}, blockCount = 0, wildCount = 0, essenceCount = 0, target = nil,
+	mineId = "", blocks = {}, prioBlocks = {}, blockHits = {}, minedAt = {}, blockCount = 0, wildCount = 0, essenceCount = 0, target = nil,
 	nearBatch = {}, lastBatch = 0, batchPos = Vector3.zero, lastMove = 0, manualMoveUntil = 0, lastSwing = 0, burstIdx = 0,
 	deathDrops = {}, groundDrops = {}, pvpTarget = nil,
 	conns = {}, threads = {}, lastMine = 0, lastSell = 0, lastReset = 0, lastMinion = 0,
@@ -85,10 +85,56 @@ local K = {
 	rkModeOpts = {"Auto (On Break)", "Sword Only", "Bow Only"},
 	syncRoles = {"Auto", "Leader", "Follower"},
 	dunRewOpts = {"None", "tokens", "ancient", "backpack", "sell15", "token30", "pickexp1", "pickexp2", "pickexp3", "pickexp4"},
-	wildPos = Vector3.new(0, 52, -187), wildSellPos = Vector3.new(0, 27.5, -288), essencePos = Vector3.new(-8838.3, 24, 124.1),
+	wildPos = Vector3.new(0, 52, -187), wildSellPos = Vector3.new(0, 27.5, -288), essencePos = Vector3.new(-8838.3, 24, 124.1), essCenter = Vector3.new(-8838.3, 24, 1.7),
+	essOpts = {}, essMap = {},
+	themeOpts = {"Obsidian Prism", "Crimson Ember", "Cobalt", "Ember", "Amethyst", "Frost", "Rose", "Default"},
+	themes = {
+		["Obsidian Prism"] = {
+			CornerRoundness = UDim.new(0, 12), ElementCornerRadius = UDim.new(0, 8), PillCornerRadius = UDim.new(0, 8),
+			LiveAnimation = false,
+			WindowColor = ColorSequence.new(Color3.fromRGB(11, 14, 21), Color3.fromRGB(17, 22, 34)),
+			ShadowColor = Color3.fromRGB(3, 5, 9), SurfaceStroke = Color3.fromRGB(39, 52, 77),
+			TitlingColor = Color3.fromRGB(242, 246, 255), ContentColor = Color3.fromRGB(213, 222, 238),
+			ElementTextHoverColor = Color3.fromRGB(255, 255, 255), ActionColor = Color3.fromRGB(142, 164, 200),
+			PlaceholderColor = Color3.fromRGB(108, 124, 152),
+			TabColor = Color3.fromRGB(238, 245, 255),
+			TabBackground = ColorSequence.new(Color3.fromRGB(28, 134, 238), Color3.fromRGB(98, 70, 232)),
+			TabStroke = ColorSequence.new(Color3.fromRGB(82, 186, 255), Color3.fromRGB(146, 122, 255)),
+			ElementGradient = ColorSequence.new(Color3.fromRGB(22, 29, 44), Color3.fromRGB(17, 23, 35)),
+			ElementStroke = Color3.fromRGB(38, 52, 78), ElementStrokeHover = Color3.fromRGB(72, 168, 255),
+			StatBackground = Color3.fromRGB(15, 21, 33),
+			AccentColor = Color3.fromRGB(56, 198, 255), AccentStroke = Color3.fromRGB(122, 220, 255), AccentGlow = 0.85,
+			SliderBackground = Color3.fromRGB(27, 36, 54), SliderBackgroundHover = Color3.fromRGB(35, 47, 70),
+			SliderProgress = ColorSequence.new(Color3.fromRGB(38, 166, 255), Color3.fromRGB(124, 92, 255)),
+			SliderStroke = Color3.fromRGB(48, 66, 98), SliderHandle = Color3.fromRGB(244, 248, 255),
+			ToggleTrack = Color3.fromRGB(34, 44, 65), ToggleKnobOff = Color3.fromRGB(112, 130, 162),
+			DropdownHighlight = Color3.fromRGB(31, 56, 92),
+			FieldBackground = Color3.fromRGB(14, 19, 30), FieldGlow = Color3.fromRGB(46, 124, 246),
+			NeutralButton = Color3.fromRGB(28, 37, 56), NeutralButtonHover = Color3.fromRGB(38, 50, 74), NeutralButtonStroke = Color3.fromRGB(54, 72, 104),
+			ErrorColor = Color3.fromRGB(255, 91, 110), ErrorStrokeColor = Color3.fromRGB(255, 135, 149),
+		},
+		["Crimson Ember"] = {
+			CornerRoundness = UDim.new(0, 12), ElementCornerRadius = UDim.new(0, 8), PillCornerRadius = UDim.new(0, 8),
+			LiveAnimation = false,
+			WindowColor = ColorSequence.new(Color3.fromRGB(18, 12, 14), Color3.fromRGB(26, 16, 18)),
+			ShadowColor = Color3.fromRGB(6, 3, 4), SurfaceStroke = Color3.fromRGB(72, 42, 46),
+			TitlingColor = Color3.fromRGB(255, 244, 240), ContentColor = Color3.fromRGB(232, 212, 208),
+			ElementTextHoverColor = Color3.fromRGB(255, 255, 255), ActionColor = Color3.fromRGB(196, 152, 146),
+			TabColor = Color3.fromRGB(255, 246, 242),
+			TabBackground = ColorSequence.new(Color3.fromRGB(214, 62, 54), Color3.fromRGB(234, 122, 42)),
+			TabStroke = ColorSequence.new(Color3.fromRGB(255, 118, 92), Color3.fromRGB(255, 174, 88)),
+			ElementGradient = ColorSequence.new(Color3.fromRGB(32, 21, 24), Color3.fromRGB(25, 17, 20)),
+			ElementStroke = Color3.fromRGB(66, 38, 42), ElementStrokeHover = Color3.fromRGB(246, 118, 72),
+			StatBackground = Color3.fromRGB(24, 15, 18),
+			AccentColor = Color3.fromRGB(255, 126, 62), AccentStroke = Color3.fromRGB(255, 184, 124), AccentGlow = 0.85,
+			SliderProgress = ColorSequence.new(Color3.fromRGB(224, 68, 56), Color3.fromRGB(255, 154, 58)),
+			DropdownHighlight = Color3.fromRGB(78, 36, 32),
+		},
+		Cobalt = "cobalt", Ember = "ember", Amethyst = "amethyst", Frost = "frost", Rose = "rose", Default = "default",
+	},
 	up2 = Vector3.new(0, 2, 0), up3 = Vector3.new(0, 3, 0), up36 = Vector3.new(0, 3.6, 0), up4 = Vector3.new(0, 4, 0),
 	critPrev = Vector3.new(0, 0.85, 0), critVel = Vector3.new(0, -16, 0),
-	altarOff = Vector3.new(0, 4, 5), exitOff = Vector3.new(5, 0, 0),
+	altarOff = Vector3.new(0, 4, 5), exitOff = Vector3.new(5, 0, 0), eyeOff = Vector3.new(0, 2.57, 0),
 	shopSell = {}, wildSigns = {},
 	blocksFolder = workspace:WaitForChild("PrisonPrestigeMap"):WaitForChild("Mine"):WaitForChild("Blocks"),
 	wildSignFolder = workspace:WaitForChild("PrisonPrestigeMap"):WaitForChild("Gameplay"):WaitForChild("SellSigns"),
@@ -108,6 +154,10 @@ for ci, cat in ipairs(R.Shop.categories) do
 			if it.sell and it.name then K.shopSell[it.name:lower()] = {c = ci, p = pi, s = si, sell = it.sell} end
 		end
 	end
+end
+for _, it in ipairs(R.EssShop.SHOP or {}) do
+	K.essOpts[#K.essOpts + 1] = it.name
+	K.essMap[it.name] = it.key
 end
 local F: { [string]: any }, U: { [string]: any }, T: { [string]: any }, W: any = {}, {}, {}, nil
 function F.pick1(v, def)
@@ -183,6 +233,11 @@ function F.addBlock(b)
 	S.tmpK = F.blockKind(b)
 	if S.tmpK and not S.blocks[b] then
 		S.blocks[b] = S.tmpK
+		S.blockHits[b] = b:GetAttribute("HitsLeft") or b:GetAttribute("Hits") or 4
+		S.tmpBt = b:GetAttribute("BlockType")
+		if b.Name == "Beacon" or b.Name == "Essence Crystal" or S.tmpBt == "Beacon" or S.tmpBt == "Essence Crystal" then
+			S.prioBlocks[b] = S.tmpK
+		end
 		if S.tmpK == 1 then S.blockCount += 1 elseif S.tmpK == 3 then S.essenceCount += 1 else S.wildCount += 1 end
 	end
 end
@@ -190,7 +245,12 @@ function F.remBlock(b)
 	if S.blocks[b] then
 		if S.blocks[b] == 1 then S.blockCount -= 1 elseif S.blocks[b] == 3 then S.essenceCount -= 1 else S.wildCount -= 1 end
 		S.blocks[b] = nil
+		S.prioBlocks[b] = nil
+		S.blockHits[b] = nil
+		S.minedAt[b] = nil
+		S.badBlk[b] = nil
 		if S.target == b then S.target = nil end
+		if S.lastPrio == b then S.lastPrio = nil end
 	end
 end
 function F.addChest(c)
@@ -238,11 +298,16 @@ function F.refreshCoopList()
 end
 function F.initCaches()
 	table.clear(S.blocks)
+	table.clear(S.prioBlocks)
+	table.clear(S.blockHits)
+	table.clear(S.minedAt)
+	table.clear(S.badBlk)
 	table.clear(S.nearBatch)
 	table.clear(S.myChests)
 	table.clear(S.chestSkip)
 	S.blockCount = 0
 	S.wildCount = 0
+	S.essenceCount = 0
 	for _, b in ipairs(K.blocksFolder:GetChildren()) do F.addBlock(b) end
 	F.conn(K.blocksFolder.ChildAdded, F.addBlock)
 	F.conn(K.blocksFolder.ChildRemoved, F.remBlock)
@@ -507,10 +572,10 @@ end
 function F.wepScore(s)
 	return K.weaponTier[s.id] and (K.weaponTier[s.id] * 100 + ((s.meta and s.meta.ench and s.meta.ench.sharpness) or 0) * 10) or nil
 end
-function F.glideTo(hrp, goal)
+function F.glideTo(hrp, goal, minD)
 	if os.clock() < S.manualMoveUntil or os.clock() - S.lastMove < 0.09 then return end
 	local pos, delta = hrp.Position, goal - hrp.Position
-	if delta.Magnitude < 5.5 then return end
+	if delta.Magnitude < (minD or 1.5) then return end
 	local nxt = pos + delta.Unit * math.min(delta.Magnitude, math.max(7.5, S.flySpeed * 0.11))
 	F.dunHoldFloat(hrp, nxt.Y, false, nxt)
 	hrp.CFrame = CFrame.new(nxt)
@@ -770,79 +835,174 @@ function F.sortInventory()
 		if util and util ~= 5 then F.move(util, 5); task.wait(0.04) end
 	end)
 end
-function F.refreshBatch(hrpPos, wantK)
+function F.anchorFor(pos, wantK)
+	if wantK == 3 then
+		return Vector3.new(pos.X, math.clamp(pos.Y - 1.5, 4.0, 14.0), pos.Z)
+	end
+	return Vector3.new(pos.X, pos.Y + math.min(S.flyHeight, 3.0), pos.Z)
+end
+function F.refreshBatch(eyePos, wantK)
 	table.clear(S.nearBatch)
-	local best, bestScore, beaconNear, beaconFar, bestNear, bestNearScore = nil, math.huge, nil, nil, nil, math.huge
-	for b, bk in pairs(S.blocks) do
-		if not b.Parent then F.remBlock(b)
-		elseif bk == wantK then
-			local pos = b.Position
-			local d2 = (pos.X - hrpPos.X) ^ 2 + (pos.Y - hrpPos.Y) ^ 2 + (pos.Z - hrpPos.Z) ^ 2
-			local isBeacon = b.Name == "Beacon" or b.Name == "Essence Crystal" or b:GetAttribute("BlockType") == "Beacon" or b:GetAttribute("BlockType") == "Essence Crystal"
-			if d2 <= 220 then
-				S.nearBatch[#S.nearBatch + 1] = b
-				if isBeacon and not beaconNear then beaconNear = b end
-				local nsc = (b:GetAttribute("HitsLeft") or b:GetAttribute("Hits") or 4) * 1000 + d2 - pos.Y * 10
-				if nsc < bestNearScore then bestNearScore, bestNear = nsc, b end
-			elseif isBeacon and not beaconFar then beaconFar = b end
-			if d2 - pos.Y * 8 < bestScore then bestScore, best = d2 - pos.Y * 8, b end
+	S.tmpNow, S.tmpPrio, S.tmpNorm, S.tmpR2 = os.clock(), {}, {}, (wantK == 3 and 316 or 280)
+	S.tmpBest, S.tmpBSc, S.tmpPN, S.tmpPND, S.tmpPF, S.tmpPFD, S.tmpNN, S.tmpNNS, S.tmpFarN, S.tmpFarND = nil, math.huge, nil, math.huge, nil, math.huge, nil, math.huge, nil, math.huge
+	S.reachCnt, S.prioInReach = 0, false
+	if S.minePrio then
+		for b, bk in pairs(S.prioBlocks) do
+			if not b.Parent then F.remBlock(b)
+			elseif bk == wantK and (not S.badBlk[b] or S.tmpNow >= S.badBlk[b]) then
+				S.tmpP = b.Position
+				S.tmpD2 = (S.tmpP.X - eyePos.X) ^ 2 + (S.tmpP.Y - eyePos.Y) ^ 2 + (S.tmpP.Z - eyePos.Z) ^ 2
+				if S.tmpD2 <= S.tmpR2 then
+					S.prioInReach = true
+					if not S.minedAt[b] or S.tmpNow >= S.minedAt[b] then
+						S.tmpPrio[#S.tmpPrio + 1] = b
+						if S.tmpD2 < S.tmpPND then S.tmpPND, S.tmpPN = S.tmpD2, b end
+					end
+				elseif S.tmpD2 < S.tmpPFD then
+					S.tmpPFD, S.tmpPF = S.tmpD2, b
+				end
+			end
 		end
 	end
-	S.target, S.lastBatch, S.batchPos = beaconNear or bestNear or beaconFar or best, os.clock(), hrpPos
+	for b, bk in pairs(S.blocks) do
+		if not b.Parent then F.remBlock(b)
+		elseif bk == wantK and (not S.badBlk[b] or S.tmpNow >= S.badBlk[b]) then
+			S.tmpP = b.Position
+			S.tmpD2 = (S.tmpP.X - eyePos.X) ^ 2 + (S.tmpP.Y - eyePos.Y) ^ 2 + (S.tmpP.Z - eyePos.Z) ^ 2
+			if S.tmpD2 <= S.tmpR2 then
+				S.reachCnt += 1
+				if not S.minedAt[b] or S.tmpNow >= S.minedAt[b] then
+					if not (S.minePrio and S.prioBlocks[b]) then S.tmpNorm[#S.tmpNorm + 1] = b end
+					S.tmpNsc = (wantK == 3 and 1 or (S.blockHits[b] or 4)) * 1000 + S.tmpD2 - (wantK == 3 and 0 or S.tmpP.Y * 10)
+					if S.tmpNsc < S.tmpNNS then S.tmpNNS, S.tmpNN = S.tmpNsc, b end
+				end
+			elseif S.tmpD2 < S.tmpFarND then
+				S.tmpFarND, S.tmpFarN = S.tmpD2, b
+			end
+			S.tmpFsc = S.tmpD2 - (wantK == 3 and 0 or S.tmpP.Y * 8)
+			if S.tmpFsc < S.tmpBSc then S.tmpBSc, S.tmpBest = S.tmpFsc, b end
+		end
+	end
+	for i = 1, #S.tmpPrio do S.nearBatch[#S.nearBatch + 1] = S.tmpPrio[i] end
+	for i = 1, #S.tmpNorm do S.nearBatch[#S.nearBatch + 1] = S.tmpNorm[i] end
+	S.tmpFarTgt = S.tmpPF or S.tmpFarN or S.tmpBest
+	if S.tmpPN then S.target = S.tmpPN
+	elseif S.minePrio and S.essHop and wantK == 3 and not S.prioInReach and S.tmpPF then S.target = S.tmpPF
+	elseif S.tmpNN then S.target = S.tmpNN
+	else S.target = S.tmpFarTgt end
+	S.lastBatch, S.batchPos = S.tmpNow, eyePos
 end
 function F.mineStep()
 	if not S.mine or S.chestBusy or S.dunRun or S.rkRun or S.hkRun or S.endRun or S.bfLobby or S.pvpTarget or S.mobTarget or F.attr("InSpawn", false) == true then return end
 	local hrp, hum, wild = F.hrp(), F.hum(), F.wantWild()
 	if not hrp then return end
-	if hum and hum.MoveDirection.Magnitude > 0.05 then S.manualMoveUntil = os.clock() + 0.5 end
-	local wantK = S.mineMode == "Essence" and 3 or (wild and 2 or 1)
-	if wantK == 3 and S.essenceCount == 0 and (hrp.Position - K.essencePos).Magnitude > 120 then
-		hrp.AssemblyLinearVelocity = Vector3.zero; hrp.CFrame = CFrame.new(K.essencePos); return
+	S.tmpNow = os.clock()
+	if hum and hum.MoveDirection.Magnitude > 0.05 then S.manualMoveUntil = S.tmpNow + 0.5; S.mineAnchor = nil end
+	S.tmpWK = S.mineMode == "Essence" and 3 or (wild and 2 or 1)
+	S.tmpR2 = S.tmpWK == 3 and 316 or 280
+	if S.tmpWK == 3 and S.essenceCount == 0 and (hrp.Position - K.essCenter).Magnitude > 120 then
+		S.mineAnchor = K.essCenter
+		F.dunHoldFloat(hrp, K.essCenter.Y, false, K.essCenter)
+		hrp.CFrame = CFrame.new(K.essCenter)
+		S.lastHop = S.tmpNow; S.mineAnchorAt = S.tmpNow; return
 	end
-	if wantK == 1 and S.mineMode == "Private" and F.attr("InMine", false) == false and S.blockCount == 0 and not (F.attr("InPvP", false) or F.attr("NearWild", false)) then
-		R.Act:FireServer("MineHome"); return
+	if S.tmpWK == 1 and S.mineMode == "Private" and F.attr("InMine", false) == false and S.blockCount == 0 and not (F.attr("InPvP", false) or F.attr("NearWild", false)) then
+		S.mineAnchor = nil; R.Act:FireServer("MineHome"); return
 	end
-	local hrpPos, now = hrp.Position, os.clock()
-	local needScan = #S.nearBatch == 0 or (now - S.lastBatch >= 0.14) or (hrpPos - S.batchPos).Magnitude > 3
-	if not needScan then
+	if S.mineAnchor and S.tmpNow >= S.manualMoveUntil then
+		F.dunHoldFloat(hrp, S.mineAnchor.Y, false, S.mineAnchor)
+		hrp.CFrame = CFrame.new(S.mineAnchor)
+	end
+	S.tmpPos = (S.mineAnchor or hrp.Position) + K.eyeOff
+	S.tmpCurBlk = F.ls("Blocks")
+	if S.tmpCurBlk ~= S.lastBlkSeen then
+		S.lastBlkSeen, S.lastBlkAt, S.stallCnt = S.tmpCurBlk, S.tmpNow, 0
+	elseif S.lastBlkAt > 0 and S.tmpNow - S.lastBlkAt >= 0.7 then
+		S.stallCnt = (S.stallCnt or 0) + 1
+		table.clear(S.minedAt); S.lastPrio = nil; S.lastBatch = 0
+		if S.stallCnt >= 2 and S.target then S.badBlk[S.target] = S.tmpNow + 3; S.target = nil; S.mineAnchor = nil; S.stallCnt = 0 end
+		S.lastBlkAt = S.tmpNow
+	end
+	S.tmpNeed = #S.nearBatch == 0 or (S.tmpNow - S.lastBatch >= 0.12) or (S.tmpPos - S.batchPos).Magnitude > 2.5
+	if not S.tmpNeed then
 		for i = #S.nearBatch, 1, -1 do
-			if not S.nearBatch[i].Parent or S.blocks[S.nearBatch[i]] ~= wantK then table.remove(S.nearBatch, i) end
+			if not S.nearBatch[i].Parent or S.blocks[S.nearBatch[i]] ~= S.tmpWK or (S.minedAt[S.nearBatch[i]] and S.tmpNow < S.minedAt[S.nearBatch[i]]) then table.remove(S.nearBatch, i) end
 		end
-		if #S.nearBatch == 0 then needScan = true end
+		if #S.nearBatch == 0 then S.tmpNeed = true end
 	end
-	if needScan then F.refreshBatch(hrpPos, wantK) end
-	local b = S.target
-	if not b or not b.Parent or S.blocks[b] ~= wantK then
-		F.refreshBatch(hrpPos, wantK)
-		b = S.target
-		if not b then return end
+	if S.tmpNeed then F.refreshBatch(S.tmpPos, S.tmpWK) end
+	S.tmpB = S.target
+	if S.tmpB and (not S.tmpB.Parent or S.blocks[S.tmpB] ~= S.tmpWK) then
+		F.refreshBatch(S.tmpPos, S.tmpWK)
+		S.tmpB = S.target
 	end
-	if not F.equipPick() or now < S.invLockUntil then return end
-	local d = b.Position - hrpPos
-	if (d.X * d.X + d.Y * d.Y + d.Z * d.Z) > 220 then
-		local goal = Vector3.new(b.Position.X, b.Position.Y + S.flyHeight, b.Position.Z)
-		if S.flyRoam then F.glideTo(hrp, goal)
-		elseif now >= S.manualMoveUntil then
-			F.dunHoldFloat(hrp, goal.Y, false, goal)
-			hrp.CFrame = CFrame.new(goal)
+	S.tmpMove = false
+	if S.tmpWK == 3 and S.reachCnt <= 3 and not S.prioInReach and S.tmpFarTgt and S.tmpFarTgt.Parent then
+		S.tmpB = S.tmpFarTgt
+	end
+	if S.tmpB then
+		S.tmpD = S.tmpB.Position - S.tmpPos
+		S.tmpMove = (S.tmpD.X * S.tmpD.X + S.tmpD.Y * S.tmpD.Y + S.tmpD.Z * S.tmpD.Z) > S.tmpR2
+	end
+	S.tmpWantHop = S.tmpMove and (S.reachCnt <= (S.tmpWK == 3 and 3 or 0) or (S.tmpWK == 3 and S.minePrio and S.essHop and not S.prioInReach and S.prioBlocks[S.tmpB]))
+	if S.tmpWantHop and S.tmpNow >= S.manualMoveUntil then
+		S.tmpWaitPrio = S.lastPrio ~= nil and S.lastPrio.Parent ~= nil and S.blocks[S.lastPrio] == S.tmpWK and (S.tmpNow - S.lastPrioAt < S.moveDelay)
+		if not S.tmpWaitPrio then
+			S.tmpGoal = F.anchorFor(S.tmpB.Position, S.tmpWK)
+			if S.essInstant or not S.flyRoam then
+				S.mineAnchor = S.tmpGoal
+				F.dunHoldFloat(hrp, S.tmpGoal.Y, false, S.tmpGoal)
+				hrp.CFrame = CFrame.new(S.tmpGoal)
+				S.lastHop = S.tmpNow; S.mineAnchorAt = S.tmpNow; S.lastMove = S.tmpNow
+				F.refreshBatch(S.tmpGoal + K.eyeOff, S.tmpWK)
+			else
+				S.tmpCur = S.mineAnchor or hrp.Position
+				S.tmpDel = S.tmpGoal - S.tmpCur
+				S.tmpNxt = S.tmpDel.Magnitude > 1 and (S.tmpCur + S.tmpDel.Unit * math.min(S.tmpDel.Magnitude, math.max(8, S.flySpeed * 0.04))) or S.tmpGoal
+				S.mineAnchor = S.tmpNxt
+				F.dunHoldFloat(hrp, S.tmpNxt.Y, false, S.tmpNxt)
+				hrp.CFrame = CFrame.new(S.tmpNxt)
+				S.lastMove = S.tmpNow
+				if (S.tmpGoal - S.tmpNxt).Magnitude < 1.5 then F.refreshBatch(S.tmpNxt + K.eyeOff, S.tmpWK) end
+			end
 		end
-		b = S.nearBatch[1]
-		if not b or not b.Parent then return end
 	end
-	if now - S.lastMine < (S.autoPace and (R.CS.mineIv and R.CS.mineIv() or 0.12) or S.mineDelay) then return end
-	if now - S.lastSwing >= 0.25 then R.Mine:FireServer("swing"); S.lastSwing = now end
+	if not F.equipPick() or S.tmpNow < S.invLockUntil or #S.nearBatch == 0 then return end
+	if S.tmpNow - S.lastMine < (S.autoPace and (R.CS.mineIv and R.CS.mineIv() or 0.12) or S.mineDelay) then return end
+	if S.tmpNow - S.lastSwing >= 0.25 then R.Mine:FireServer("swing"); S.lastSwing = S.tmpNow end
+	S.tmpCd = (S.tmpNow - S.mineAnchorAt < 0.09) and 0.10 or 0.18
 	if S.multiMine <= 1 or #S.nearBatch <= 1 then
-		R.Mine:FireServer("mine", b)
+		S.tmpTgt = S.nearBatch[1]
+		if S.tmpTgt and S.tmpTgt.Parent then
+			R.Mine:FireServer("mine", S.tmpTgt)
+			if S.prioBlocks[S.tmpTgt] then S.lastPrio, S.lastPrioAt = S.tmpTgt, S.tmpNow end
+			if S.tmpWK == 3 or (S.blockHits[S.tmpTgt] or 4) <= 1 then S.minedAt[S.tmpTgt] = S.tmpNow + S.tmpCd end
+		end
 	elseif S.mineDelay == 0 and not S.autoPace then
-		for k = 1, math.min(S.multiMine, #S.nearBatch) do
-			S.burstIdx = (S.burstIdx % #S.nearBatch) + 1
-			if S.nearBatch[S.burstIdx] and S.nearBatch[S.burstIdx].Parent then R.Mine:FireServer("mine", S.nearBatch[S.burstIdx]) end
+		S.tmpSent = 0
+		for i = 1, #S.nearBatch do
+			if S.tmpSent >= S.multiMine then break end
+			S.tmpTgt = S.nearBatch[i]
+			if S.tmpTgt and S.tmpTgt.Parent and (not S.minedAt[S.tmpTgt] or S.tmpNow >= S.minedAt[S.tmpTgt]) then
+				R.Mine:FireServer("mine", S.tmpTgt)
+				if S.prioBlocks[S.tmpTgt] then S.lastPrio, S.lastPrioAt = S.tmpTgt, S.tmpNow end
+				if S.tmpWK == 3 or (S.blockHits[S.tmpTgt] or 4) <= 1 then S.minedAt[S.tmpTgt] = S.tmpNow + S.tmpCd end
+				S.tmpSent += 1
+			end
 		end
 	else
-		S.burstIdx = (S.burstIdx % #S.nearBatch) + 1
-		R.Mine:FireServer("mine", (S.nearBatch[S.burstIdx] and S.nearBatch[S.burstIdx].Parent) and S.nearBatch[S.burstIdx] or b)
+		S.tmpTgt = (S.minePrio and S.prioBlocks[S.nearBatch[1]]) and S.nearBatch[1] or nil
+		if not S.tmpTgt then
+			S.burstIdx = (S.burstIdx % #S.nearBatch) + 1
+			S.tmpTgt = (S.nearBatch[S.burstIdx] and S.nearBatch[S.burstIdx].Parent) and S.nearBatch[S.burstIdx] or S.nearBatch[1]
+		end
+		if S.tmpTgt and S.tmpTgt.Parent then
+			R.Mine:FireServer("mine", S.tmpTgt)
+			if S.prioBlocks[S.tmpTgt] then S.lastPrio, S.lastPrioAt = S.tmpTgt, S.tmpNow end
+			if S.tmpWK == 3 or (S.blockHits[S.tmpTgt] or 4) <= 1 then S.minedAt[S.tmpTgt] = S.tmpNow + S.tmpCd end
+		end
 	end
-	S.lastMine = now
+	S.lastMine = S.tmpNow
 end
 function F.eatBestFood(now)
 	if now - S.lastHeal < 2 or not F.hotbarFree() then return false end
@@ -1667,14 +1827,15 @@ end
 function F.tryUseItems()
 	if not S.useItems or not R.CS.slots or S.pvpTarget or S.chestBusy then return end
 	local prevSel, used = R.CS.selected or 1, 0
+	S.tmpCap = S.mine and 1 or 6
 	for i = 1, 36 do
-		if used >= 6 then break end
+		if used >= S.tmpCap then break end
 		local sl = R.CS.slots[i]
 		if sl and type(sl.id) == "string" then
 			local match = false
 			for _, pat in ipairs(K.usable) do if sl.id:find(pat, 1, true) then match = true; break end end
 			if match then
-				local cnt = math.min(tonumber(sl.count) or 1, 6 - used)
+				local cnt = math.min(tonumber(sl.count) or 1, S.tmpCap - used)
 				F.withInvLock(function()
 					local hs = i <= 9 and i or F.freeHotbar()
 					if i > 9 then F.move(i, hs); task.wait(0.08) end
@@ -1693,6 +1854,86 @@ function F.tryUseItems()
 		end
 	end
 end
+function F.essCanFit(id)
+	if not id or not R.CS.slots then return true end
+	for i = 1, 36 do
+		if not R.CS.slots[i] or (R.CS.slots[i].id == id and (R.CS.slots[i].count or 1) < (R.IC.STACK or 64)) then return true end
+	end
+	return false
+end
+function F.essPickReady()
+	S.tmpEss, S.tmpSrv, S.tmpNow = F.attr("EssenceNow", 0), workspace:GetServerTimeNow(), os.clock()
+	for _, ek in ipairs(S.essBuyList) do
+		S.tmpIt = R.EssShop.byKey[ek]
+		if S.tmpIt and (S.essSkip[ek] or 0) <= S.tmpNow
+			and not R.EssShop.owned(G.LP, S.tmpIt)
+			and (not S.tmpIt.hourly or R.EssShop.left(G.LP, ek, S.tmpSrv) > 0)
+			and (not (S.essBoostCap and S.tmpIt.n and S.tmpIt.attr) or F.attr(S.tmpIt.attr, 0) < 900)
+			and (not S.tmpIt.item or F.essCanFit(S.tmpIt.item))
+			and S.tmpEss >= (R.EssShop.price(G.LP, S.tmpIt) or 1e12) then
+			return ek, S.tmpIt
+		end
+	end
+	return nil, nil
+end
+function F.tryEssBuy(waitConfirm)
+	if waitConfirm then table.clear(S.essSkip) end
+	if S.essPending then
+		if S.essBoughtAt >= S.essPendAt and S.essBoughtKey == S.essPending then
+			S.essPending = nil
+		elseif os.clock() - S.essPendAt >= 1.8 then
+			S.essSkip[S.essPending] = os.clock() + 10
+			S.essPending = nil
+		elseif not waitConfirm then
+			return nil
+		end
+	end
+	local ek, it = F.essPickReady()
+	if not ek then return nil end
+	local t0 = os.clock()
+	S.essPending, S.essPendAt, S.lastEssBuy = ek, t0, t0
+	R.Essence:FireServer("Buy", ek)
+	if waitConfirm then
+		while os.clock() - t0 < 1.0 do
+			if S.essBoughtAt >= t0 and S.essBoughtKey == ek then
+				S.essPending = nil
+				return it.name, true
+			end
+			task.wait(0.05)
+		end
+		S.essSkip[ek] = os.clock() + 10
+		if S.essPending == ek then S.essPending = nil end
+		return it.name, false
+	end
+	return it.name
+end
+function F.applyEssList(list)
+	table.clear(S.essBuyList); table.clear(S.essBuyNames); table.clear(S.essSkip)
+	S.lastEssBuy = 0; S.essPending = nil
+	if type(list) == "table" then
+		if #list > 0 then
+			for _, nm in ipairs(list) do
+				S.tmpEk = K.essMap[tostring(nm)]
+				if S.tmpEk and not table.find(S.essBuyList, S.tmpEk) then
+					S.essBuyNames[#S.essBuyNames + 1] = tostring(nm)
+					S.essBuyList[#S.essBuyList + 1] = S.tmpEk
+				end
+			end
+		else
+			for nm, on in pairs(list) do
+				if on == true then
+					S.tmpEk = K.essMap[tostring(nm)]
+					if S.tmpEk and not table.find(S.essBuyList, S.tmpEk) then
+						S.essBuyNames[#S.essBuyNames + 1] = tostring(nm)
+						S.essBuyList[#S.essBuyList + 1] = S.tmpEk
+					end
+				end
+			end
+		end
+	elseif type(list) == "string" and K.essMap[list] then
+		S.essBuyNames[1] = list; S.essBuyList[1] = K.essMap[list]
+	end
+end
 function F.fmt(n)
 	if n >= 1e12 then return string.format("%.2fT", n / 1e12)
 	elseif n >= 1e9 then return string.format("%.2fB", n / 1e9)
@@ -1702,35 +1943,53 @@ function F.fmt(n)
 end
 local Rayfield = loadstring(game:HttpGet("https://sirius.menu/gen2"))()
 W = Rayfield:CreateWindow({
-	name = "Prison Prestige", subtitle = "Full Auto Play & PvP", sidebarLayout = true, theme = "cobalt",
+	name = "Prison Prestige", subtitle = "Obsidian Edition", sidebarLayout = true, theme = K.themes["Obsidian Prism"],
 	configuration = { autoSave = true, autoLoad = true, fileName = "PrisonPrestige" },
 })
-T = {
-	Dash = W:CreateTab({ name = "Dashboard" }),
-	Farm = W:CreateTab({ name = "Auto Farm" }),
-	Prog = W:CreateTab({ name = "Progression" }),
-	PvP = W:CreateTab({ name = "Wilderness PvP" }),
-	Dun = W:CreateTab({ name = "Dungeons" }),
-	Reap = W:CreateTab({ name = "Reaper Event" }),
-	Boss = W:CreateTab({ name = "Hollow & Dragon" }),
-	Inv = W:CreateTab({ name = "Inventory" }),
-	Rew = W:CreateTab({ name = "Keys & Rewards" }),
-	Misc = W:CreateTab({ name = "Misc & Perf" }),
-}
+W:CreateSection({ name = "Overview" })
+T.Dash = W:CreateTab({ name = "Dashboard", icon = "layout-dashboard" })
+W:CreateSection({ name = "Farming" })
+T.Farm = W:CreateTab({ name = "Mining & Economy", icon = "pickaxe" })
+T.Prog = W:CreateTab({ name = "Progression", icon = "trending-up" })
+W:CreateSection({ name = "Combat & Bosses" })
+T.PvP = W:CreateTab({ name = "PvP & Mobs", icon = "swords" })
+T.Dun = W:CreateTab({ name = "Dungeons", icon = "castle" })
+T.Reap = W:CreateTab({ name = "Reaper Event", icon = "skull" })
+T.Boss = W:CreateTab({ name = "Hollow & Dragon", icon = "flame" })
+W:CreateSection({ name = "Utility" })
+T.Inv = W:CreateTab({ name = "Inventory & Sell", icon = "backpack" })
+T.Rew = W:CreateTab({ name = "Keys & Rewards", icon = "gift" })
+T.Misc = W:CreateTab({ name = "Settings & Perf", icon = "settings" })
+
+T.Dash:CreateSection({ name = "Live Telemetry" })
+U.StatsRow = T.Dash:CreateGroup({ direction = "row" })
+U.Coins = U.StatsRow:CreateStat({ name = "Coins", prefix = "$", value = F.ls("Coins") })
+U.Blocks = U.StatsRow:CreateStat({ name = "Blocks", value = F.ls("Blocks") })
+U.Rate = U.StatsRow:CreateStat({ name = "Per Min", prefix = "$", value = 0 })
+U.Ess = U.StatsRow:CreateStat({ name = "Essence", value = F.attr("EssenceNow", 0) })
+U.Info = T.Dash:CreateText({ name = "Status", text = "Initializing..." })
+
 T.Dash:CreateSection({ name = "Master Control" })
 U.FullAuto = T.Dash:CreateToggle({ name = "Full Auto Play", flag = "FullAuto", value = false, callback = function(v)
 	for _, el in ipairs(U.autoToggles) do el:Set(v) end
 end })
-T.Dash:CreateSection({ name = "Live Stats" })
-U.Coins = T.Dash:CreateStat({ name = "Coins", prefix = "$", value = F.ls("Coins") })
-U.Blocks = T.Dash:CreateStat({ name = "Blocks Mined", value = F.ls("Blocks") })
-U.Rate = T.Dash:CreateStat({ name = "Coins / Min", prefix = "$", value = 0 })
-U.Info = T.Dash:CreateText({ name = "Status", text = "Initializing..." })
-T.Dash:CreateSection({ name = "Multi-Account Co-Op Setup" })
+T.Dash:CreateDropdown({ name = "Priority Scheduler", flag = "SchedMode", options = { "Balanced", "Boss First", "Dungeon First", "Mine First" }, value = "Balanced", callback = function(v) S.schedMode = F.pick1(v, "Balanced") end })
+U.G1 = T.Dash:CreateGroup({ direction = "row" })
+U.G1:CreateButton({ name = "Teleport Mine", callback = function() R.Act:FireServer("MineHome") end })
+U.G1:CreateButton({ name = "Teleport Essence", callback = function() if F.hrp() then F.hrp().AssemblyLinearVelocity = Vector3.zero; F.hrp().CFrame = CFrame.new(K.essCenter) end end })
+U.G1:CreateButton({ name = "Teleport Spawn", callback = function() R.Act:FireServer("Spawn") end })
+U.G1B = T.Dash:CreateGroup({ direction = "row" })
+U.G1B:CreateButton({ name = "Sell All", callback = F.sell })
+U.G1B:CreateButton({ name = "Reset Mine", callback = function() R.Act:FireServer("MineReset") end })
+U.G1B:CreateButton({ name = "Rankup Now", callback = function() R.Act:FireServer("Rankup"); if S.mineSelect then task.delay(0.25, function() if S.alive then F.selectBestMine() end end) end end })
+
+T.Dash:CreateSection({ name = "Multi-Account Co-Op Setup", collapsible = true, collapsed = true, flag = "SecCoop" })
 U.SyncDash = T.Dash:CreateText({ name = "Co-Op Status", text = "Co-Op Peers: 0 | Role: Auto" })
-T.Dash:CreateToggle({ name = "Multi-Account Co-Op Sync (Auto Invite & Accept)", flag = "SyncOn", value = true, callback = function(v) S.syncOn = v; F.syncStep(true) end })
-T.Dash:CreateDropdown({ name = "Account Co-Op Role", flag = "SyncRole", options = K.syncRoles, value = "Auto", forgetState = true, callback = function(v) S.syncRole = F.pick1(v, "Auto"); F.syncStep(true) end })
-U.SyncPick = T.Dash:CreateDropdown({ name = "Co-Op Accounts (Select Peers)", multiSelect = true, options = F.coopOptions(), value = {}, placeholder = "All Synced (Auto)", flag = "SyncTargets", callback = function(list)
+U.CoopRow = T.Dash:CreateGroup({ direction = "row" })
+U.CoopRow:CreateToggle({ name = "Co-Op Sync", flag = "SyncOn", value = true, callback = function(v) S.syncOn = v; F.syncStep(true) end })
+U.CoopRow:CreateSlider({ name = "Wait Timeout", flag = "SyncWaitMax", range = { 5, 45 }, increment = 1, value = 20, suffix = "s", callback = function(v) S.syncWaitMax = v end })
+T.Dash:CreateDropdown({ name = "Co-Op Role", flag = "SyncRole", options = K.syncRoles, value = "Auto", forgetState = true, callback = function(v) S.syncRole = F.pick1(v, "Auto"); F.syncStep(true) end })
+U.SyncPick = T.Dash:CreateDropdown({ name = "Co-Op Accounts", multiSelect = true, options = F.coopOptions(), value = {}, placeholder = "All Synced (Auto)", flag = "SyncTargets", callback = function(list)
 	table.clear(S.syncPick); table.clear(S.syncPickList)
 	if type(list) == "table" then
 		for _, nm in ipairs(list) do
@@ -1748,191 +2007,243 @@ T.Dash:CreateInput({ name = "Manual Co-Op Partner(s) (Comma-Sep)", flag = "SyncM
 		if nm ~= G.LP.Name and not S.syncPick[nm] then S.syncPick[nm] = true; S.syncPickList[#S.syncPickList + 1] = nm end
 	end
 end })
-T.Dash:CreateSlider({ name = "Co-Op Wait Timeout (s)", flag = "SyncWaitMax", range = { 5, 45 }, increment = 1, value = 20, suffix = "s", callback = function(v) S.syncWaitMax = v end })
-T.Dash:CreateDropdown({ name = "Priority Scheduler", flag = "SchedMode", options = { "Balanced", "Boss First", "Dungeon First", "Mine First" }, value = "Balanced", callback = function(v) S.schedMode = F.pick1(v, "Balanced") end })
-U.GCoop = T.Dash:CreateGroup()
-U.GCoop:CreateButton({ name = "Refresh Co-Op Accounts", callback = F.refreshCoopList })
-U.GCoop:CreateButton({ name = "Co-Op: Create & Invite Reaper", callback = function() S.bfMode = "rk"; R.BossFight:FireServer("Create") end })
-U.GCoop:CreateButton({ name = "Co-Op: Create & Invite Dungeon", callback = function() S.bfMode = "dun"; R.Dungeon:FireServer("Create", "starter") end })
-U.GCoop:CreateButton({ name = "Co-Op: Create & Invite Dragon", callback = function() S.bfMode = "end"; R.BossFight:FireServer("Create") end })
-T.Dash:CreateSection({ name = "Quick Actions" })
-U.G1 = T.Dash:CreateGroup()
-U.G1:CreateButton({ name = "Teleport Mine", callback = function() R.Act:FireServer("MineHome") end })
-U.G1:CreateButton({ name = "Teleport Essence", callback = function() local h = F.hrp() if h then h.AssemblyLinearVelocity = Vector3.zero h.CFrame = CFrame.new(K.essencePos) end end })
-U.G1:CreateButton({ name = "Teleport Spawn", callback = function() R.Act:FireServer("Spawn") end })
-U.G1:CreateButton({ name = "Sell All", callback = F.sell })
-U.G1:CreateButton({ name = "Reset Mine", callback = function() R.Act:FireServer("MineReset") end })
-U.G1:CreateButton({ name = "Rankup", callback = function() R.Act:FireServer("Rankup"); if S.mineSelect then task.delay(0.25, function() if S.alive then F.selectBestMine() end end) end end })
-T.Farm:CreateSection({ name = "Flight Glide & Mining" })
-U.Mine = T.Farm:CreateToggle({ name = "Auto Mine", flag = "AutoMine", value = false, callback = function(v)
-	S.mine = v
-	if not v then S.target = nil; table.clear(S.nearBatch) end
+U.GCoop = T.Dash:CreateGroup({ direction = "row" })
+U.GCoop:CreateButton({ name = "Refresh Peers", callback = F.refreshCoopList })
+U.GCoop:CreateButton({ name = "Invite Reaper", callback = function() S.bfMode = "rk"; R.BossFight:FireServer("Create") end })
+U.GCoop:CreateButton({ name = "Invite Dungeon", callback = function() S.bfMode = "dun"; R.Dungeon:FireServer("Create", "starter") end })
+U.GCoop:CreateButton({ name = "Invite Dragon", callback = function() S.bfMode = "end"; R.BossFight:FireServer("Create") end })
+
+T.Farm:CreateSection({ name = "Mining Engine" })
+T.Farm:CreateDropdown({ name = "Target Mode", flag = "MineTargetMode", options = { "Auto", "Private", "Wilderness", "Essence" }, value = "Auto", callback = function(v)
+	S.mineMode = F.pick1(v, "Auto"); S.target = nil; S.mineAnchor = nil; table.clear(S.nearBatch)
 end })
-T.Farm:CreateDropdown({ name = "Mine Target Mode", flag = "MineTargetMode", options = { "Auto", "Private", "Wilderness", "Essence" }, value = "Auto", callback = function(v)
-	S.mineMode = F.pick1(v, "Auto")
-	S.target = nil
-	table.clear(S.nearBatch)
+U.MineGrid = T.Farm:CreateGroup({ direction = "row" })
+U.MineL = U.MineGrid:CreateGroup({ direction = "column" })
+U.Mine = U.MineL:CreateToggle({ name = "Auto Mine", flag = "AutoMine", value = false, callback = function(v)
+	S.mine = v; S.lastBlkAt = 0; S.stallCnt = 0; S.mineAnchor = nil; if not v then S.target = nil; table.clear(S.nearBatch) end
 end })
+U.MineL:CreateToggle({ name = "Crystal Priority", flag = "MinePrio", value = true, callback = function(v) S.minePrio = v; S.lastBatch = 0 end })
+U.MineR = U.MineGrid:CreateGroup({ direction = "column" })
+U.MineR:CreateToggle({ name = "Server Pace", flag = "AutoPaceV2", value = false, callback = function(v) S.autoPace = v end })
+U.MineR:CreateToggle({ name = "Crystal Hop", flag = "EssHop", value = true, callback = function(v) S.essHop = v; S.lastBatch = 0 end })
+T.Farm:CreateToggle({ name = "Instant Anchor TP (No Stall)", flag = "EssInstant", value = true, callback = function(v) S.essInstant = v; S.mineAnchor = nil end })
+U.MineSRow = T.Farm:CreateGroup({ direction = "row" })
+U.MineSRow:CreateSlider({ name = "Mine Delay", flag = "MineDelayV2", range = { 0, 0.30 }, increment = 0.01, value = 0.05, suffix = "s", callback = function(v) S.mineDelay = v end })
+U.MineSRow:CreateSlider({ name = "Burst Targets", flag = "MultiMineV2", range = { 1, 8 }, increment = 1, value = 2, suffix = " blks", callback = function(v) S.multiMine = v end })
+
+T.Farm:CreateSection({ name = "Glide & Movement", collapsible = true, collapsed = true, flag = "SecGlide" })
 T.Farm:CreateToggle({ name = "Surface Glide Roam", flag = "FlyRoam", value = true, callback = function(v) S.flyRoam = v end })
-T.Farm:CreateSlider({ name = "Glide Speed", flag = "FlySpeed", range = { 40, 200 }, increment = 5, value = 95, suffix = " s/s", callback = function(v) S.flySpeed = v end })
-T.Farm:CreateSlider({ name = "Glide Height", flag = "FlyHeight", range = { 2, 12 }, increment = 0.5, value = 4, suffix = " st", callback = function(v) S.flyHeight = v end })
-T.Farm:CreateToggle({ name = "Auto Server Pace", flag = "AutoPaceV2", value = false, callback = function(v) S.autoPace = v end })
-T.Farm:CreateSlider({ name = "Mine Delay (0 = Fastest)", flag = "MineDelayV2", range = { 0, 0.30 }, increment = 0.01, value = 0.05, suffix = "s", callback = function(v) S.mineDelay = v end })
-T.Farm:CreateSlider({ name = "Round-Robin Targets", flag = "MultiMineV2", range = { 1, 8 }, increment = 1, value = 2, suffix = " blks", callback = function(v) S.multiMine = v end })
-T.Farm:CreateSection({ name = "Selling & Reset" })
-U.Sell = T.Farm:CreateToggle({ name = "Auto Sell (Timer / Free)", flag = "AutoSell", value = false, callback = function(v) S.sell = v end })
-T.Farm:CreateSlider({ name = "Sell Interval", flag = "SellDelay", range = { 0.5, 15 }, increment = 0.5, value = 2, suffix = "s", callback = function(v) S.sellDelay = v end })
-U.SellFull = T.Farm:CreateToggle({ name = "Auto Sell When Full (Mine & Wild)", flag = "AutoSellFull", value = true, callback = function(v) S.sellFull = v end })
-T.Farm:CreateSlider({ name = "Full Inventory Slots", flag = "SellFullSlots", range = { 10, 36 }, increment = 1, value = 28, suffix = " slots", callback = function(v) S.sellFullSlots = v end })
+U.GlideRow = T.Farm:CreateGroup({ direction = "row" })
+U.GlideRow:CreateSlider({ name = "Glide Speed", flag = "FlySpeed", range = { 40, 200 }, increment = 5, value = 95, suffix = " s/s", callback = function(v) S.flySpeed = v end })
+U.GlideRow:CreateSlider({ name = "Glide Height", flag = "FlyHeight", range = { 2, 12 }, increment = 0.5, value = 4, suffix = " st", callback = function(v) S.flyHeight = v end })
+T.Farm:CreateSlider({ name = "Move / Hop Delay", flag = "MoveDelay", range = { 0.05, 0.80 }, increment = 0.05, value = 0.25, suffix = "s", callback = function(v) S.moveDelay = v end })
+
+T.Farm:CreateSection({ name = "Selling & Mine Reset" })
+U.SellGrid = T.Farm:CreateGroup({ direction = "row" })
+U.SellL = U.SellGrid:CreateGroup({ direction = "column" })
+U.Sell = U.SellL:CreateToggle({ name = "Auto Sell", flag = "AutoSell", value = false, callback = function(v) S.sell = v end })
+U.SellFull = U.SellL:CreateToggle({ name = "Sell When Full", flag = "AutoSellFull", value = true, callback = function(v) S.sellFull = v end })
+U.Reset = U.SellL:CreateToggle({ name = "Auto Reset", flag = "AutoReset", value = false, callback = function(v) S.reset = v end })
+U.SellR = U.SellGrid:CreateGroup({ direction = "column" })
+U.SellR:CreateSlider({ name = "Sell Interval", flag = "SellDelay", range = { 0.5, 15 }, increment = 0.5, value = 2, suffix = "s", callback = function(v) S.sellDelay = v end })
+U.SellR:CreateSlider({ name = "Full Bag Slots", flag = "SellFullSlots", range = { 10, 36 }, increment = 1, value = 28, suffix = " slots", callback = function(v) S.sellFullSlots = v end })
+U.SellR:CreateSlider({ name = "Reset Threshold", flag = "ResetPct", range = { 0, 50 }, increment = 5, value = 10, suffix = "%", callback = function(v) S.resetPct = v end })
 T.Farm:CreateDropdown({ name = "Wilderness Sell Method", flag = "WildSellMode", options = { "Step to Signs + Sell", "Remote Signs (No Move)" }, value = "Step to Signs + Sell", callback = function(v) S.wildSellMode = F.pick1(v, "Step to Signs + Sell") end })
 T.Farm:CreateButton({ name = "Sell Wilderness Signs Now", callback = function() F.sellWildSigns(true) end })
-U.Reset = T.Farm:CreateToggle({ name = "Auto Mine Reset", flag = "AutoReset", value = false, callback = function(v) S.reset = v end })
-T.Farm:CreateSlider({ name = "Reset Threshold", flag = "ResetPct", range = { 0, 50 }, increment = 5, value = 10, suffix = "%", callback = function(v) S.resetPct = v end })
-T.Prog:CreateSection({ name = "Ranks & Prestige" })
-U.Rankup = T.Prog:CreateToggle({ name = "Auto Rankup", flag = "AutoRankup", value = false, callback = function(v) S.rankup = v; if v then F.tryRankup() end end })
-T.Prog:CreateToggle({ name = "Auto Select Highest Mine (Prefer Prestige)", flag = "AutoMineSelect", value = true, callback = function(v) S.mineSelect = v; if v then F.selectBestMine() end end })
-U.Prestige = T.Prog:CreateToggle({ name = "Auto Prestige", flag = "AutoPrestige", value = false, callback = function(v) S.prestige = v; if v then F.tryPrestige() end end })
-T.Prog:CreateSection({ name = "Upgrades & Minions" })
-U.PickUp = T.Prog:CreateToggle({ name = "Auto Pickaxe Upgrades", flag = "AutoPickUp", value = false, callback = function(v) S.pickUp = v end })
-U.PickPres = T.Prog:CreateToggle({ name = "Auto Pickaxe Prestige", flag = "AutoPickPres", value = false, callback = function(v) S.pickPres = v end })
-U.MineUp = T.Prog:CreateToggle({ name = "Auto Mine Upgrades", flag = "AutoMineUp", value = false, callback = function(v) S.mineUp = v end })
-U.MineSize = T.Prog:CreateToggle({ name = "Auto Mine Size (Wide/Deep)", flag = "AutoMineSize", value = false, callback = function(v) S.mineSize = v end })
-U.Minions = T.Prog:CreateToggle({ name = "Auto Sell Minion Chests", flag = "AutoMinions", value = false, callback = function(v) S.minions = v end })
-T.Prog:CreateToggle({ name = "Auto Upgrade Minions", flag = "AutoMinionUp", value = false, callback = function(v) S.minionUp = v end })
-T.Prog:CreateToggle({ name = "Auto Claim Contracts", flag = "AutoContracts", value = false, callback = function(v) S.contractsAuto = v end })
-T.Prog:CreateToggle({ name = "Auto Buy Essence Shop (Finder/Boosts)", flag = "AutoEssBuy", value = false, callback = function(v) S.essAutoBuy = v end })
-T.PvP:CreateSection({ name = "Combat Assist (Manual Movement)" })
-T.PvP:CreateToggle({ name = "Auto Combat (Kill-Aura + Sprint Crit)", flag = "AutoPvP", value = false, callback = function(v) S.pvp = v; if not v then S.pvpTarget = nil end end })
-T.PvP:CreateSlider({ name = "Attack Range", flag = "PvPRange", range = { 5, 10.2 }, increment = 0.2, value = 10, suffix = " st", callback = function(v) S.pvpRange = v end })
-T.PvP:CreateSlider({ name = "Attack Cooldown", flag = "PvPDelay", range = { 0.2, 0.8 }, increment = 0.05, value = 0.5, suffix = "s", callback = function(v) S.pvpDelay = v end })
-T.PvP:CreateToggle({ name = "Auto Sword Block", flag = "PvPBlock", value = true, callback = function(v) S.pvpBlock = v end })
-T.PvP:CreateToggle({ name = "Auto Eat Gapple / Food", flag = "AutoHeal", value = true, callback = function(v) S.autoHeal = v end })
-T.PvP:CreateSlider({ name = "Heal Below HP %", flag = "HealHp", range = { 20, 95 }, increment = 5, value = 60, suffix = "%", callback = function(v) S.healHp = v end })
-T.PvP:CreateSection({ name = "All Mobs & Bosses (Spawners / Wild / End)" })
-T.PvP:CreateToggle({ name = "Auto Kill Nearby Mobs (All Types)", flag = "AutoMobAura", value = false, callback = function(v) S.mobAura = v; if not v and not S.mobChase then S.mobTarget = nil end end })
-T.PvP:CreateToggle({ name = "Float-Chase & Kill Mobs / Bosses", flag = "AutoMobChase", value = false, callback = function(v) S.mobChase = v; if not v and not S.mobAura then S.mobTarget = nil end end })
-T.PvP:CreateSlider({ name = "Mob Chase Range", flag = "MobRange", range = { 20, 220 }, increment = 10, value = 120, suffix = " st", callback = function(v) S.mobRange = v end })
-T.PvP:CreateSection({ name = "Wilderness & Loot" })
-U.AutoLoot = T.PvP:CreateToggle({ name = "Auto Sell Loot Drops on Kill", flag = "AutoLoot", value = false, callback = function(v) S.autoLoot = v end })
-T.PvP:CreateToggle({ name = "Step-Collect Nearby Death Drops", flag = "LootStep", value = false, callback = function(v) S.lootStep = v end })
-U.GPvP = T.PvP:CreateGroup()
-U.GPvP:CreateButton({ name = "Go to Wilderness", callback = function()
-	local hrp = F.hrp()
-	if hrp then F.walkTo(hrp, K.wildPos - Vector3.new(0, 3.53, 0)) end
+
+U.ProgGrid = T.Prog:CreateGroup({ direction = "row" })
+U.ProgL = U.ProgGrid:CreateGroup({ direction = "column" })
+U.ProgL:CreateSection({ name = "Ranks & Prestige" })
+U.Rankup = U.ProgL:CreateToggle({ name = "Auto Rankup", flag = "AutoRankup", value = false, callback = function(v) S.rankup = v; if v then F.tryRankup() end end })
+U.ProgL:CreateToggle({ name = "Best Mine Auto", flag = "AutoMineSelect", value = true, callback = function(v) S.mineSelect = v; if v then F.selectBestMine() end end })
+U.Prestige = U.ProgL:CreateToggle({ name = "Auto Prestige", flag = "AutoPrestige", value = false, callback = function(v) S.prestige = v; if v then F.tryPrestige() end end })
+U.ProgL:CreateSection({ name = "Minions & Contracts" })
+U.Minions = U.ProgL:CreateToggle({ name = "Sell Minions", flag = "AutoMinions", value = false, callback = function(v) S.minions = v end })
+U.ProgL:CreateToggle({ name = "Upgrade Minions", flag = "AutoMinionUp", value = false, callback = function(v) S.minionUp = v end })
+U.ProgL:CreateToggle({ name = "Claim Contracts", flag = "AutoContracts", value = false, callback = function(v) S.contractsAuto = v end })
+U.ProgR = U.ProgGrid:CreateGroup({ direction = "column" })
+U.ProgR:CreateSection({ name = "Pickaxe & Mine" })
+U.PickUp = U.ProgR:CreateToggle({ name = "Pick Upgrades", flag = "AutoPickUp", value = false, callback = function(v) S.pickUp = v end })
+U.PickPres = U.ProgR:CreateToggle({ name = "Pick Prestige", flag = "AutoPickPres", value = false, callback = function(v) S.pickPres = v end })
+U.MineUp = U.ProgR:CreateToggle({ name = "Mine Upgrades", flag = "AutoMineUp", value = false, callback = function(v) S.mineUp = v end })
+U.MineSize = U.ProgR:CreateToggle({ name = "Mine Size", flag = "AutoMineSize", value = false, callback = function(v) S.mineSize = v end })
+
+T.Prog:CreateSection({ name = "Essence Shop Auto-Buy" })
+U.EssInfo = T.Prog:CreateText({ name = "Essence Shop Status", text = "Essence: 0 | Finder Lvl: 0 | Speed: 0m | Tokens: 0m" })
+U.EssRow = T.Prog:CreateGroup({ direction = "row" })
+U.EssAuto = U.EssRow:CreateToggle({ name = "Auto Buy Essence", flag = "AutoEssBuy", value = false, callback = function(v)
+	S.essAutoBuy = v
+	if v and S.essReady then table.clear(S.essSkip); S.lastEssBuy = 0; S.essPending = nil; F.tryEssBuy() end
 end })
+U.EssRow:CreateToggle({ name = "Cap Boosts <15m", flag = "EssBoostCap", value = true, callback = function(v)
+	S.essBoostCap = v; table.clear(S.essSkip); S.lastEssBuy = 0
+end })
+U.EssPick = T.Prog:CreateDropdown({ name = "Essence Shop Items (Multi-Select)", multiSelect = true, options = K.essOpts, value = S.essBuyNames, placeholder = "Select items to auto-buy", flag = "EssBuyTargets", callback = F.applyEssList })
+T.Prog:CreateButton({ name = "Buy Next Selected Item Now", callback = function()
+	S.tmpBought, S.tmpOk = F.tryEssBuy(true)
+	W:Notify({ title = "Essence Shop", content = S.tmpOk and ("Purchased: " .. S.tmpBought) or (S.tmpBought and ("Rejected: " .. S.tmpBought .. " (check bag/stock/Essence)") or "No selected item ready (check Essence, bag, stock, or cap).") })
+end })
+
+T.PvP:CreateSection({ name = "Combat Assist (Manual Movement)" })
+U.PvPGrid = T.PvP:CreateGroup({ direction = "row" })
+U.PvPL = U.PvPGrid:CreateGroup({ direction = "column" })
+U.PvPL:CreateToggle({ name = "Auto Combat", flag = "AutoPvP", value = false, callback = function(v) S.pvp = v; if not v then S.pvpTarget = nil end end })
+U.PvPL:CreateToggle({ name = "Auto Block", flag = "PvPBlock", value = true, callback = function(v) S.pvpBlock = v end })
+U.PvPL:CreateToggle({ name = "Auto Heal", flag = "AutoHeal", value = true, callback = function(v) S.autoHeal = v end })
+U.PvPR = U.PvPGrid:CreateGroup({ direction = "column" })
+U.PvPR:CreateSlider({ name = "Attack Range", flag = "PvPRange", range = { 5, 10.2 }, increment = 0.2, value = 10, suffix = " st", callback = function(v) S.pvpRange = v end })
+U.PvPR:CreateSlider({ name = "Attack Cooldown", flag = "PvPDelay", range = { 0.2, 0.8 }, increment = 0.05, value = 0.5, suffix = "s", callback = function(v) S.pvpDelay = v end })
+U.PvPR:CreateSlider({ name = "Heal Below %", flag = "HealHp", range = { 20, 95 }, increment = 5, value = 60, suffix = "%", callback = function(v) S.healHp = v end })
+T.PvP:CreateSection({ name = "World Mobs & Bosses (Spawners / Wild / End)" })
+U.MobRow = T.PvP:CreateGroup({ direction = "row" })
+U.MobRow:CreateToggle({ name = "Mob Aura", flag = "AutoMobAura", value = false, callback = function(v) S.mobAura = v; if not v and not S.mobChase then S.mobTarget = nil end end })
+U.MobRow:CreateToggle({ name = "Chase Mobs", flag = "AutoMobChase", value = false, callback = function(v) S.mobChase = v; if not v and not S.mobAura then S.mobTarget = nil end end })
+T.PvP:CreateSlider({ name = "Mob Chase Range", flag = "MobRange", range = { 20, 220 }, increment = 10, value = 120, suffix = " st", callback = function(v) S.mobRange = v end })
+T.PvP:CreateSection({ name = "Wilderness Loot & Actions", collapsible = true, collapsed = true, flag = "SecLoot" })
+U.LootRow = T.PvP:CreateGroup({ direction = "row" })
+U.AutoLoot = U.LootRow:CreateToggle({ name = "Auto Sell Loot", flag = "AutoLoot", value = false, callback = function(v) S.autoLoot = v end })
+U.LootRow:CreateToggle({ name = "Step-Collect", flag = "LootStep", value = false, callback = function(v) S.lootStep = v end })
+U.GPvP = T.PvP:CreateGroup({ direction = "row" })
+U.GPvP:CreateButton({ name = "Go to Wilderness", callback = function() if F.hrp() then F.walkTo(F.hrp(), K.wildPos - Vector3.new(0, 3.53, 0)) end end })
 U.GPvP:CreateButton({ name = "Throw Ender Pearl", callback = function()
-	local pSlot = F.findSlot(function(s) return s.id == "ender_pearl" and 1 or nil end)
-	if pSlot then
+	S.tmpPS = F.findSlot(function(s) return s.id == "ender_pearl" and 1 or nil end)
+	if S.tmpPS then
 		F.withInvLock(function()
-			if pSlot > 9 then F.move(pSlot, 5); task.wait(0.04); pSlot = 5 end
-			F.sel(pSlot)
-			R.Combat:FireServer("pearl", (R.CS.eyeCFrame or G.Cam.CFrame).LookVector)
+			if S.tmpPS > 9 then F.move(S.tmpPS, 5); task.wait(0.04); S.tmpPS = 5 end
+			F.sel(S.tmpPS); R.Combat:FireServer("pearl", (R.CS.eyeCFrame or G.Cam.CFrame).LookVector)
 		end)
 	end
 end })
-T.Inv:CreateSection({ name = "Chest Auto-Sell (No Sell Wand)" })
-U.ChestSell = T.Inv:CreateToggle({ name = "Auto Sell Mob Drops in Chests", flag = "AutoChestSell", value = false, callback = function(v) S.chestSell = v end })
-T.Inv:CreateToggle({ name = "Also Sell Chest Ores / Blocks", flag = "ChestSellOres", value = false, callback = function(v) S.chestOres = v; table.clear(S.chestSkip) end })
-T.Inv:CreateSlider({ name = "Chest Check Interval", flag = "ChestDelay", range = { 5, 120 }, increment = 5, value = 15, suffix = "s", callback = function(v) S.chestDelay = v end })
-T.Inv:CreateButton({ name = "Sell Chest Mob Drops Now", callback = function() task.spawn(F.sellChestDrops, true) end })
-T.Inv:CreateSection({ name = "Sell Everything & Equip" })
-U.ShopSell = T.Inv:CreateToggle({ name = "Auto ShopSell Mob & Boss Drops", flag = "AutoShopSell", value = false, callback = function(v) S.shopSell = v; if v then F.sellShopDrops() end end })
-T.Inv:CreateToggle({ name = "Auto AH Sell Extra Gear & Books", flag = "AutoAHSell", value = false, callback = function(v) S.ahSell = v end })
-T.Inv:CreateInput({ name = "AH Sell Price", flag = "AHPrice", value = "5000", placeholder = "e.g. 5000 or 10k", callback = function(v) if tostring(v):match("^%S+$") then S.ahPrice = tostring(v) end end })
-U.AutoArmor = T.Inv:CreateToggle({ name = "Auto Equip Best Armor", flag = "AutoArmor", value = false, callback = function(v) S.autoArmor = v end })
-U.AutoSort = T.Inv:CreateToggle({ name = "Auto Sort Hotbar & Bag", flag = "AutoSort", value = false, callback = function(v) S.autoSort = v end })
-T.Inv:CreateSection({ name = "Actions (Optional Fast Drop)" })
-U.GInv = T.Inv:CreateGroup()
-U.GInv:CreateButton({ name = "Sell Mob Drops Now", callback = F.sellShopDrops })
-U.GInv:CreateButton({ name = "Collect AH Money", callback = function() R.Act:FireServer("AH", "collect") end })
-U.GInv:CreateButton({ name = "Sort & Equip Now", callback = function() F.equipBestArmor(); F.sortInventory() end })
-U.GInv:CreateButton({ name = "Drop Extra Armor/Junk Now", callback = function() F.cleanOrSellGear(true) end })
-T.Rew:CreateSection({ name = "Keys, Wheel, Kits & Pouches" })
-U.Keys = T.Rew:CreateToggle({ name = "Auto Open All Keys (Voting/Xmas/Cosmetic/Ancient/Mythical)", flag = "AutoKeys", value = false, callback = function(v) S.keys = v; if v then F.openAllKeys() end end })
-U.Rewards = T.Rew:CreateToggle({ name = "Auto Wheel Spins, Daily & Playtime", flag = "AutoRewards", value = false, callback = function(v) S.rewards = v; if v then F.tryRewards() end end })
-U.Kits = T.Rew:CreateToggle({ name = "Auto Claim Ready Kits", flag = "AutoKits", value = false, callback = function(v) S.kits = v; if v then F.tryKits() end end })
-U.UseItems = T.Rew:CreateToggle({ name = "Auto Use Pouches, XP & Vouchers (1-36)", flag = "AutoUseItems", value = false, callback = function(v) S.useItems = v end })
-U.G2 = T.Rew:CreateGroup()
-U.G2:CreateButton({ name = "Open All Keys Now", callback = F.openAllKeys })
-U.G2:CreateButton({ name = "Spin All Wheel Now", callback = F.spinAllWheel })
-U.G2:CreateButton({ name = "Claim Kits Now", callback = function() local prev = S.kits; S.kits = true; F.tryKits(); S.kits = prev end })
-T.Dun:CreateSection({ name = "Multi-Account Co-Op (Dungeons)" })
-U.SyncInfo = T.Dun:CreateText({ name = "Dungeon Co-Op", text = "Co-Op Peers: 0 | Role: Auto" })
-T.Dun:CreateToggle({ name = "Dungeon Co-Op Party (Auto Invite Selected/Synced)", flag = "DunCoop", value = true, callback = function(v) S.dunCoop = v; F.syncStep(true) end })
-T.Dun:CreateToggle({ name = "Split Dungeon Targets (Faster Clear)", flag = "SyncSplit", value = true, callback = function(v) S.syncSplit = v end })
-T.Dun:CreateSection({ name = "Live Run & Controls" })
-U.DunInfo = T.Dun:CreateText({ name = "Dungeon Run", text = "Idle | Credits: 0 | Best Wave: -" })
-T.Dun:CreateToggle({ name = "Auto Farm Dungeons (Solo / Co-Op)", flag = "DunAuto", value = false, callback = function(v) S.dunAuto = v end })
-T.Dun:CreateToggle({ name = "Auto Wave Combat & Survival Farm", flag = "DunFarm", value = false, callback = function(v) S.dunFarm = v end })
-T.Dun:CreateToggle({ name = "Hover Above Mobs (Evade Melee)", flag = "DunHover", value = true, callback = function(v) S.dunHover = v end })
-T.Dun:CreateSlider({ name = "Hover Height", flag = "DunHoverY5", range = { 5, 13 }, increment = 0.5, value = 11, suffix = " st", callback = function(v) S.dunHoverY = v end })
-T.Dun:CreateSlider({ name = "Attack Cooldown", flag = "DunDelay5", range = { 0.03, 0.35 }, increment = 0.01, value = 0.05, suffix = "s", callback = function(v) S.dunDelay = v end })
-T.Dun:CreateSlider({ name = "Heal Below HP %", flag = "DunHealHp", range = { 30, 95 }, increment = 5, value = 75, suffix = "%", callback = function(v) S.dunHealHp = v end })
-T.Dun:CreateToggle({ name = "Auto Activate Zone Portal", flag = "DunPortal", value = true, callback = function(v) S.dunPortal = v end })
-T.Dun:CreateSection({ name = "Armory, Upgrades & Supplies" })
-T.Dun:CreateToggle({ name = "Auto Buy & Equip Best Weapon/Armor", flag = "DunGear", value = false, callback = function(v) S.dunGear = v end })
-T.Dun:CreateToggle({ name = "Auto Buy Dungeon Upgrades", flag = "DunUp", value = false, callback = function(v) S.dunUp = v end })
-T.Dun:CreateToggle({ name = "Auto Restock Survival Supplies", flag = "DunSup", value = true, callback = function(v) S.dunSup = v end })
-T.Dun:CreateToggle({ name = "Auto Exchange Credits for Reward", flag = "DunRew", value = false, callback = function(v) S.dunRew = v end })
-T.Dun:CreateDropdown({ name = "Credit Reward Target", flag = "DunRewKey", options = K.dunRewOpts, value = "None", callback = function(v) S.dunRewKey = F.pick1(v, "None") end })
-U.GDun = T.Dun:CreateGroup()
-U.GDun:CreateButton({ name = "Create Starter Run", callback = function() R.Dungeon:FireServer("Create", "starter") end })
-U.GDun:CreateButton({ name = "Start Countdown Now", callback = function() R.Dungeon:FireServer("Item", "Start") end })
-U.GDun:CreateButton({ name = "Buy Zone Portal", callback = function() R.Dungeon:FireServer("Buy", "portal") end })
-U.GDun:CreateButton({ name = "Leave Dungeon", callback = function() R.Dungeon:FireServer("Leave") end })
-U.GDun:CreateButton({ name = "Refresh Shop & Buy Now", callback = function()
-	S.lastDunShop = 0
-	R.Dungeon:FireServer("Shop")
+
+U.DunInfo = T.Dun:CreateText({ name = "Dungeon Run", text = "Idle | Credits: 0 | Equipped: - / -" })
+T.Dun:CreateSection({ name = "Run Control" })
+U.DunGrid = T.Dun:CreateGroup({ direction = "row" })
+U.DunL = U.DunGrid:CreateGroup({ direction = "column" })
+U.DunL:CreateToggle({ name = "Auto Dungeons", flag = "DunAuto", value = false, callback = function(v) S.dunAuto = v end })
+U.DunL:CreateToggle({ name = "Wave Combat", flag = "DunFarm", value = false, callback = function(v) S.dunFarm = v end })
+U.DunL:CreateToggle({ name = "Hover Mobs", flag = "DunHover", value = true, callback = function(v) S.dunHover = v end })
+U.DunL:CreateToggle({ name = "Auto Portal", flag = "DunPortal", value = true, callback = function(v) S.dunPortal = v end })
+U.DunR = U.DunGrid:CreateGroup({ direction = "column" })
+U.DunR:CreateSlider({ name = "Hover Height", flag = "DunHoverY5", range = { 5, 13 }, increment = 0.5, value = 11, suffix = " st", callback = function(v) S.dunHoverY = v end })
+U.DunR:CreateSlider({ name = "Attack Cooldown", flag = "DunDelay5", range = { 0.03, 0.35 }, increment = 0.01, value = 0.05, suffix = "s", callback = function(v) S.dunDelay = v end })
+U.DunR:CreateSlider({ name = "Heal Below %", flag = "DunHealHp", range = { 30, 95 }, increment = 5, value = 75, suffix = "%", callback = function(v) S.dunHealHp = v end })
+U.GDun = T.Dun:CreateGroup({ direction = "row" })
+U.GDun:CreateButton({ name = "Create Run", callback = function() R.Dungeon:FireServer("Create", "starter") end })
+U.GDun:CreateButton({ name = "Start Now", callback = function() R.Dungeon:FireServer("Item", "Start") end })
+U.GDun:CreateButton({ name = "Buy Portal", callback = function() R.Dungeon:FireServer("Buy", "portal") end })
+U.GDun:CreateButton({ name = "Leave", callback = function() R.Dungeon:FireServer("Leave") end })
+U.GDun:CreateButton({ name = "Shop & Buy", callback = function()
+	S.lastDunShop = 0; R.Dungeon:FireServer("Shop")
 	task.delay(0.4, function() if S.alive then S.lastDunShop = 0; F.dunShopStep() end end)
 end })
-T.Reap:CreateSection({ name = "The Reaper King Boss (Solo / Co-Op)" })
+T.Dun:CreateSection({ name = "Co-Op Party", collapsible = true, collapsed = true, flag = "SecDunCoop" })
+U.SyncInfo = T.Dun:CreateText({ name = "Dungeon Co-Op", text = "Co-Op Peers: 0 | Role: Auto" })
+U.DunCRow = T.Dun:CreateGroup({ direction = "row" })
+U.DunCRow:CreateToggle({ name = "Co-Op Party", flag = "DunCoop", value = true, callback = function(v) S.dunCoop = v; F.syncStep(true) end })
+U.DunCRow:CreateToggle({ name = "Split Targets", flag = "SyncSplit", value = true, callback = function(v) S.syncSplit = v end })
+T.Dun:CreateSection({ name = "Armory, Upgrades & Supplies", collapsible = true, collapsed = true, flag = "SecDunShop" })
+U.DunSGrid = T.Dun:CreateGroup({ direction = "row" })
+U.DunSL = U.DunSGrid:CreateGroup({ direction = "column" })
+U.DunSL:CreateToggle({ name = "Auto Gear", flag = "DunGear", value = false, callback = function(v) S.dunGear = v end })
+U.DunSL:CreateToggle({ name = "Auto Upgrades", flag = "DunUp", value = false, callback = function(v) S.dunUp = v end })
+U.DunSR = U.DunSGrid:CreateGroup({ direction = "column" })
+U.DunSR:CreateToggle({ name = "Auto Supplies", flag = "DunSup", value = true, callback = function(v) S.dunSup = v end })
+U.DunSR:CreateToggle({ name = "Auto Rewards", flag = "DunRew", value = false, callback = function(v) S.dunRew = v end })
+T.Dun:CreateDropdown({ name = "Credit Reward Target", flag = "DunRewKey", options = K.dunRewOpts, value = "None", callback = function(v) S.dunRewKey = F.pick1(v, "None") end })
+
 U.RkInfo = T.Reap:CreateText({ name = "Reaper Status", text = "Idle | Souls: 0 | Soul Keys: 0" })
-T.Reap:CreateToggle({ name = "Auto Farm Reaper King (Solo / Co-Op)", flag = "RkAuto", value = false, callback = function(v) S.rkAuto = v end })
-T.Reap:CreateToggle({ name = "Reaper Co-Op Party (Auto Invite Selected/Synced)", flag = "RkCoop", value = true, callback = function(v) S.rkCoop = v; F.syncStep(true) end })
-T.Reap:CreateDropdown({ name = "Reaper Difficulty", flag = "RkDiff", options = K.rkDiffOpts, value = K.rkDiffOpts[1], callback = function(v)
-	local s = F.pick1(v, K.rkDiffOpts[1])
-	S.rkDiff = s:sub(1, 5) == "Night" and 2 or (s:sub(1, 5) == "Death" and 3 or 1)
+T.Reap:CreateSection({ name = "Reaper King Controls" })
+T.Reap:CreateDropdown({ name = "Difficulty", flag = "RkDiff", options = K.rkDiffOpts, value = K.rkDiffOpts[1], callback = function(v)
+	S.tmpS = F.pick1(v, K.rkDiffOpts[1]); S.rkDiff = S.tmpS:sub(1, 5) == "Night" and 2 or (S.tmpS:sub(1, 5) == "Death" and 3 or 1)
 end })
-T.Reap:CreateToggle({ name = "Auto Fight, Dodge, Light & Battle", flag = "RkFarm", value = true, callback = function(v) S.rkFarm = v end })
-T.Reap:CreateDropdown({ name = "Weapon Mode (Bow On Break)", flag = "RkMode", options = K.rkModeOpts, value = K.rkModeOpts[1], callback = function(v) S.rkMode = F.pick1(v, K.rkModeOpts[1]) end })
-T.Reap:CreateToggle({ name = "Always Sword Crit (Air Fall)", flag = "RkCrit", value = true, callback = function(v) S.rkAlwaysCrit = v end })
-T.Reap:CreateToggle({ name = "Auto Skip Reaper Cutscenes", flag = "RkSkip", value = true, callback = function(v) S.rkSkip = v end })
-T.Reap:CreateToggle({ name = "Auto SignUp for Reaper Event", flag = "RkSignUp", value = false, callback = function(v) S.rkSignUp = v end })
-U.GRk = T.Reap:CreateGroup()
-U.GRk:CreateButton({ name = "Create & Invite Reaper Co-Op", callback = function() S.bfMode = "rk"; R.BossFight:FireServer("Create") end })
-U.GRk:CreateButton({ name = "Join Reaper Solo Now", callback = function() R.Reaper:FireServer("Solo", S.rkDiff) end })
+T.Reap:CreateDropdown({ name = "Weapon Mode", flag = "RkMode", options = K.rkModeOpts, value = K.rkModeOpts[1], callback = function(v) S.rkMode = F.pick1(v, K.rkModeOpts[1]) end })
+U.RkGrid = T.Reap:CreateGroup({ direction = "row" })
+U.RkL = U.RkGrid:CreateGroup({ direction = "column" })
+U.RkL:CreateToggle({ name = "Auto Reaper", flag = "RkAuto", value = false, callback = function(v) S.rkAuto = v end })
+U.RkL:CreateToggle({ name = "Auto Fight", flag = "RkFarm", value = true, callback = function(v) S.rkFarm = v end })
+U.RkL:CreateToggle({ name = "Skip Cutscenes", flag = "RkSkip", value = true, callback = function(v) S.rkSkip = v end })
+U.RkR = U.RkGrid:CreateGroup({ direction = "column" })
+U.RkR:CreateToggle({ name = "Co-Op Party", flag = "RkCoop", value = true, callback = function(v) S.rkCoop = v; F.syncStep(true) end })
+U.RkR:CreateToggle({ name = "Always Crit", flag = "RkCrit", value = true, callback = function(v) S.rkAlwaysCrit = v end })
+U.RkR:CreateToggle({ name = "Auto SignUp", flag = "RkSignUp", value = false, callback = function(v) S.rkSignUp = v end })
+U.GRk = T.Reap:CreateGroup({ direction = "row" })
+U.GRk:CreateButton({ name = "Create Co-Op", callback = function() S.bfMode = "rk"; R.BossFight:FireServer("Create") end })
+U.GRk:CreateButton({ name = "Join Solo", callback = function() R.Reaper:FireServer("Solo", S.rkDiff) end })
 U.GRk:CreateButton({ name = "Skip Cutscene", callback = function() R.Reaper:FireServer("Skip") end })
-U.GRk:CreateButton({ name = "Leave Reaper Boss", callback = function() R.Reaper:FireServer("Leave") end })
-U.GRk:CreateButton({ name = "Open Souls Shop UI", callback = function() if R.CS.openKitFrame then R.CS.openKitFrame("SoulsShop") end end })
-T.Boss:CreateSection({ name = "Hollow Miner Boss" })
-U.BossInfo = T.Boss:CreateText({ name = "Boss Status", text = "Hollow Open: - | Embers: 0 | End CD: Ready" })
-T.Boss:CreateToggle({ name = "Auto Farm Hollow Miner (Solo)", flag = "HkAuto", value = false, callback = function(v) S.hkAuto = v end })
-T.Boss:CreateToggle({ name = "Auto Fight, Lanterns & Exit Portal", flag = "HkFarm", value = true, callback = function(v) S.hkFarm = v end })
-U.GHk = T.Boss:CreateGroup()
-U.GHk:CreateButton({ name = "Join Hollow Miner Now", callback = function() R.Hollow:FireServer("Solo") end })
-U.GHk:CreateButton({ name = "Leave Hollow Miner", callback = function() R.Hollow:FireServer("Leave") end })
-U.GHk:CreateButton({ name = "Open Ember Shop UI", callback = function() if R.CS.openKitFrame then R.CS.openKitFrame("HollowShop") end end })
-T.Boss:CreateSection({ name = "Void Dragon Boss (End Fight)" })
-T.Boss:CreateToggle({ name = "Auto Farm Void Dragon (Solo / Co-Op)", flag = "EndAuto", value = false, callback = function(v) S.endAuto = v end })
-T.Boss:CreateToggle({ name = "Dragon Co-Op Party (Auto Invite Selected/Synced)", flag = "EndCoop", value = true, callback = function(v) S.endCoop = v; F.syncStep(true) end })
-T.Boss:CreateToggle({ name = "Auto Shoot Crystals, Dragon & Exit", flag = "EndFarm", value = true, callback = function(v) S.endFarm = v end })
-U.GEnd = T.Boss:CreateGroup()
-U.GEnd:CreateButton({ name = "Create & Invite Dragon Co-Op", callback = function() S.bfMode = "end"; R.BossFight:FireServer("Create") end })
-U.GEnd:CreateButton({ name = "Join Void Dragon Now", callback = function() R.BossFight:FireServer("Solo") end })
-U.GEnd:CreateButton({ name = "Leave Void Dragon", callback = function() R.BossFight:FireServer("Leave") end })
-U.GEnd:CreateButton({ name = "Open Boss Fight UI", callback = function() if R.CS.openKitFrame then R.CS.openKitFrame("BossFight") end end })
+U.GRk:CreateButton({ name = "Leave Boss", callback = function() R.Reaper:FireServer("Leave") end })
+U.GRk:CreateButton({ name = "Souls Shop UI", callback = function() if R.CS.openKitFrame then R.CS.openKitFrame("SoulsShop") end end })
+
+U.BossInfo = T.Boss:CreateText({ name = "Boss Status", text = "Hollow Open: - | Embers: 0 | Dragon Rev: -" })
+U.BossGrid = T.Boss:CreateGroup({ direction = "row" })
+U.BossL = U.BossGrid:CreateGroup({ direction = "column" })
+U.BossL:CreateSection({ name = "Hollow Miner" })
+U.BossL:CreateToggle({ name = "Auto Hollow", flag = "HkAuto", value = false, callback = function(v) S.hkAuto = v end })
+U.BossL:CreateToggle({ name = "Auto Fight", flag = "HkFarm", value = true, callback = function(v) S.hkFarm = v end })
+U.BossL:CreateButton({ name = "Join Hollow Miner", callback = function() R.Hollow:FireServer("Solo") end })
+U.BossL:CreateButton({ name = "Leave Hollow Miner", callback = function() R.Hollow:FireServer("Leave") end })
+U.BossL:CreateButton({ name = "Open Ember Shop UI", callback = function() if R.CS.openKitFrame then R.CS.openKitFrame("HollowShop") end end })
+U.BossR = U.BossGrid:CreateGroup({ direction = "column" })
+U.BossR:CreateSection({ name = "Void Dragon (End Fight)" })
+U.BossR:CreateToggle({ name = "Auto Dragon", flag = "EndAuto", value = false, callback = function(v) S.endAuto = v end })
+U.BossR:CreateToggle({ name = "Co-Op Party", flag = "EndCoop", value = true, callback = function(v) S.endCoop = v; F.syncStep(true) end })
+U.BossR:CreateToggle({ name = "Auto Fight", flag = "EndFarm", value = true, callback = function(v) S.endFarm = v end })
+U.BossR:CreateButton({ name = "Create Dragon Co-Op", callback = function() S.bfMode = "end"; R.BossFight:FireServer("Create") end })
+U.BossR:CreateButton({ name = "Join Void Dragon", callback = function() R.BossFight:FireServer("Solo") end })
+U.BossR:CreateButton({ name = "Leave / Boss UI", callback = function() if S.endRun then R.BossFight:FireServer("Leave") elseif R.CS.openKitFrame then R.CS.openKitFrame("BossFight") end end })
+
+U.InvGrid = T.Inv:CreateGroup({ direction = "row" })
+U.InvL = U.InvGrid:CreateGroup({ direction = "column" })
+U.InvL:CreateSection({ name = "Chest Auto-Sell (No Wand)" })
+U.ChestSell = U.InvL:CreateToggle({ name = "Chest Auto-Sell", flag = "AutoChestSell", value = false, callback = function(v) S.chestSell = v end })
+U.InvL:CreateToggle({ name = "Include Ores", flag = "ChestSellOres", value = false, callback = function(v) S.chestOres = v; table.clear(S.chestSkip) end })
+U.InvL:CreateSlider({ name = "Check Interval", flag = "ChestDelay", range = { 5, 120 }, increment = 5, value = 15, suffix = "s", callback = function(v) S.chestDelay = v end })
+U.InvL:CreateButton({ name = "Sell Chest Drops Now", callback = function() task.spawn(F.sellChestDrops, true) end })
+U.InvR = U.InvGrid:CreateGroup({ direction = "column" })
+U.InvR:CreateSection({ name = "Shop, AH & Equip" })
+U.ShopSell = U.InvR:CreateToggle({ name = "ShopSell Drops", flag = "AutoShopSell", value = false, callback = function(v) S.shopSell = v; if v then F.sellShopDrops() end end })
+U.InvR:CreateToggle({ name = "AH Sell Gear", flag = "AutoAHSell", value = false, callback = function(v) S.ahSell = v end })
+U.AutoArmor = U.InvR:CreateToggle({ name = "Auto Armor", flag = "AutoArmor", value = false, callback = function(v) S.autoArmor = v end })
+U.AutoSort = U.InvR:CreateToggle({ name = "Auto Sort", flag = "AutoSort", value = false, callback = function(v) S.autoSort = v end })
+T.Inv:CreateInput({ name = "AH Sell Price", flag = "AHPrice", value = "5000", placeholder = "e.g. 5000 or 10k", callback = function(v) if tostring(v):match("^%S+$") then S.ahPrice = tostring(v) end end })
+U.GInv = T.Inv:CreateGroup({ direction = "row" })
+U.GInv:CreateButton({ name = "Sell Drops", callback = F.sellShopDrops })
+U.GInv:CreateButton({ name = "Collect AH", callback = function() R.Act:FireServer("AH", "collect") end })
+U.GInv:CreateButton({ name = "Sort & Equip", callback = function() F.equipBestArmor(); F.sortInventory() end })
+U.GInv:CreateButton({ name = "Drop Junk Gear", callback = function() F.cleanOrSellGear(true) end })
+
+T.Rew:CreateSection({ name = "Keys, Wheel, Kits & Pouches" })
+U.RewGrid = T.Rew:CreateGroup({ direction = "row" })
+U.RewL = U.RewGrid:CreateGroup({ direction = "column" })
+U.Keys = U.RewL:CreateToggle({ name = "Open Keys", flag = "AutoKeys", value = false, callback = function(v) S.keys = v; if v then F.openAllKeys() end end })
+U.Rewards = U.RewL:CreateToggle({ name = "Auto Rewards", flag = "AutoRewards", value = false, callback = function(v) S.rewards = v; if v then F.tryRewards() end end })
+U.RewR = U.RewGrid:CreateGroup({ direction = "column" })
+U.Kits = U.RewR:CreateToggle({ name = "Auto Kits", flag = "AutoKits", value = false, callback = function(v) S.kits = v; if v then F.tryKits() end end })
+U.UseItems = U.RewR:CreateToggle({ name = "Use Pouches/XP", flag = "AutoUseItems", value = false, callback = function(v) S.useItems = v end })
+U.G2 = T.Rew:CreateGroup({ direction = "row" })
+U.G2:CreateButton({ name = "Open All Keys Now", callback = F.openAllKeys })
+U.G2:CreateButton({ name = "Spin All Wheel Now", callback = F.spinAllWheel })
+U.G2:CreateButton({ name = "Claim Kits Now", callback = function() S.tmpPk = S.kits; S.kits = true; F.tryKits(); S.kits = S.tmpPk end })
+
+T.Misc:CreateSection({ name = "Appearance & Theme" })
+T.Misc:CreateDropdown({ name = "GUI Theme", flag = "PPTheme", options = K.themeOpts, value = "Obsidian Prism", callback = function(v)
+	S.tmpTh = K.themes[F.pick1(v, "Obsidian Prism")]
+	if S.tmpTh and W.ChangeTheme then pcall(function() W:ChangeTheme(S.tmpTh) end) end
+end })
 T.Misc:CreateSection({ name = "Optimization & AFK" })
-T.Misc:CreateToggle({ name = "Anti-AFK", flag = "AntiAFK", value = true, callback = function(v) S.antiAfk = v end })
-T.Misc:CreateToggle({ name = "Auto Rejoin on Disconnect", flag = "AutoRejoin", value = true, callback = function(v) S.autoRejoin = v end })
-U.NoVfx = T.Misc:CreateToggle({ name = "Disable Ability VFX", flag = "NoVfx", value = false, callback = function(v)
-	S.noVfx = v
-	if (F.attr("PPNoVfx", false) == true) ~= v then R.Act:FireServer("Vfx") end
+U.MiscGrid = T.Misc:CreateGroup({ direction = "row" })
+U.MiscL = U.MiscGrid:CreateGroup({ direction = "column" })
+U.MiscL:CreateToggle({ name = "Anti-AFK", flag = "AntiAFK", value = true, callback = function(v) S.antiAfk = v end })
+U.MiscL:CreateToggle({ name = "Auto Rejoin", flag = "AutoRejoin", value = true, callback = function(v) S.autoRejoin = v end })
+U.MiscR = U.MiscGrid:CreateGroup({ direction = "column" })
+U.NoVfx = U.MiscR:CreateToggle({ name = "No Ability VFX", flag = "NoVfx", value = false, callback = function(v)
+	S.noVfx = v; if (F.attr("PPNoVfx", false) == true) ~= v then R.Act:FireServer("Vfx") end
 end })
-T.Misc:CreateToggle({ name = "Disable 3D Rendering (AFK)", flag = "No3D", value = false, forgetState = true, callback = function(v)
-	S.no3d = v
-	G.Run:Set3dRenderingEnabled(not v)
+U.MiscR:CreateToggle({ name = "No 3D Render", flag = "No3D", value = false, forgetState = true, callback = function(v)
+	S.no3d = v; G.Run:Set3dRenderingEnabled(not v)
 end })
+T.Misc:CreateDivider({ text = "Session" })
 T.Misc:CreateButton({ name = "Unload Script", callback = function() if E._PP_STOP then E._PP_STOP() end end })
+
 U.autoToggles = { U.Mine, U.Sell, U.SellFull, U.Reset, U.Rankup, U.Prestige, U.PickUp, U.PickPres, U.MineUp, U.MineSize, U.Minions, U.Keys, U.Rewards, U.UseItems, U.ShopSell, U.ChestSell, U.AutoArmor, U.AutoSort }
 F.initCaches()
 R.Dungeon:FireServer("Shop")
@@ -1949,6 +2260,15 @@ F.conn(G.LP:GetAttributeChangedSignal("RankIndex"), function() F.tryRankup(); F.
 F.conn(G.LP:GetAttributeChangedSignal("MineLetter"), F.selectBestMine)
 F.conn(G.LP:GetAttributeChangedSignal("Prestige"), F.selectBestMine)
 F.conn(G.LP:GetAttributeChangedSignal("Master"), F.selectBestMine)
+F.conn(R.Essence.OnClientEvent, function(a, v)
+	if a == "Bought" then
+		S.essBoughtKey, S.essBoughtAt = v, os.clock()
+		if S.essPending == v then S.essPending = nil end
+		if v then S.essSkip[v] = nil end
+		S.lastEssBuy = 0
+	end
+end)
+task.defer(function() S.essReady = true; if S.essAutoBuy then S.lastEssBuy = 0 end end)
 F.conn(K.deathFolder.ChildRemoved, function(drop)
 	if S.autoLoot and not S.dunRun and not S.rkRun and not S.hkRun and not S.endRun then
 		local hrp = F.hrp()
@@ -2022,13 +2342,8 @@ F.spawn(function()
 				for ci = 1, 3 do R.ContractSync:FireServer("Claim", ci) end
 				R.ContractSync:FireServer("Claim", "bonus")
 			end
-			if S.essAutoBuy and now - S.lastEssBuy >= 10 then
-				S.lastEssBuy = now
-				for _, ek in ipairs(S.essBuyList) do
-					if R.EssShop.byKey[ek] and not R.EssShop.owned(G.LP, R.EssShop.byKey[ek]) and F.attr("Essence", 0) >= (R.EssShop.price(G.LP, R.EssShop.byKey[ek]) or 1e12) then
-						R.Essence:FireServer("Buy", ek); break
-					end
-				end
+			if S.essAutoBuy and (S.essPending or now - S.lastEssBuy >= 0.9) then
+				F.tryEssBuy()
 			end
 			if S.rankup then F.tryRankup() elseif S.mineSelect then F.selectBestMine() end
 			if (S.rewards or S.keys) and now - S.lastReward >= 3 then F.tryRewards(); S.lastReward = now end
@@ -2077,6 +2392,15 @@ F.spawn(function()
 			S.tmpPtxt = string.format("Co-Op Peers: %d%s | Sync: %s (%s)%s", #pn, #pn > 0 and (" [" .. table.concat(pn, ", ") .. "]") or "", S.syncOn and "ON" or "OFF", tostring(S.syncRole), #S.syncPickList > 0 and (" | Selected: " .. table.concat(S.syncPickList, ", ")) or " | Targets: All")
 			U.SyncInfo:Set(S.tmpPtxt)
 			U.SyncDash:Set(S.tmpPtxt)
+			U.Ess:Set(F.attr("EssenceNow", 0))
+			S.tmpSrv, S.tmpBagTxt = workspace:GetServerTimeNow(), ""
+			for _, ek in ipairs(S.essBuyList) do
+				S.tmpIt = R.EssShop.byKey[ek]
+				if S.tmpIt and S.tmpIt.item and not F.essCanFit(S.tmpIt.item) then S.tmpBagTxt = " | BAG FULL" break end
+			end
+			U.EssInfo:Set(string.format("Essence: %s | Finder Lvl: %d/10 | Speed: %dm | Tokens: %dm | Keys(A/M): %d/%d%s",
+				F.fmt(F.attr("EssenceNow", 0)), F.attr("EssFinder", 0), math.floor(F.attr("MineSpeedLeft", 0) / 60),
+				math.floor(F.attr("TokenBoostLeft", 0) / 60), R.EssShop.left(G.LP, "ancient", S.tmpSrv), R.EssShop.left(G.LP, "mythical", S.tmpSrv), S.tmpBagTxt))
 			U.Rate:Set(math.floor(math.max(0, F.ls("Coins") - S.startCoins) / math.max(0.05, (now - S.startTime) / 60)))
 			U.Info:Set(string.format("Rank %s (P%d) | Mine %s | Pick Lvl %d | Tokens %s | Bag %d/36 | Pvt:%d Wild:%d Ess:%d",
 				tostring(F.attr("Rank", "A")), F.attr("Prestige", 0), tostring(R.MineMixes.letter(F.attr("MineLetter", 1))), F.attr("PickLevel", 1), F.fmt(F.attr("Tokens", 0)),
@@ -2085,7 +2409,7 @@ F.spawn(function()
 		task.wait(1)
 	end
 end)
-E._PP = { S = S, F = F, W = W }
+E._PP = { S = S, F = F, W = W, T = T }
 function E._PP_STOP()
 	S.alive = false
 	G.Run:Set3dRenderingEnabled(true)
@@ -2094,6 +2418,10 @@ function E._PP_STOP()
 	table.clear(S.conns)
 	table.clear(S.threads)
 	table.clear(S.blocks)
+	table.clear(S.prioBlocks)
+	table.clear(S.blockHits)
+	table.clear(S.minedAt)
+	table.clear(S.badBlk)
 	table.clear(S.nearBatch)
 	table.clear(S.myChests)
 	table.clear(S.chestSkip)
@@ -2109,8 +2437,13 @@ function E._PP_STOP()
 	table.clear(S.syncPeersByName)
 	table.clear(S.syncPick)
 	table.clear(S.syncPickList)
+	table.clear(S.essSkip)
+	S.essPending = nil
+	S.essReady = false
 	if type(writefile) == "function" then pcall(writefile, "_pp_sync_" .. G.LP.UserId .. ".json", "{}") end
 	S.mobTarget = nil
+	S.lastPrio = nil
+	S.mineAnchor = nil
 	S.dunRun = nil
 	S.bfLobby = nil
 	S.dunShop = nil
