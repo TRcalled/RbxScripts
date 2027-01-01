@@ -1,11 +1,11 @@
 local E = getgenv()
 if type(E._PP_STOP) == "function" then pcall(E._PP_STOP) end
 local S: { [string]: any } = {
-	mine = false, mineMode = "Auto", mineDelay = 0.05, autoPace = false, multiMine = 2, minePrio = true, essHop = true, essInstant = true, moveDelay = 0.25, mineAnchor = nil, mineAnchorAt = 0, lastHop = 0, lastVoidPortal = 0, lastPrio = nil, lastPrioAt = 0, reachCnt = 0, prioInReach = false, badBlk = {}, lastBlkSeen = 0, lastBlkAt = 0, stallCnt = 0, flyRoam = true, flySpeed = 95, flyHeight = 4,
-	sell = false, sellDelay = 0.5, sellFull = true, sellFullSlots = 28, wildSellMode = "Step to Signs + Sell", reset = false, resetPct = 10,
-	rankup = false, mineSelect = true, prestige = false, bankPrestige = true, bankState = "idle", bankTargetP = nil, bankAt = 0, bankWithdraw = false, bankLastOp = 0, masterAuto = false, pickUp = false, pickPres = false,
+	mine = true, mineMode = "Auto", mineDelay = 0.05, autoPace = false, multiMine = 2, minePrio = true, essHop = true, essInstant = true, moveDelay = 0.25, mineAnchor = nil, mineAnchorAt = 0, lastHop = 0, lastVoidPortal = 0, lastMineGo = 0, lastPrio = nil, lastPrioAt = 0, reachCnt = 0, prioInReach = false, badBlk = {}, lastBlkSeen = 0, lastBlkAt = 0, stallCnt = 0, flyRoam = true, flySpeed = 95, flyHeight = 4, adminAuto = true, adminActive = false, hideBlocks = false,
+	sell = true, sellDelay = 0, sellFull = true, sellFullSlots = 20, wildSellMode = "Step to Signs + Sell", reset = false, resetPct = 10, lastBagSell = 0,
+	rankup = true, mineSelect = true, prestige = true, bankPrestige = true, bankState = "idle", bankTargetP = nil, bankAt = 0, bankPreVal = 0, bankWithdraw = false, bankLastOp = 0, bankCb = nil, masterAuto = false, pickUp = false, pickPres = true,
 	mineUp = false, mineSize = false, minions = false, rewards = false, keys = false,
-	kits = false, useItems = false, welcomeAuto = true, bestPetAuto = false, petAutoBuy = false, petSelKey = "cerberus", petSelName = "Cerberus", lastPetBuy = 0, shopSell = false, ahSell = false, ahPrice = "5000",
+	kits = false, useItems = false, welcomeAuto = true, bestPetAuto = false, lastPetEquip = 0, petAutoBuy = false, petSelKey = "cerberus", petSelName = "Cerberus", lastPetBuy = 0, shopSell = false, ahSell = false, ahPrice = "5000",
 	bmAutoBuy = false, bmBuyList = {"bm_token", "bm_crystal", "bm_frenzy"}, bmBuyNames = {"2x Token Boost (1 hour)", "Spawner Upgrade Crystal", "Server Sell Frenzy"}, lastBmBuy = 0,
 	merchAuto = false, merchCap = true, merchBuyList = {"speed", "tokens", "xp", "blocks"}, merchBuyNames = {"3x Mining Speed", "2x Tokens", "2x Pickaxe XP", "2x Blocks Mined"}, merchSkip = {}, merchPending = nil, lastMerch = 0,
 	chestSell = false, chestMode = "Wand + Fallback", chestOres = false, chestDelay = 15, chestBusy = false, lastChest = 0,
@@ -23,13 +23,13 @@ local S: { [string]: any } = {
 	essAutoBuy = false, essBoostCap = true, essBuyList = {"finder", "speed", "tokens"}, essBuyNames = {"Essence Finder", "3x Mining Speed", "2x Tokens"}, essPending = nil, essPendAt = 0, essBoughtKey = nil, essBoughtAt = 0, essSkip = {}, lastEssBuy = 0,
 	voidAutoBuy = false, voidBoostCap = true, voidBuyList = {"finder", "speed", "tokens"}, voidBuyNames = {"Shard Finder", "3x Mining Speed", "2x Tokens"}, voidPending = nil, voidPendAt = 0, voidBoughtKey = nil, voidBoughtAt = 0, voidSkip = {}, lastVoidBuy = 0,
 	schedMode = "Balanced", lastMinionUp = 0, lastContract = 0,
-	rkAuto = false, rkFarm = true, rkSkip = true, rkSignUp = false, rkDiff = 1, rkMode = "Auto (On Break)", rkAlwaysCrit = true, bowDrawAt = 0, rkRun = nil, rkState = nil, rkModel = nil, lastRkJoin = 0, lastRkAct = 0, lastRkMove = 0,
+	rkAuto = false, rkFarm = true, rkSkip = true, rkSignUp = false, rkDiff = 1, rkMode = "Auto (On Break)", rkAlwaysCrit = true, bowDrawAt = 0, rkRun = nil, rkState = nil, rkModel = nil, lastRkJoin = 0, lastRkAct = 0, lastRkMove = 0, lastBossExit = 0,
 	endAuto = false, endFarm = true, endRun = nil, endState = nil, endModel = nil, lastEndJoin = 0, lastEndAct = 0,
-	mineId = "", blocks = {}, prioBlocks = {}, blockHits = {}, minedAt = {}, blockCount = 0, wildCount = 0, essenceCount = 0, voidCount = 0, adminCount = 0, amRaw = nil, amInfo = nil, target = nil,
+	mineId = "", blocks = {}, blockPos = {}, prioBlocks = {}, blockHits = {}, minedAt = {}, blockCount = 0, wildCount = 0, essenceCount = 0, voidCount = 0, adminCount = 0, amRaw = nil, amInfo = nil, target = nil,
 	nearBatch = {}, lastBatch = 0, batchPos = Vector3.zero, lastMove = 0, manualMoveUntil = 0, lastSwing = 0, burstIdx = 0,
 	deathDrops = {}, groundDrops = {}, pvpTarget = nil,
 	conns = {}, threads = {}, lastMine = 0, lastSell = 0, lastFastSell = 0, lastReset = 0, lastMinion = 0,
-	lastReward = 0, lastUp = 0, lastKit = 0, lastInv = 0, lastPvp = 0, lastHeal = 0, lastRankup = 0, lastPres = 0, lastMineSel = 0, autoCloseUiUntil = 0,
+	lastReward = 0, lastUp = 0, lastKit = 0, lastInv = 0, lastPvp = 0, lastHeal = 0, lastRankup = 0, lastPres = 0, lastMineSel = 0, autoCloseUiUntil = 0, lastAutoClose = 0,
 	startCoins = 0, startTime = os.clock(),
 }
 local G = {
@@ -83,11 +83,12 @@ local R = {
 	VoidShop = require(G.RS.PPPrison:WaitForChild("VoidShop")),
 	PetList = require(G.RS.PPPrison:WaitForChild("PetList")),
 	Merchant = require(G.RS.PPPrison:WaitForChild("Merchant")),
+	Treasures = G.RS.PPPrison:FindFirstChild("Treasures") and require(G.RS.PPPrison.Treasures) or nil,
 }
 local K = {
 	pickOrder = {"Fortune", "Speed", "TokenDetector", "TreasureFinder"},
 	mineOrder = {"Blocks", "PickExp", "Tokens", "Cooldown", "Reset"},
-	crates = {"Voting", "Christmas", "Cosmetic", "Ancient", "Mythical", "Event", "Molten", "Soul"},
+	crates = {"Voting", "Christmas", "NewYear", "Cosmetic", "Ancient", "Mythical", "Event", "Molten", "Soul"},
 	usable = {"Money Pouch", "Pickaxe Experience", "Hollow Fragment", "Sethome Voucher", "Auction Limit Voucher"},
 	armorTier = {netherite = 5, diamond = 4, iron = 3, chain = 2, golden = 1, leather = 0},
 	weaponTier = {reaper_scythe = 10, santa_sword = 9, diamond_sword = 8, diamond_axe = 7, iron_sword = 6, stone_sword = 5, golden_sword = 4, wooden_sword = 3},
@@ -181,11 +182,23 @@ for _, it in ipairs(R.EssShop.SHOP or {}) do K.essOpts[#K.essOpts + 1] = it.name
 for _, it in ipairs(R.VoidShop.SHOP or {}) do K.voidOpts[#K.voidOpts + 1] = it.name; K.voidMap[it.name] = it.key end
 for _, it in ipairs(R.BM.ITEMS or {}) do K.bmOpts[#K.bmOpts + 1] = it.name; K.bmMap[it.name] = it.key end
 for _, it in ipairs(R.Merchant.LIST or {}) do K.merchOpts[#K.merchOpts + 1] = it.name; K.merchMap[it.name] = it.key end
-for _, p in ipairs(R.PetList.LIST or {}) do
-	if p.cost then
-		local lbl = string.format("%s (%s | %s Tok)", p.name, p.rarity, tostring(p.cost))
-		K.petOpts[#K.petOpts + 1] = lbl; K.petMap[lbl] = p.key; K.petMap[p.name] = p.key
+for _, pl in ipairs({R.PetList.LIST or {}, R.PetList.WILD or {}}) do
+	for _, p in ipairs(pl) do
+		if p.cost then
+			S.tmpLbl = string.format("%s (%s | %s Tok)", p.name, p.rarity, tostring(p.cost))
+			K.petOpts[#K.petOpts + 1] = S.tmpLbl; K.petMap[S.tmpLbl] = p.key; K.petMap[p.name] = p.key
+		end
 	end
+end
+if R.Treasures and type(R.Treasures.LIST) == "table" then
+	for k in pairs(R.Treasures.LIST) do
+		if type(k) == "string" and not table.find(K.crates, k) then K.crates[#K.crates + 1] = k end
+	end
+end
+S.tmpAm = workspace.PrisonPrestigeMap:FindFirstChild("AdminMine")
+if S.tmpAm and typeof(S.tmpAm:GetAttribute("Centre")) == "Vector3" then
+	K.adminCenter = S.tmpAm:GetAttribute("Centre")
+	K.adminArrive = K.adminCenter + Vector3.new(0, 4, 80)
 end
 if R.VoidShop.CENTRE then K.voidCenter = Vector3.new(R.VoidShop.CENTRE.X, R.VoidShop.CENTRE.Y, R.VoidShop.CENTRE.Z) end
 if R.VoidShop.ARRIVE then K.voidArrive = R.VoidShop.ARRIVE.Position end
@@ -255,11 +268,66 @@ function F.blockKind(b)
 	return nil
 end
 function F.wantWild()
+	if S.adminActive and S.adminAuto and F.adminMineInfo() then return false end
 	if S.mineMode == "Wilderness" then return true end
 	if S.mineMode == "Private" or S.mineMode == "Essence" or S.mineMode == "Void" or S.mineMode == "Admin" then return false end
 	if F.attr("InAdminMine", false) == true or F.attr("InVoid", false) == true or F.attr("InEssence", false) == true then return false end
+	if F.attr("InSpawn", false) == true or os.clock() - S.lastBossExit < 6 then return false end
 	if F.attr("InPvP", false) == true or F.attr("NearWild", false) == true then return true end
 	return S.wildCount > 0 and S.blockCount == 0
+end
+function F.hideBlock(b, on)
+	if b:IsA("BasePart") then
+		b.LocalTransparencyModifier = on and 1 or 0
+		b.CastShadow = not on
+	end
+end
+function F.setHideBlocks(on)
+	S.hideBlocks = on == true
+	for _, b in ipairs(K.blocksFolder:GetChildren()) do F.hideBlock(b, S.hideBlocks) end
+end
+function F.goToSelectedMine()
+	S.mineAnchor = nil; S.target = nil; table.clear(S.nearBatch); S.lastMineGo = os.clock()
+	if S.adminAuto and F.adminMineInfo() and not S.dunRun and not S.rkRun and not S.endRun then
+		S.adminActive = true
+		F.tpTo(K.adminArrive); return
+	end
+	S.adminActive = false
+	if S.mineMode == "Essence" then F.tpTo(K.essCenter)
+	elseif S.mineMode == "Void" then
+		if G.RS.PPPrison:GetAttribute("VoidOpen") == true then
+			F.tpTo(F.attr("InVoid", false) and (K.voidArrive + K.up4) or K.voidPortal)
+		end
+	elseif S.mineMode == "Admin" then
+		if F.adminMineInfo() then F.tpTo(K.adminArrive) end
+	elseif S.mineMode == "Wilderness" then F.tpTo(K.wildPos)
+	else R.Act:FireServer("MineHome") end
+end
+function F.returnAfterBoss()
+	S.mineAnchor = nil; S.pvpTarget = nil; S.mobTarget = nil; S.manualMoveUntil = 0; S.lastBossExit = os.clock()
+	for _, d in ipairs({0.2, 0.75}) do
+		task.delay(d, function()
+			if not S.alive or S.dunRun or S.rkRun or S.endRun or S.bfLobby then return end
+			S.tmpHr = F.hrp()
+			if d == 0.2 or (S.mineMode ~= "Wilderness" and ((S.tmpHr and S.tmpHr.Position.Z < -45) or F.attr("InPvP", false) == true or F.attr("NearWild", false) == true)) then
+				if S.mine then F.goToSelectedMine() else R.Act:FireServer("Spawn") end
+			end
+		end)
+	end
+end
+function F.adminMineCheck()
+	S.tmpAmI = F.adminMineInfo()
+	if S.adminAuto and S.tmpAmI then
+		if not S.adminActive then
+			S.adminActive = true; S.mineAnchor = nil; S.target = nil; table.clear(S.nearBatch)
+			if not S.dunRun and not S.rkRun and not S.endRun and not S.bfLobby then
+				F.tpTo(K.adminArrive, "Admin Mine LIVE!", string.format("%s | %sx Sell / %sx Blks / %sx XP", tostring(S.tmpAmI.block or "Ore"), tostring(S.tmpAmI.sell or 1), tostring(S.tmpAmI.blocks or 1), tostring(S.tmpAmI.xp or 1)))
+			end
+		end
+	elseif S.adminActive then
+		S.adminActive = false; S.mineAnchor = nil; S.target = nil; table.clear(S.nearBatch)
+		if S.mine and not S.dunRun and not S.rkRun and not S.endRun and not S.bfLobby then F.goToSelectedMine() end
+	end
 end
 function F.adminMineInfo()
 	local raw = G.RS.PPPrison:GetAttribute("AdminMine")
@@ -273,6 +341,7 @@ function F.adminMineInfo()
 	return nil
 end
 function F.addBlock(b)
+	if S.hideBlocks then F.hideBlock(b, true) end
 	if b:GetAttribute("MineId") == nil then
 		task.delay(0.05, function()
 			if S.alive and b.Parent and not S.blocks[b] then F.addBlock(b) end
@@ -282,6 +351,7 @@ function F.addBlock(b)
 	S.tmpK = F.blockKind(b)
 	if S.tmpK and not S.blocks[b] then
 		S.blocks[b] = S.tmpK
+		S.blockPos[b] = b:IsA("BasePart") and b.Position or nil
 		S.blockHits[b] = b:GetAttribute("HitsLeft") or b:GetAttribute("Hits") or 4
 		S.tmpBt = b:GetAttribute("BlockType")
 		if b.Name == "Beacon" or b.Name == "Essence Crystal" or b.Name == "Star Crystal" or S.tmpBt == "Beacon" or S.tmpBt == "Essence Crystal" or S.tmpBt == "Star Crystal" then
@@ -294,6 +364,7 @@ function F.remBlock(b)
 	if S.blocks[b] then
 		if S.blocks[b] == 1 then S.blockCount -= 1 elseif S.blocks[b] == 3 then S.essenceCount -= 1 elseif S.blocks[b] == 4 then S.voidCount -= 1 elseif S.blocks[b] == 5 then S.adminCount -= 1 else S.wildCount -= 1 end
 		S.blocks[b] = nil
+		S.blockPos[b] = nil
 		S.prioBlocks[b] = nil
 		S.blockHits[b] = nil
 		S.minedAt[b] = nil
@@ -347,6 +418,7 @@ function F.refreshCoopList()
 end
 function F.initCaches()
 	table.clear(S.blocks)
+	table.clear(S.blockPos)
 	table.clear(S.prioBlocks)
 	table.clear(S.blockHits)
 	table.clear(S.minedAt)
@@ -423,6 +495,7 @@ function F.initCaches()
 			if S.dunRun and not a2 then
 				S.dunShopPending = true
 				R.Dungeon:FireServer("Shop")
+				F.returnAfterBoss()
 			end
 			if not S.dunRun and a2 and a2.phase == "lobby" then S.syncLobbyAt = os.clock() end
 			S.dunRun = a2
@@ -449,6 +522,7 @@ function F.initCaches()
 	end)
 	F.conn(R.Reaper.OnClientEvent, function(key, a1, a2, a3, a4)
 		if key == "Run" then
+			local wasRun = S.rkRun ~= nil
 			S.rkRun = a1
 			if type(a1) == "table" then
 				if not S.rkState or S.rkState.C ~= a1.C then
@@ -458,6 +532,7 @@ function F.initCaches()
 				end
 				if a1.state == "fight" then S.rkState.cut = false end
 			else
+				if wasRun then F.returnAfterBoss() end
 				S.rkState = nil; S.rkModel = nil
 			end
 			return
@@ -549,6 +624,7 @@ function F.initCaches()
 					end
 				end
 			elseif a1 == nil or (type(a1) == "table" and a1.crystalsTotal ~= nil) then
+				local wasEnd = S.endRun ~= nil
 				S.bfLobby = nil; S.endRun = a1
 				if S.bfMode == "rk" or S.bfMode == "end" then S.bfMode = nil end
 				if type(a1) == "table" then
@@ -558,6 +634,7 @@ function F.initCaches()
 						S.endState.st = a1.st or S.endState.st; S.endState.healIdx = a1.healIdx
 					end
 				else
+					if wasEnd then F.returnAfterBoss() end
 					S.endState = nil; S.endModel = nil
 				end
 			end
@@ -696,11 +773,23 @@ function F.sellWildSigns(allowMove)
 	for _, brd in ipairs(K.wildSigns) do if brd.Parent then R.Act:FireServer("SellSign", brd) end end
 	if moved and hrp.Parent then task.wait(0.08); F.walkTo(hrp, prevBody) end
 end
+function F.hasBagItems()
+	if F.attr("BackpackStored", 0) > 0 then return true end
+	if not R.CS.slots then return false end
+	for i = 1, 36 do
+		S.tmpSl = R.CS.slots[i]
+		if type(S.tmpSl) == "table" and type(S.tmpSl.bp) == "table" and type(S.tmpSl.bp.s) == "table" and next(S.tmpSl.bp.s) ~= nil then return true end
+	end
+	return false
+end
 function F.sellFast(now)
-	if S.chestBusy then return end
+	if S.chestBusy or now - S.lastFastSell < math.max(0.015, S.sellDelay) then return end
 	R.Act:FireServer("SellAll")
-	if F.attr("BackpackStored", 0) > 0 then R.Act:FireServer("BagSell", "*") end
-	if S.wildSellMode == "Remote Signs (No Move)" and F.wantWild() and F.hasSellableOres() then
+	if F.hasBagItems() or now - S.lastBagSell >= 0.25 then
+		R.Act:FireServer("BagSell", "*")
+		S.lastBagSell = now
+	end
+	if F.wantWild() and F.hasSellableOres() then
 		for _, brd in ipairs(K.wildSigns) do if brd.Parent then R.Act:FireServer("SellSign", brd) end end
 	end
 	S.lastFastSell = now
@@ -710,9 +799,12 @@ function F.sell(forceMove)
 	S.selling = true
 	pcall(function()
 		local now = os.clock()
-		if forceMove or now - S.lastFastSell >= 0.05 then
+		if forceMove or now - S.lastFastSell >= math.max(0.015, S.sellDelay) then
 			R.Act:FireServer("SellAll")
-			if F.attr("BackpackStored", 0) > 0 then R.Act:FireServer("BagSell", "*") end
+			if forceMove or F.hasBagItems() or now - S.lastBagSell >= 0.2 then
+				R.Act:FireServer("BagSell", "*")
+				S.lastBagSell = now
+			end
 			S.lastFastSell = now
 		end
 		if F.wantWild() and F.hasSellableOres() then F.sellWildSigns(forceMove or S.wildSellMode == "Step to Signs + Sell") end
@@ -1310,7 +1402,7 @@ function F.refreshBatch(eyePos, wantK)
 		for b, bk in pairs(S.prioBlocks) do
 			if not b.Parent then F.remBlock(b)
 			elseif bk == wantK and (not S.badBlk[b] or S.tmpNow >= S.badBlk[b]) then
-				S.tmpP = b.Position
+				S.tmpP = S.blockPos[b] or b.Position
 				S.tmpD2 = (S.tmpP.X - eyePos.X) ^ 2 + (S.tmpP.Y - eyePos.Y) ^ 2 + (S.tmpP.Z - eyePos.Z) ^ 2
 				if S.tmpD2 <= S.tmpR2 then
 					S.prioInReach = true
@@ -1327,7 +1419,7 @@ function F.refreshBatch(eyePos, wantK)
 	for b, bk in pairs(S.blocks) do
 		if not b.Parent then F.remBlock(b)
 		elseif bk == wantK and (not S.badBlk[b] or S.tmpNow >= S.badBlk[b]) then
-			S.tmpP = b.Position
+			S.tmpP = S.blockPos[b] or b.Position
 			S.tmpD2 = (S.tmpP.X - eyePos.X) ^ 2 + (S.tmpP.Y - eyePos.Y) ^ 2 + (S.tmpP.Z - eyePos.Z) ^ 2
 			if S.tmpD2 <= S.tmpR2 then
 				S.reachCnt += 1
@@ -1354,15 +1446,21 @@ function F.refreshBatch(eyePos, wantK)
 end
 function F.mineStep()
 	if not S.mine or S.chestBusy or S.dunRun or S.rkRun or S.endRun or S.bfLobby or S.pvpTarget or S.mobTarget then return end
-	if F.attr("InSpawn", false) == true and not (S.mineMode == "Admin" and F.adminMineInfo()) then return end
-	local hrp, hum, wild = F.hrp(), F.hum(), F.wantWild()
+	local hrp, hum, now = F.hrp(), F.hum(), os.clock()
 	if not hrp then return end
-	S.tmpNow = os.clock()
-	if (S.sell and S.tmpNow - S.lastFastSell >= math.max(0.05, S.sellDelay)) or (S.sellFull and F.invCount() >= S.sellFullSlots and S.tmpNow - S.lastFastSell >= 0.05) then F.sellFast(S.tmpNow) end
-	if hum and hum.MoveDirection.Magnitude > 0.05 then S.manualMoveUntil = S.tmpNow + 0.5; S.mineAnchor = nil end
-	S.tmpWK = S.mineMode == "Essence" and 3 or (S.mineMode == "Void" and 4 or (S.mineMode == "Admin" and 5 or (S.mineMode == "Auto" and F.attr("InAdminMine", false) == true and 5 or (wild and 2 or 1))))
+	S.tmpNow = now
+	S.tmpAdminGo = S.adminAuto and F.adminMineInfo() ~= nil
+	if S.tmpAdminGo and not S.adminActive then S.adminActive = true; S.mineAnchor = nil; S.target = nil; table.clear(S.nearBatch) end
+	if S.adminActive and not S.tmpAdminGo then S.adminActive = false; S.mineAnchor = nil; S.target = nil; table.clear(S.nearBatch) end
+	S.tmpWK = (S.adminActive and S.tmpAdminGo) and 5 or (S.mineMode == "Essence" and 3 or (S.mineMode == "Void" and 4 or (S.mineMode == "Admin" and 5 or (S.mineMode == "Auto" and F.attr("InAdminMine", false) == true and 5 or (F.wantWild() and 2 or 1)))))
 	S.tmpSp = S.tmpWK == 3 or S.tmpWK == 4
 	S.tmpR2 = S.tmpSp and 316 or 230
+	if F.attr("InSpawn", false) == true then
+		if S.tmpNow - S.lastMineGo >= 1.2 then F.goToSelectedMine() end
+		return
+	end
+	if (S.sell and S.tmpNow - S.lastFastSell >= math.max(0.015, S.sellDelay)) or (S.sellFull and F.invCount() >= math.min(34, S.sellFullSlots) and S.tmpNow - S.lastFastSell >= 0.015) then F.sellFast(S.tmpNow) end
+	if hum and hum.MoveDirection.Magnitude > 0.05 then S.manualMoveUntil = S.tmpNow + 0.5; S.mineAnchor = nil end
 	if S.tmpWK == 4 and S.voidCount == 0 and G.RS.PPPrison:GetAttribute("VoidOpen") == true then
 		if not F.attr("InVoid", false) then
 			if S.tmpNow - S.lastVoidPortal >= 1.5 then
@@ -1409,7 +1507,7 @@ function F.mineStep()
 		if S.stallCnt >= 2 and S.target then S.badBlk[S.target] = S.tmpNow + 3; S.target = nil; S.mineAnchor = nil; S.stallCnt = 0 end
 		S.lastBlkAt = S.tmpNow
 	end
-	S.tmpNeed = #S.nearBatch == 0 or (S.tmpNow - S.lastBatch >= 0.20) or (S.tmpPos - S.batchPos).Magnitude > 3.0
+	S.tmpNeed = #S.nearBatch == 0 or (S.tmpNow - S.lastBatch >= 0.35) or (S.tmpPos - S.batchPos).Magnitude > 3.0
 	if not S.tmpNeed then
 		for i = #S.nearBatch, 1, -1 do
 			if not S.nearBatch[i].Parent or S.blocks[S.nearBatch[i]] ~= S.tmpWK or (S.minedAt[S.nearBatch[i]] and S.tmpNow < S.minedAt[S.nearBatch[i]]) then table.remove(S.nearBatch, i) end
@@ -1489,6 +1587,7 @@ function F.mineStep()
 		end
 	end
 	S.lastMine = S.tmpNow
+	if S.sell or (S.sellFull and F.invCount() >= math.min(34, S.sellFullSlots)) then F.sellFast(S.tmpNow) end
 end
 function F.eatBestFood(now)
 	if now - S.lastHeal < 2 or not F.hotbarFree() then return false end
@@ -1953,7 +2052,10 @@ function F.reaperStep()
 	if not hrp or not hum or hum.Health <= 0 then return end
 	if run.state == "won" or st.exitAt then
 		if S.bowDrawAt > 0 then R.Combat:FireServer("draw", false); S.bowDrawAt = 0 end
-		F.stepTo(hrp, (st.exitAt or (st.C + K.exitOff * R.RkMod.B)) + K.up36, 120, false); return
+		S.tmpEx = (st.exitAt or (st.C + K.exitOff * R.RkMod.B)) + K.up36
+		if (hrp.Position - S.tmpEx).Magnitude < 180 then F.stepTo(hrp, S.tmpEx, 120, false) end
+		if not st.wonAt then st.wonAt = now elseif now - st.wonAt > 2.2 then st.wonAt = now; R.Reaper:FireServer("Leave") end
+		return
 	end
 	if st.dead or st.battle or run.goal == "FINISH HIM" then
 		if S.bowDrawAt > 0 then R.Combat:FireServer("draw", false); S.bowDrawAt = 0 end
@@ -2031,7 +2133,10 @@ function F.endStep()
 	if not hrp or not hum or hum.Health <= 0 then return end
 	if run.phase == "won" or st.exitAt then
 		if S.bowDrawAt > 0 then R.Combat:FireServer("draw", false); S.bowDrawAt = 0 end
-		F.stepTo(hrp, (st.exitAt or st.C) + K.up36, 120, false); return
+		S.tmpEx = (st.exitAt or st.C) + K.up36
+		if (hrp.Position - S.tmpEx).Magnitude < 180 then F.stepTo(hrp, S.tmpEx, 120, false) end
+		if not st.wonAt then st.wonAt = now elseif now - st.wonAt > 2.2 then st.wonAt = now; R.BossFight:FireServer("Leave") end
+		return
 	end
 	if (hum.Health / math.max(1, hum.MaxHealth)) * 100 <= 78 and F.eatBestFood(now) then
 		if S.bowDrawAt > 0 then R.Combat:FireServer("draw", false); S.bowDrawAt = 0 end
@@ -2117,25 +2222,31 @@ function F.reaperAutoLoop()
 		end
 	end
 end
-function F.closeAutoUI(dur)
-	S.autoCloseUiUntil = math.max(S.autoCloseUiUntil, os.clock() + (dur or 1.2))
-	for _, d in ipairs({0.15, 0.55}) do
+function F.closeAutoUI(dur, forceNow)
+	S.autoCloseUiUntil = math.max(S.autoCloseUiUntil, os.clock() + (dur or 1.4))
+	if forceNow then
+		if R.CS.closePrisonMenu then pcall(R.CS.closePrisonMenu) end
+		if R.CS.screenOpen and R.CS.screenOpen() and R.CS.closeScreen then pcall(R.CS.closeScreen) end
+		if R.CS.kitClose and R.CS.kitCurrent and R.CS.kitCurrent() then pcall(R.CS.kitClose) end
+	end
+	for _, d in ipairs({0.06, 0.22, 0.55, 1.0, 1.6}) do
 		task.delay(d, function()
 			if not S.alive or os.clock() > S.autoCloseUiUntil then return end
-			if R.CS.prisonMenuOpen and R.CS.prisonMenuOpen() and R.CS.closePrisonMenu then pcall(R.CS.closePrisonMenu) end
+			if (forceNow or (R.CS.prisonMenuOpen and R.CS.prisonMenuOpen()) or R.CS.chestTitle == "Prestige" or R.CS.chestTitle == "Master" or R.CS.chestTitle == "Ascension") and R.CS.closePrisonMenu then pcall(R.CS.closePrisonMenu) end
 			if R.CS.screenOpen and R.CS.screenOpen() and R.CS.closeScreen then pcall(R.CS.closeScreen) end
+			if R.CS.kitClose and R.CS.kitCurrent and R.CS.kitCurrent() then pcall(R.CS.kitClose) end
 		end)
 	end
 end
 function F.bestMineIndex()
 	local reach = R.Prestige.mineReach(G.LP)
-	if reach > 0 then return (R.MineMixes.PRESTIGE or 100) + math.min(reach, R.MineMixes.GEMS or 110) end
+	if reach > 0 then return (R.MineMixes.PRESTIGE or 100) + math.min(reach, R.MineMixes.GEMS or 129) end
 	return math.clamp(F.attr("RankIndex", 1), 1, R.MineMixes.COUNT or 26)
 end
 function F.selectBestMine()
 	if not S.mineSelect then return end
 	local best, now = F.bestMineIndex(), os.clock()
-	if F.attr("MineLetter", 1) ~= best and now - S.lastMineSel >= 0.45 then
+	if F.attr("MineLetter", 1) ~= best and now - S.lastMineSel >= 0.15 then
 		S.lastMineSel = now
 		R.Act:FireServer("MineSelect", best)
 	end
@@ -2143,13 +2254,12 @@ end
 function F.tryRankup()
 	if not S.rankup then return end
 	local now, coins, cost, idx = os.clock(), F.ls("Coins"), F.attr("RankCost", math.huge), F.attr("RankIndex", 1)
-	if idx < 26 and cost > 0 and coins >= cost and now - S.lastRankup >= 0.45 then
+	if idx < 26 and cost > 0 and coins >= cost and now - S.lastRankup >= 0.08 then
 		S.lastRankup = now
 		R.Act:FireServer("Rankup", "max")
-		if S.mineSelect then
-			F.selectBestMine()
-			task.delay(0.25, function() if S.alive then F.selectBestMine() end end)
-		end
+		if S.mineSelect then F.selectBestMine() end
+	elseif idx >= 26 and (S.prestige or S.masterAuto) then
+		F.tryPrestige()
 	elseif S.mineSelect then
 		F.selectBestMine()
 	end
@@ -2159,25 +2269,35 @@ function F.prestigePrice(p)
 	return R.Prestige.priceFor(p)
 end
 function F.bankOp(dir, amt)
-	if os.clock() - S.bankLastOp < 1.1 then return false end
+	if os.clock() - S.bankLastOp < 0.35 then return false end
 	S.bankLastOp = os.clock()
 	R.Act:FireServer("Bank", dir, type(amt) == "number" and string.format("%.0f", math.floor(amt)) or tostring(amt))
 	return true
+end
+function F.bankFireCb()
+	if S.bankCb and S.bankState == "depositing" then
+		S.tmpCb = S.bankCb; S.bankCb = nil
+		pcall(S.tmpCb)
+	end
 end
 function F.bankStep()
 	S.tmpNow, S.tmpBk, S.tmpP = os.clock(), math.max(0, math.floor(tonumber(F.attr("Bank", 0)) or 0)), F.attr("Prestige", 0)
 	if S.bankWithdraw then
 		if S.tmpBk <= 0 then S.bankWithdraw = false; S.bankState = "idle"; S.bankTargetP = nil
-		elseif S.tmpNow - S.bankLastOp >= 1.15 then F.bankOp("withdraw", "all") end
+		elseif S.tmpNow - S.bankLastOp >= 0.4 then F.bankOp("withdraw", "all") end
 		return true
 	end
 	if S.bankState == "depositing" then
-		if S.tmpNow - S.bankAt >= 4.0 then S.bankState = "idle" end
+		if S.tmpBk > S.bankPreVal then F.bankFireCb(); return true end
+		if S.tmpNow - S.bankAt >= 1.5 then F.bankFireCb(); S.bankState = "idle" end
 		return true
 	elseif S.bankState == "prestiging" then
-		if (S.bankTargetP ~= nil and S.tmpP ~= S.bankTargetP) or S.tmpNow - S.bankAt >= 3.5 then
+		if (S.bankTargetP ~= nil and S.tmpP ~= S.bankTargetP) or S.tmpNow - S.bankAt >= 1.4 then
 			S.bankState = "idle"; S.bankWithdraw = S.tmpBk > 0
 			if S.bankWithdraw then F.bankOp("withdraw", "all") end
+			if S.prestige then F.closeAutoUI(1.8, true) end
+			if S.mineSelect then F.selectBestMine() end
+			if S.rankup then F.tryRankup() end
 		end
 		return true
 	end
@@ -2187,59 +2307,66 @@ function F.tryPrestige()
 	if F.bankStep() then return end
 	local p, now = F.attr("Prestige", 0), os.clock()
 	local coins, idx = F.ls("Coins"), F.attr("RankIndex", 1)
-	if S.masterAuto and idx >= 26 and now - S.lastPres >= 1.2 then
+	if S.masterAuto and idx >= 26 and now - S.lastPres >= 0.15 then
 		if R.Prestige.canAscend(G.LP) then
 			if S.bankPrestige and coins > 0 then
+				S.bankPreVal = math.max(0, math.floor(tonumber(F.attr("Bank", 0)) or 0))
 				if F.bankOp("deposit", "all") then
 					S.bankState = "depositing"; S.bankAt = now; S.bankTargetP = p
-					task.delay(1.15, function()
+					S.bankCb = function()
 						if S.alive and S.masterAuto and R.Prestige.canAscend(G.LP) then
 							S.lastPres = os.clock(); S.bankState = "prestiging"; S.bankAt = S.lastPres; S.bankWithdraw = true
-							R.Act:FireServer("Perk", "ascendgo", "")
-						end
-					end)
+							R.Act:FireServer("Perk", "ascendgo", ""); F.closeAutoUI(1.8, true)
+						else S.bankState = "idle" end
+					end
+					task.delay(1.15, function() if S.alive then F.bankFireCb() end end)
 				end
 				return
 			end
-			S.lastPres = now; R.Act:FireServer("Perk", "ascendgo", ""); return
+			S.lastPres = now; R.Act:FireServer("Perk", "ascendgo", ""); F.closeAutoUI(1.8, true); return
 		elseif p >= R.Prestige.MAX and R.Prestige.master(G.LP) < R.Prestige.masterMax(G.LP) and R.Prestige.opensIn() <= 0 then
 			if S.bankPrestige and coins > 0 then
+				S.bankPreVal = math.max(0, math.floor(tonumber(F.attr("Bank", 0)) or 0))
 				if F.bankOp("deposit", "all") then
 					S.bankState = "depositing"; S.bankAt = now; S.bankTargetP = p
-					task.delay(1.15, function()
+					S.bankCb = function()
 						if S.alive and S.masterAuto and F.attr("Prestige", 0) >= R.Prestige.MAX then
 							S.lastPres = os.clock(); S.bankState = "prestiging"; S.bankAt = S.lastPres; S.bankWithdraw = true
-							R.Act:FireServer("Perk", "mastergo", "")
-						end
-					end)
+							R.Act:FireServer("Perk", "mastergo", ""); F.closeAutoUI(1.8, true)
+						else S.bankState = "idle" end
+					end
+					task.delay(1.15, function() if S.alive then F.bankFireCb() end end)
 				end
 				return
 			end
-			S.lastPres = now; R.Act:FireServer("Perk", "mastergo", ""); return
+			S.lastPres = now; R.Act:FireServer("Perk", "mastergo", ""); F.closeAutoUI(1.8, true); return
 		end
 	end
-	if not S.prestige or idx < 26 or p >= R.Prestige.MAX or now - S.lastPres < 1.2 then return end
+	if not S.prestige or idx < 26 or p >= R.Prestige.MAX or now - S.lastPres < 0.15 then return end
 	if R.Prestige.mined(G.LP) < R.Prestige.needFor(G.LP, p + 1) or coins < F.prestigePrice(p + 1) then return end
-	if S.bankPrestige and math.floor(coins - F.prestigePrice(p + 1)) > 0 then
-		if F.bankOp("deposit", math.floor(coins - F.prestigePrice(p + 1))) then
+	local extra = math.floor(coins - F.prestigePrice(p + 1))
+	if S.bankPrestige and extra > 1000 then
+		S.bankPreVal = math.max(0, math.floor(tonumber(F.attr("Bank", 0)) or 0))
+		if F.bankOp("deposit", extra) then
 			S.bankState = "depositing"; S.bankAt = now; S.bankTargetP = p
-			task.delay(1.15, function()
+			S.bankCb = function()
 				if not S.alive or not S.prestige then S.bankState = "idle"; return end
 				if F.attr("Prestige", 0) == p and F.attr("RankIndex", 1) >= 26 and F.ls("Coins") >= F.prestigePrice(p + 1) then
 					S.lastPres = os.clock(); S.bankState = "prestiging"; S.bankAt = S.lastPres; S.bankWithdraw = true
-					R.Act:FireServer("Perk", "prestigego", "")
-					if S.mineSelect then task.delay(0.45, function() if S.alive then F.selectBestMine() end end) end
+					R.Act:FireServer("Perk", "prestigego", ""); F.closeAutoUI(1.8, true)
+					if S.mineSelect then task.delay(0.18, function() if S.alive then F.selectBestMine() end end) end
 				else
 					S.bankState = "idle"; S.bankWithdraw = (tonumber(F.attr("Bank", 0)) or 0) > 0
 				end
-			end)
+			end
+			task.delay(1.15, function() if S.alive then F.bankFireCb() end end)
 		end
 		return
 	end
 	S.lastPres = now
-	R.Act:FireServer("Perk", "prestigego", "")
+	R.Act:FireServer("Perk", "prestigego", ""); F.closeAutoUI(1.8, true)
 	if (tonumber(F.attr("Bank", 0)) or 0) > 0 then S.bankWithdraw = true; S.bankState = "prestiging"; S.bankAt = now; S.bankTargetP = p end
-	if S.mineSelect then task.delay(0.45, function() if S.alive then F.selectBestMine() end end) end
+	if S.mineSelect then task.delay(0.18, function() if S.alive then F.selectBestMine() end end) end
 end
 function F.canUpgradePick()
 	S.tmpLv, S.tmpPp = F.attr("PickLevel", 1), F.attr("PickPrestige", 0)
@@ -2302,22 +2429,47 @@ function F.tryMinionUp()
 		end
 	end
 end
-function F.bestPet()
-	S.tmpOk, S.tmpPo = pcall(function() return G.HTTP:JSONDecode(F.attr("PetsOwned", "[]")) end)
-	if not S.tmpOk or type(S.tmpPo) ~= "table" or #S.tmpPo == 0 then return nil, nil end
-	S.tmpHv, S.tmpBp, S.tmpBps = {}, nil, -1
-	for _, k in ipairs(S.tmpPo) do S.tmpHv[k] = true end
-	for _, p in ipairs(R.PetList.LIST) do
-		if S.tmpHv[p.key] and ((p.money or 0) * 1.5 + (p.off or 0) * 2 + (p.xp or 0) * 0.25) > S.tmpBps then
-			S.tmpBps, S.tmpBp = (p.money or 0) * 1.5 + (p.off or 0) * 2 + (p.xp or 0) * 0.25, p
+function F.bestPets()
+	S.tmpPo = R.PetList.owned and R.PetList.owned(G.LP) or {}
+	if #S.tmpPo == 0 then return {}, 0 end
+	S.tmpHv, S.tmpSl = {}, (R.PetList.slots and R.PetList.slots(G.LP) or 1)
+	for _, k in ipairs(S.tmpPo) do if R.PetList.byKey[k] and not table.find(S.tmpHv, k) then S.tmpHv[#S.tmpHv + 1] = k end end
+	S.tmpTop, S.tmpMaxOff = {}, 0
+	for _ = 1, math.min(S.tmpSl, #S.tmpHv) do
+		S.tmpBk, S.tmpBs = nil, -1
+		for _, k in ipairs(S.tmpHv) do
+			if not table.find(S.tmpTop, k) then
+				S.tmpP = R.PetList.byKey[k]
+				S.tmpSc = (S.tmpP.money or 0) * 1.5 + math.max(0, (S.tmpP.off or 0) - S.tmpMaxOff) * 2 + (S.tmpP.xp or 0) * 0.25
+				if S.tmpSc > S.tmpBs then S.tmpBs, S.tmpBk = S.tmpSc, k end
+			end
+		end
+		if S.tmpBk then
+			S.tmpTop[#S.tmpTop + 1] = S.tmpBk
+			S.tmpMaxOff = math.max(S.tmpMaxOff, R.PetList.byKey[S.tmpBk].off or 0)
 		end
 	end
-	return S.tmpBp and S.tmpBp.key or nil, S.tmpBp
+	return S.tmpTop, S.tmpSl
 end
 function F.equipBestPet()
-	if not R.Pets then return nil end
-	S.tmpPk, S.tmpPn = F.bestPet()
-	if S.tmpPk and F.attr("PetOn", "") ~= S.tmpPk then R.Pets:FireServer("Wear", S.tmpPk); return S.tmpPn and S.tmpPn.name or S.tmpPk end
+	if not R.Pets or os.clock() - S.lastPetEquip < 1.2 then return nil end
+	S.tmpWant, S.tmpMax = F.bestPets()
+	if #S.tmpWant == 0 then return nil end
+	S.tmpOut, S.tmpCur, S.tmpAdd = (R.PetList.outs and R.PetList.outs(G.LP) or {}), {}, nil
+	for _, p in ipairs(S.tmpOut) do S.tmpCur[#S.tmpCur + 1] = p.key end
+	for _, k in ipairs(S.tmpWant) do if not table.find(S.tmpCur, k) then S.tmpAdd = k; break end end
+	if not S.tmpAdd and #S.tmpCur <= S.tmpMax then return nil end
+	if #S.tmpCur >= S.tmpMax then
+		for i = #S.tmpCur, 1, -1 do
+			if not table.find(S.tmpWant, S.tmpCur[i]) then
+				S.lastPetEquip = os.clock(); R.Pets:FireServer("Wear", S.tmpCur[i]); return nil
+			end
+		end
+	end
+	if S.tmpAdd then
+		S.lastPetEquip = os.clock(); R.Pets:FireServer("Wear", S.tmpAdd)
+		return R.PetList.byKey[S.tmpAdd] and R.PetList.byKey[S.tmpAdd].name or S.tmpAdd
+	end
 	return nil
 end
 function F.buySelectedPet(force)
@@ -2532,7 +2684,7 @@ function F.fmt(n)
 end
 local Rayfield = loadstring(game:HttpGet("https://sirius.menu/gen2"))()
 W = Rayfield:CreateWindow({
-	name = "Prison Prestige", subtitle = "v2.0  |  Essence & Void Ready", sidebarLayout = true, theme = K.themes["Obsidian Prism"],
+	name = "Prison Prestige", subtitle = "v2.1  |  v1406 Ready", sidebarLayout = true, theme = K.themes["Obsidian Prism"],
 	configuration = { autoSave = true, autoLoad = true, fileName = "PrisonPrestige" },
 })
 W:CreateSection({ name = "Overview" })
@@ -2580,8 +2732,8 @@ U.G1B:CreateButton({ name = "Sell All", callback = F.sell })
 U.G1B:CreateButton({ name = "Reset Mine", callback = function() R.Act:FireServer("MineReset") end })
 U.G1B:CreateButton({ name = "Rankup Max", callback = function() R.Act:FireServer("Rankup", "max"); if S.mineSelect then task.delay(0.25, function() if S.alive then F.selectBestMine() end end) end end })
 U.G1B:CreateButton({ name = "Best Pet", callback = function()
-	S.tmpPm = F.equipBestPet()
-	W:Notify({ title = "Pets", content = S.tmpPm and ("Equipped: " .. S.tmpPm) or "Best pet already equipped." })
+	S.lastPetEquip = 0; S.tmpPm = F.equipBestPet()
+	W:Notify({ title = "Pets", content = S.tmpPm and ("Swapping: " .. S.tmpPm) or "Best pets already equipped." })
 end })
 
 T.Dash:CreateSection({ name = "Multi-Account Co-Op Setup", collapsible = true, collapsed = true, flag = "SecCoop" })
@@ -2620,22 +2772,28 @@ T.Farm:CreateDropdown({ name = "Target Mode", flag = "MineTargetMode", options =
 end })
 U.MineGrid = T.Farm:CreateGroup({ direction = "row" })
 U.MineL = U.MineGrid:CreateGroup({ direction = "column" })
-U.Mine = U.MineL:CreateToggle({ name = "Auto Mine", flag = "AutoMine", value = false, callback = function(v)
-	S.mine = v; S.lastBlkAt = 0; S.stallCnt = 0; S.mineAnchor = nil; if not v then S.target = nil; table.clear(S.nearBatch) end
+U.Mine = U.MineL:CreateToggle({ name = "Auto Mine", flag = "AutoMine", value = true, forgetState = true, callback = function(v)
+	S.mine = v; S.lastBlkAt = 0; S.stallCnt = 0; S.mineAnchor = nil
+	if v then F.goToSelectedMine() else S.target = nil; table.clear(S.nearBatch) end
 end })
 U.MineL:CreateToggle({ name = "Crystal Priority", flag = "MinePrio", value = true, callback = function(v) S.minePrio = v; S.lastBatch = 0 end })
+U.MineL:CreateToggle({ name = "Auto Admin Mine", flag = "AdminAuto", value = true, callback = function(v)
+	S.adminAuto = v; F.adminMineCheck()
+end })
 U.MineR = U.MineGrid:CreateGroup({ direction = "column" })
 U.MineR:CreateToggle({ name = "Server Pace", flag = "AutoPaceV2", value = false, callback = function(v) S.autoPace = v end })
 U.MineR:CreateToggle({ name = "Crystal Hop", flag = "EssHop", value = true, callback = function(v) S.essHop = v; S.lastBatch = 0 end })
+U.MineR:CreateToggle({ name = "Hide Blocks (Anti-Lag)", flag = "HideMineBlocks", value = false, callback = F.setHideBlocks })
 T.Farm:CreateToggle({ name = "Instant Anchor TP (No Stall)", flag = "EssInstant", value = true, callback = function(v) S.essInstant = v; S.mineAnchor = nil end })
 U.MineSRow = T.Farm:CreateGroup({ direction = "row" })
 U.MineSRow:CreateSlider({ name = "Mine Delay", flag = "MineDelayV2", range = { 0, 0.30 }, increment = 0.01, value = 0.05, suffix = "s", callback = function(v) S.mineDelay = v end })
 U.MineSRow:CreateSlider({ name = "Burst Targets", flag = "MultiMineV2", range = { 1, 50 }, increment = 1, value = 2, suffix = " blks", callback = function(v) S.multiMine = v end })
 T.Farm:CreateButton({ name = "Max Speed + Zero-Lag Preset", callback = function()
-	S.mineDelay, S.multiMine, S.autoPace, S.essInstant, S.noVfx, S.sellDelay = 0, 50, false, true, true, 0.1
+	S.mineDelay, S.multiMine, S.autoPace, S.essInstant, S.noVfx, S.sellDelay = 0, 50, false, true, true, 0
+	F.setHideBlocks(true)
 	if (F.attr("PPNoVfx", false) == true) ~= true then R.Act:FireServer("Vfx") end
 	R.Setting:FireServer("Fx", 0)
-	W:Notify({ title = "Max Speed", content = "0s delay, 50 burst, 0.1s sell, Instant Hop, and Server FX=0 enabled!" })
+	W:Notify({ title = "Max Speed", content = "0s mine/sell, 50 burst, Hidden Blocks, Instant Hop, and Server FX=0 enabled!" })
 end })
 
 T.Farm:CreateSection({ name = "Glide & Movement", collapsible = true, collapsed = true, flag = "SecGlide" })
@@ -2648,12 +2806,12 @@ T.Farm:CreateSlider({ name = "Move / Hop Delay", flag = "MoveDelay", range = { 0
 T.Farm:CreateSection({ name = "Selling & Mine Reset" })
 U.SellGrid = T.Farm:CreateGroup({ direction = "row" })
 U.SellL = U.SellGrid:CreateGroup({ direction = "column" })
-U.Sell = U.SellL:CreateToggle({ name = "Auto Sell", flag = "AutoSell", value = false, callback = function(v) S.sell = v end })
+U.Sell = U.SellL:CreateToggle({ name = "Auto Sell", flag = "AutoSell", value = true, callback = function(v) S.sell = v end })
 U.SellFull = U.SellL:CreateToggle({ name = "Sell When Full", flag = "AutoSellFull", value = true, callback = function(v) S.sellFull = v end })
 U.Reset = U.SellL:CreateToggle({ name = "Auto Reset", flag = "AutoReset", value = false, callback = function(v) S.reset = v end })
 U.SellR = U.SellGrid:CreateGroup({ direction = "column" })
-U.SellR:CreateSlider({ name = "Sell Interval", flag = "SellDelay", range = { 0.05, 15 }, increment = 0.05, value = 0.5, suffix = "s", callback = function(v) S.sellDelay = v end })
-U.SellR:CreateSlider({ name = "Full Bag Slots", flag = "SellFullSlots", range = { 10, 36 }, increment = 1, value = 28, suffix = " slots", callback = function(v) S.sellFullSlots = v end })
+U.SellR:CreateSlider({ name = "Sell Interval", flag = "SellDelay", range = { 0, 15 }, increment = 0.05, value = 0, suffix = "s", callback = function(v) S.sellDelay = v end })
+U.SellR:CreateSlider({ name = "Full Bag Slots", flag = "SellFullSlots", range = { 10, 36 }, increment = 1, value = 20, suffix = " slots", callback = function(v) S.sellFullSlots = v end })
 U.SellR:CreateSlider({ name = "Reset Threshold", flag = "ResetPct", range = { 0, 50 }, increment = 5, value = 10, suffix = "%", callback = function(v) S.resetPct = v end })
 T.Farm:CreateDropdown({ name = "Wilderness Sell Method", flag = "WildSellMode", options = { "Step to Signs + Sell", "Remote Signs (No Move)" }, value = "Step to Signs + Sell", callback = function(v) S.wildSellMode = F.pick1(v, "Step to Signs + Sell") end })
 T.Farm:CreateButton({ name = "Sell Wilderness Signs Now", callback = function() F.sellWildSigns(true) end })
@@ -2679,15 +2837,15 @@ U.ClrSRow:CreateSlider({ name = "Aura Burst", flag = "ClrBurst", range = { 1, 6 
 U.ProgGrid = T.Prog:CreateGroup({ direction = "row" })
 U.ProgL = U.ProgGrid:CreateGroup({ direction = "column" })
 U.ProgL:CreateSection({ name = "Ranks & Prestige" })
-U.Rankup = U.ProgL:CreateToggle({ name = "Auto Rankup", flag = "AutoRankup", value = false, callback = function(v) S.rankup = v; if v then F.tryRankup() end end })
+U.Rankup = U.ProgL:CreateToggle({ name = "Auto Rankup", flag = "AutoRankup", value = true, forgetState = true, callback = function(v) S.rankup = v; if v then F.tryRankup() end end })
 U.ProgL:CreateToggle({ name = "Best Mine Auto", flag = "AutoMineSelect", value = true, callback = function(v) S.mineSelect = v; if v then F.selectBestMine() end end })
-U.Prestige = U.ProgL:CreateToggle({ name = "Auto Prestige", flag = "AutoPrestige", value = false, callback = function(v) S.prestige = v; if v then F.tryPrestige() end end })
+U.Prestige = U.ProgL:CreateToggle({ name = "Auto Prestige", flag = "AutoPrestige", value = true, forgetState = true, callback = function(v) S.prestige = v; if v then F.tryPrestige() end end })
 U.ProgL:CreateToggle({ name = "Bank Extra (Prestige)", flag = "BankPrestige", value = true, callback = function(v) S.bankPrestige = v end })
 U.ProgL:CreateToggle({ name = "Auto Master / Ascend", flag = "MasterAuto", value = false, callback = function(v) S.masterAuto = v end })
 U.ProgR = U.ProgGrid:CreateGroup({ direction = "column" })
 U.ProgR:CreateSection({ name = "Pickaxe, Mine & Pets" })
 U.PickUp = U.ProgR:CreateToggle({ name = "Pick Upgrades (All)", flag = "AutoPickUp", value = false, callback = function(v) S.pickUp = v end })
-U.PickPres = U.ProgR:CreateToggle({ name = "Pick Prestige", flag = "AutoPickPres", value = false, callback = function(v) S.pickPres = v end })
+U.PickPres = U.ProgR:CreateToggle({ name = "Pick Prestige", flag = "AutoPickPres", value = true, forgetState = true, callback = function(v) S.pickPres = v end })
 U.MineUp = U.ProgR:CreateToggle({ name = "Mine Upgrades", flag = "AutoMineUp", value = false, callback = function(v) S.mineUp = v end })
 U.MineSize = U.ProgR:CreateToggle({ name = "Mine Size", flag = "AutoMineSize", value = false, callback = function(v) S.mineSize = v end })
 U.ProgR:CreateToggle({ name = "Auto Best Pet", flag = "BestPetAuto", value = false, callback = function(v) S.bestPetAuto = v; if v then F.equipBestPet() end end })
@@ -2939,13 +3097,33 @@ end)
 F.conn(G.LP:GetAttributeChangedSignal("RankCost"), F.tryRankup)
 F.conn(G.LP:GetAttributeChangedSignal("RankIndex"), function() F.tryRankup(); F.selectBestMine() end)
 F.conn(G.LP:GetAttributeChangedSignal("MineLetter"), F.selectBestMine)
-F.conn(G.LP:GetAttributeChangedSignal("Prestige"), function() F.selectBestMine(); F.bankStep() end)
-F.conn(G.LP:GetAttributeChangedSignal("Master"), F.selectBestMine)
-F.conn(G.LP:GetAttributeChangedSignal("Ascension"), F.selectBestMine)
+F.conn(G.LP:GetAttributeChangedSignal("Prestige"), function()
+	if S.prestige or S.masterAuto then F.closeAutoUI(1.8, true) end
+	F.selectBestMine(); F.bankStep(); F.tryRankup()
+end)
+F.conn(G.LP:GetAttributeChangedSignal("Master"), function()
+	if S.masterAuto then F.closeAutoUI(1.8, true) end
+	F.selectBestMine(); F.bankStep(); F.tryRankup()
+end)
+F.conn(G.LP:GetAttributeChangedSignal("Ascension"), function()
+	if S.masterAuto then F.closeAutoUI(1.8, true) end
+	F.selectBestMine(); F.bankStep(); F.tryRankup()
+end)
 F.conn(G.LP:GetAttributeChangedSignal("Bank"), function()
 	U.Bank:Set(F.attr("Bank", 0))
+	if S.bankState == "depositing" and math.max(0, math.floor(tonumber(F.attr("Bank", 0)) or 0)) > S.bankPreVal then F.bankFireCb() end
 	if S.bankWithdraw and F.attr("Bank", 0) <= 0 then S.bankWithdraw = false; S.bankState = "idle"; S.bankTargetP = nil end
 end)
+F.conn(G.RS.PPPrison:GetAttributeChangedSignal("AdminMine"), F.adminMineCheck)
+if R.CS.Changed and R.CS.Changed.Event then
+	F.conn(R.CS.Changed.Event, function(k)
+		if k == "inventory" and not S.dunRun and not S.rkRun and not S.endRun then
+			if S.sell or (S.sellFull and F.invCount() >= math.min(34, S.sellFullSlots)) then
+				F.sellFast(os.clock())
+			end
+		end
+	end)
+end
 F.conn(R.Essence.OnClientEvent, function(a, v)
 	if a == "Bought" then
 		S.essBoughtKey, S.essBoughtAt = v, os.clock()
@@ -2971,7 +3149,21 @@ if R.Welcome then
 		end
 	end)
 end
-task.defer(function() S.essReady = true; if S.essAutoBuy then S.lastEssBuy = 0 end end)
+task.delay(1.0, function()
+	if not S.alive then return end
+	S.essReady = true
+	if S.essAutoBuy then S.lastEssBuy = 0 end
+	S.mine, S.rankup, S.prestige, S.pickPres = true, true, true, true
+	pcall(function() U.Mine:Set(true) end)
+	pcall(function() U.Rankup:Set(true) end)
+	pcall(function() U.Prestige:Set(true) end)
+	pcall(function() U.PickPres:Set(true) end)
+	S.mine, S.rankup, S.prestige, S.pickPres = true, true, true, true
+	F.adminMineCheck()
+	if not S.adminActive then F.goToSelectedMine() end
+	F.tryRankup()
+	F.tryPrestige()
+end)
 F.conn(K.deathFolder.ChildRemoved, function(drop)
 	if S.autoLoot and not S.dunRun and not S.rkRun and not S.endRun then
 		local hrp = F.hrp()
@@ -3013,13 +3205,15 @@ F.spawn(function()
 			local now = os.clock()
 			F.syncStep(false)
 			if not S.dunRun and not S.rkRun and not S.endRun and not S.bfLobby then
-				if (S.sell and now - S.lastSell >= math.max(0.05, S.sellDelay)) or (S.sellFull and F.invCount() >= S.sellFullSlots and now - S.lastSell >= 0.1) then
+				if (S.sell and now - S.lastSell >= math.max(0.015, S.sellDelay)) or (S.sellFull and F.invCount() >= math.min(34, S.sellFullSlots) and now - S.lastSell >= 0.03) then
 					F.sell(false)
 				end
-			if S.reset and not F.wantWild() and S.mineMode ~= "Essence" and S.mineMode ~= "Void" and S.mineMode ~= "Admin" and F.attr("InSpawn", false) == false and now - S.lastReset >= 3 and S.blockCount <= math.max(5, S.resetPct * 14) then
-				R.Act:FireServer("MineReset")
-				S.lastReset = now
-			end
+				if S.rankup then F.tryRankup() end
+				if S.prestige or S.masterAuto or S.bankState ~= "idle" or S.bankWithdraw then F.tryPrestige() end
+				if S.reset and not F.wantWild() and S.mineMode ~= "Essence" and S.mineMode ~= "Void" and S.mineMode ~= "Admin" and not S.adminActive and F.attr("InSpawn", false) == false and now - S.lastReset >= 3 and S.blockCount <= math.max(5, S.resetPct * 14) then
+					R.Act:FireServer("MineReset")
+					S.lastReset = now
+				end
 			end
 		end)
 		task.wait(0.04)
@@ -3049,6 +3243,7 @@ F.spawn(function()
 			if S.merchAuto and now - S.lastMerch >= 4 then F.tryMerchant() end
 			if S.essAutoBuy and (S.essPending or now - S.lastEssBuy >= 0.9) then F.tryEssBuy() end
 			if S.voidAutoBuy and G.RS.PPPrison:GetAttribute("VoidOpen") == true and (S.voidPending or now - S.lastVoidBuy >= 0.9) then F.tryVoidBuy() end
+			F.adminMineCheck()
 			F.tryPrestige()
 			if S.rankup then F.tryRankup() elseif S.mineSelect then F.selectBestMine() end
 			if (S.rewards or S.keys) and now - S.lastReward >= 3 then F.tryRewards(); S.lastReward = now end
@@ -3126,12 +3321,14 @@ end)
 E._PP = { S = S, F = F, W = W, T = T }
 function E._PP_STOP()
 	S.alive = false
+	F.setHideBlocks(false)
 	G.Run:Set3dRenderingEnabled(true)
 	for _, c in ipairs(S.conns) do pcall(function() c:Disconnect() end) end
 	for _, t in ipairs(S.threads) do pcall(task.cancel, t) end
 	table.clear(S.conns)
 	table.clear(S.threads)
 	table.clear(S.blocks)
+	table.clear(S.blockPos)
 	table.clear(S.prioBlocks)
 	table.clear(S.blockHits)
 	table.clear(S.minedAt)
@@ -3167,6 +3364,8 @@ function E._PP_STOP()
 	S.bankWithdraw = false
 	S.bankState = "idle"
 	S.bankTargetP = nil
+	S.bankCb = nil
+	S.adminActive = false
 	S.amRaw = nil
 	S.amInfo = nil
 	S.essReady = false
