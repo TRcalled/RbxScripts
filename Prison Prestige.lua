@@ -1,16 +1,17 @@
 local E = getgenv()
 if type(E._PP_STOP) == "function" then pcall(E._PP_STOP) end
 local S: { [string]: any } = {
-	mine = false, mineMode = "Auto", mineDelay = 0.05, autoPace = false, multiMine = 2, minePrio = true, essHop = true, essInstant = true, moveDelay = 0.25, mineAnchor = nil, mineAnchorAt = 0, lastHop = 0, lastPrio = nil, lastPrioAt = 0, reachCnt = 0, prioInReach = false, badBlk = {}, lastBlkSeen = 0, lastBlkAt = 0, stallCnt = 0, flyRoam = true, flySpeed = 95, flyHeight = 4,
-	sell = false, sellDelay = 2, sellFull = true, sellFullSlots = 28, wildSellMode = "Step to Signs + Sell", reset = false, resetPct = 10,
+	mine = false, mineMode = "Auto", mineDelay = 0.05, autoPace = false, multiMine = 2, minePrio = true, essHop = true, essInstant = true, moveDelay = 0.25, mineAnchor = nil, mineAnchorAt = 0, lastHop = 0, lastVoidPortal = 0, lastPrio = nil, lastPrioAt = 0, reachCnt = 0, prioInReach = false, badBlk = {}, lastBlkSeen = 0, lastBlkAt = 0, stallCnt = 0, flyRoam = true, flySpeed = 95, flyHeight = 4,
+	sell = false, sellDelay = 0.5, sellFull = true, sellFullSlots = 28, wildSellMode = "Step to Signs + Sell", reset = false, resetPct = 10,
 	rankup = false, mineSelect = true, prestige = false, bankPrestige = true, bankState = "idle", bankTargetP = nil, bankAt = 0, bankWithdraw = false, bankLastOp = 0, masterAuto = false, pickUp = false, pickPres = false,
 	mineUp = false, mineSize = false, minions = false, rewards = false, keys = false,
-	kits = false, useItems = false, welcomeAuto = true, bestPetAuto = false, shopSell = false, ahSell = false, ahPrice = "5000",
+	kits = false, useItems = false, welcomeAuto = true, bestPetAuto = false, petAutoBuy = false, petSelKey = "cerberus", petSelName = "Cerberus", lastPetBuy = 0, shopSell = false, ahSell = false, ahPrice = "5000",
+	bmAutoBuy = false, bmBuyList = {"bm_token", "bm_crystal", "bm_frenzy"}, bmBuyNames = {"2x Token Boost (1 hour)", "Spawner Upgrade Crystal", "Server Sell Frenzy"}, lastBmBuy = 0,
 	merchAuto = false, merchCap = true, merchBuyList = {"speed", "tokens", "xp", "blocks"}, merchBuyNames = {"3x Mining Speed", "2x Tokens", "2x Pickaxe XP", "2x Blocks Mined"}, merchSkip = {}, merchPending = nil, lastMerch = 0,
 	chestSell = false, chestMode = "Wand + Fallback", chestOres = false, chestDelay = 15, chestBusy = false, lastChest = 0,
 	chestOpen = false, chestSlots = nil, chestMs = nil, chestTitle = "", chestSeq = 0, chestSkip = {}, myChests = {},
 	pvAuto = false, pvMode = "Auto (PV 1-4)", pvKeepGear = true, pvBusy = false, lastPv = 0,
-	clrOn = false, clrMode = "Reach Aura", clrGrass = true, clrStone = true, clrCobble = true, clrDirt = false, clrGravel = false, clrProtect = true, clrSkipUnder = true, clrDelay = 0.05, autoTool = true, plotFloor = {}, plotPlaced = {}, plotProtect = {}, plotSigns = {}, plotFloorN = 0, plotProtectN = 0, clrCell = nil, clrCellAt = 0, clrBroke = 0, lastClr = 0, lastToolChk = 0,
+	clrOn = false, clrMode = "Reach Aura", clrGrass = true, clrStone = true, clrCobble = true, clrDirt = false, clrGravel = false, clrProtect = true, clrSkipUnder = true, clrDelay = 0.05, clrBurst = 3, autoTool = true, plotFloor = {}, plotPlaced = {}, plotProtect = {}, plotSigns = {}, plotFloorN = 0, plotProtectN = 0, clrCell = nil, clrCellAt = 0, clrQueue = {}, clrQueueAt = 0, clrQueuePos = Vector3.zero, clrBroke = 0, lastClr = 0, lastToolChk = 0,
 	autoArmor = false, autoSort = false, pvp = false, pvpRange = 10, pvpDelay = 0.5,
 	pvpBlock = true, autoHeal = true, healHp = 60, autoLoot = false, lootStep = false, mobAura = false, mobChase = false, mobRange = 120, mobTarget = nil,
 	antiAfk = true, autoRejoin = true, noVfx = false, no3d = false, alive = true, invBusy = false, invLockUntil = 0, selling = false,
@@ -21,15 +22,13 @@ local S: { [string]: any } = {
 	minionUp = false, contractsAuto = false, essReady = false,
 	essAutoBuy = false, essBoostCap = true, essBuyList = {"finder", "speed", "tokens"}, essBuyNames = {"Essence Finder", "3x Mining Speed", "2x Tokens"}, essPending = nil, essPendAt = 0, essBoughtKey = nil, essBoughtAt = 0, essSkip = {}, lastEssBuy = 0,
 	voidAutoBuy = false, voidBoostCap = true, voidBuyList = {"finder", "speed", "tokens"}, voidBuyNames = {"Shard Finder", "3x Mining Speed", "2x Tokens"}, voidPending = nil, voidPendAt = 0, voidBoughtKey = nil, voidBoughtAt = 0, voidSkip = {}, lastVoidBuy = 0,
-	embAutoBuy = false, embBoostCap = true, embBuyList = {"ancient", "mythical", "molten"}, embBuyNames = {"Ancient Key", "Mythical Key", "Molten Crate Key"}, embPending = nil, embPendAt = 0, embBoughtKey = nil, embBoughtAt = 0, embSkip = {}, lastEmbBuy = 0,
 	schedMode = "Balanced", lastMinionUp = 0, lastContract = 0,
 	rkAuto = false, rkFarm = true, rkSkip = true, rkSignUp = false, rkDiff = 1, rkMode = "Auto (On Break)", rkAlwaysCrit = true, bowDrawAt = 0, rkRun = nil, rkState = nil, rkModel = nil, lastRkJoin = 0, lastRkAct = 0, lastRkMove = 0,
-	hkAuto = false, hkFarm = true, hkRun = nil, hkState = nil, hkModel = nil, lastHkJoin = 0, lastHkAct = 0,
 	endAuto = false, endFarm = true, endRun = nil, endState = nil, endModel = nil, lastEndJoin = 0, lastEndAct = 0,
-	mineId = "", blocks = {}, prioBlocks = {}, blockHits = {}, minedAt = {}, blockCount = 0, wildCount = 0, essenceCount = 0, voidCount = 0, adminCount = 0, target = nil,
+	mineId = "", blocks = {}, prioBlocks = {}, blockHits = {}, minedAt = {}, blockCount = 0, wildCount = 0, essenceCount = 0, voidCount = 0, adminCount = 0, amRaw = nil, amInfo = nil, target = nil,
 	nearBatch = {}, lastBatch = 0, batchPos = Vector3.zero, lastMove = 0, manualMoveUntil = 0, lastSwing = 0, burstIdx = 0,
 	deathDrops = {}, groundDrops = {}, pvpTarget = nil,
-	conns = {}, threads = {}, lastMine = 0, lastSell = 0, lastReset = 0, lastMinion = 0,
+	conns = {}, threads = {}, lastMine = 0, lastSell = 0, lastFastSell = 0, lastReset = 0, lastMinion = 0,
 	lastReward = 0, lastUp = 0, lastKit = 0, lastInv = 0, lastPvp = 0, lastHeal = 0, lastRankup = 0, lastPres = 0, lastMineSel = 0, autoCloseUiUntil = 0,
 	startCoins = 0, startTime = os.clock(),
 }
@@ -58,10 +57,9 @@ local R = {
 	Reaper = G.RS.PPPrison:WaitForChild("ReaperBoss"),
 	Souls = G.RS.PPPrison:WaitForChild("Souls"),
 	BossFight = G.RS.PPPrison:WaitForChild("BossFight"),
-	Hollow = G.RS.PPPrison:WaitForChild("HollowBoss"),
+	BMRemote = G.RS.PPPrison:FindFirstChild("BlackMarketRemote"),
 	Essence = G.RS.PPPrison:WaitForChild("Essence"),
 	VoidMine = G.RS.PPPrison:FindFirstChild("VoidMine"),
-	Ember = G.RS.PPPrison:FindFirstChild("Ember"),
 	Pets = G.RS.PPPrison:FindFirstChild("PetsRemote"),
 	Merch = G.RS.PPPrison:FindFirstChild("MerchantRemote"),
 	Welcome = G.RS.PPPrison:FindFirstChild("WelcomeSync"),
@@ -79,11 +77,10 @@ local R = {
 	DunShop = require(G.RS.PPPrison:WaitForChild("DungeonShop")),
 	MobDefs = require(G.RS.PPMobs:WaitForChild("Defs")),
 	RkMod = require(G.RS.PPPrison:WaitForChild("ReaperKing")),
-	HkFight = require(G.RS.PPPrison:WaitForChild("HollowFight")),
 	EndMod = require(G.RS.PPPrison:WaitForChild("EndFight")),
+	BM = require(G.RS.PPPrison:WaitForChild("BlackMarket")),
 	EssShop = require(G.RS.PPPrison:WaitForChild("EssenceShop")),
 	VoidShop = require(G.RS.PPPrison:WaitForChild("VoidShop")),
-	EmberShop = require(G.RS.PPPrison:WaitForChild("EmberShop")),
 	PetList = require(G.RS.PPPrison:WaitForChild("PetList")),
 	Merchant = require(G.RS.PPPrison:WaitForChild("Merchant")),
 }
@@ -110,8 +107,8 @@ local K = {
 	chestTimerOpts = {"5s", "10s", "15s", "30s", "1m", "2m", "5m", "10m", "15m", "30m", "45m", "1h"},
 	chestTimers = {["5s"] = 5, ["10s"] = 10, ["15s"] = 15, ["30s"] = 30, ["1m"] = 60, ["2m"] = 120, ["5m"] = 300, ["10m"] = 600, ["15m"] = 900, ["30m"] = 1800, ["45m"] = 2700, ["1h"] = 3600},
 	wildPos = Vector3.new(0, 52, -187), wildSellPos = Vector3.new(0, 27.5, -288), essencePos = Vector3.new(-8838.3, 24, 124.1), essCenter = Vector3.new(-8838.3, 24, 1.7),
-	voidCenter = Vector3.new(-8838.3, 24, -1698.3), voidArrive = Vector3.new(-8838.3, 24, -1575.9), adminCenter = Vector3.new(-8838.3, 24, 2041.7), adminArrive = Vector3.new(-8838.3, 28, 2121.7),
-	essOpts = {}, essMap = {}, voidOpts = {}, voidMap = {}, embOpts = {}, embMap = {}, merchOpts = {}, merchMap = {},
+	voidCenter = Vector3.new(-8838.3, 24, -1698.3), voidArrive = Vector3.new(-8838.3, 24, -1575.9), voidPortal = Vector3.new(164.2, 56.7, 34.2), adminCenter = Vector3.new(-8838.3, 24, 2041.7), adminArrive = Vector3.new(-8838.3, 28, 2121.7),
+	essOpts = {}, essMap = {}, voidOpts = {}, voidMap = {}, bmOpts = {}, bmMap = {}, merchOpts = {}, merchMap = {}, petOpts = {}, petMap = {},
 	themeOpts = {"Obsidian Prism", "Crimson Ember", "Cobalt", "Ember", "Amethyst", "Frost", "Rose", "Default"},
 	themes = {
 		["Obsidian Prism"] = {
@@ -182,10 +179,17 @@ for ci, cat in ipairs(R.Shop.categories) do
 end
 for _, it in ipairs(R.EssShop.SHOP or {}) do K.essOpts[#K.essOpts + 1] = it.name; K.essMap[it.name] = it.key end
 for _, it in ipairs(R.VoidShop.SHOP or {}) do K.voidOpts[#K.voidOpts + 1] = it.name; K.voidMap[it.name] = it.key end
-for _, it in ipairs(R.EmberShop.SHOP or {}) do K.embOpts[#K.embOpts + 1] = it.name; K.embMap[it.name] = it.key end
+for _, it in ipairs(R.BM.ITEMS or {}) do K.bmOpts[#K.bmOpts + 1] = it.name; K.bmMap[it.name] = it.key end
 for _, it in ipairs(R.Merchant.LIST or {}) do K.merchOpts[#K.merchOpts + 1] = it.name; K.merchMap[it.name] = it.key end
+for _, p in ipairs(R.PetList.LIST or {}) do
+	if p.cost then
+		local lbl = string.format("%s (%s | %s Tok)", p.name, p.rarity, tostring(p.cost))
+		K.petOpts[#K.petOpts + 1] = lbl; K.petMap[lbl] = p.key; K.petMap[p.name] = p.key
+	end
+end
 if R.VoidShop.CENTRE then K.voidCenter = Vector3.new(R.VoidShop.CENTRE.X, R.VoidShop.CENTRE.Y, R.VoidShop.CENTRE.Z) end
 if R.VoidShop.ARRIVE then K.voidArrive = R.VoidShop.ARRIVE.Position end
+if R.VoidShop.PORTAL then K.voidPortal = Vector3.new(R.VoidShop.PORTAL.X, R.VoidShop.PORTAL.Y, R.VoidShop.PORTAL.Z) end
 local F: { [string]: any }, U: { [string]: any }, T: { [string]: any }, W: any = {}, {}, {}, nil
 function F.pick1(v, def)
 	if type(v) == "table" then return v[1] ~= nil and tostring(v[1]) or def end
@@ -253,8 +257,20 @@ end
 function F.wantWild()
 	if S.mineMode == "Wilderness" then return true end
 	if S.mineMode == "Private" or S.mineMode == "Essence" or S.mineMode == "Void" or S.mineMode == "Admin" then return false end
+	if F.attr("InAdminMine", false) == true or F.attr("InVoid", false) == true or F.attr("InEssence", false) == true then return false end
 	if F.attr("InPvP", false) == true or F.attr("NearWild", false) == true then return true end
 	return S.wildCount > 0 and S.blockCount == 0
+end
+function F.adminMineInfo()
+	local raw = G.RS.PPPrison:GetAttribute("AdminMine")
+	if type(raw) ~= "string" or raw == "" then S.amRaw, S.amInfo = raw, nil; return nil end
+	if raw ~= S.amRaw then
+		S.amRaw = raw
+		local ok, d = pcall(G.HTTP.JSONDecode, G.HTTP, raw)
+		S.amInfo = (ok and type(d) == "table") and d or nil
+	end
+	if S.amInfo and (tonumber(S.amInfo.ends) or 0) > os.time() then return S.amInfo end
+	return nil
 end
 function F.addBlock(b)
 	if b:GetAttribute("MineId") == nil then
@@ -422,7 +438,7 @@ function F.initCaches()
 				end
 			end
 		elseif key == "Invite" and type(a2) == "string" then
-			if S.syncOn and S.syncRole ~= "Leader" and not S.mine and not S.pvp and not S.dunRun and not S.rkRun and not S.hkRun and not S.endRun and not S.bfLobby and F.syncCanAccept(a2) then
+			if S.syncOn and S.syncRole ~= "Leader" and not S.mine and not S.pvp and not S.dunRun and not S.rkRun and not S.endRun and not S.bfLobby and F.syncCanAccept(a2) then
 				R.Dungeon:FireServer("Accept", "starter")
 			end
 		elseif key == "Shop" and type(a2) == "table" then
@@ -508,48 +524,7 @@ function F.initCaches()
 	end)
 	F.conn(R.Combat.OnClientEvent, function(a1, a2)
 		if a1 == "break" and a2 == G.LP then
-			S.lastRkAct = 0; S.lastHkAct = 0; S.lastEndAct = 0
-			if S.bowDrawAt > 0 then R.Combat:FireServer("draw", false); S.bowDrawAt = 0 end
-		end
-	end)
-	F.conn(R.Hollow.OnClientEvent, function(key, a1, a2, a3, a4)
-		if key == "Run" then
-			S.hkRun = a1
-			if type(a1) == "table" then
-				if not S.hkState or S.hkState.C ~= a1.C then
-					S.hkState = {C = a1.C, st = a1.st, slot = a1.slot or 1, hazards = {}, shots = {}, cages = {}, lit = {}, dark = false, realAt = nil, weakTill = 0, dead = false, exitAt = nil}
-				else
-					S.hkState.st = a1.st or S.hkState.st
-					S.hkState.slot = a1.slot or S.hkState.slot
-				end
-			else
-				S.hkState = nil; S.hkModel = nil
-			end
-			return
-		end
-		local st, now = S.hkState, os.clock()
-		if not st then return end
-		if key == "State" then st.st = a1
-		elseif key == "Act" and (a1 == "fall" or a1 == "stomp" or a1 == "tired") then st.weakTill = now + 2
-		elseif key == "Mark" and typeof(a1) == "Vector3" then
-			st.hazards[#st.hazards + 1] = {pos = st.C + a1, r = (tonumber(a2) or 6) + 5, till = now + (tonumber(a3) or 1.4) + 0.3}
-		elseif key == "Line" and typeof(a1) == "Vector3" and typeof(a2) == "Vector3" then
-			st.hazards[#st.hazards + 1] = {pos = st.C + (a1 + a2) * 0.5, r = (a1 - a2).Magnitude * 0.5 + (tonumber(a3) or 6) + 3, till = now + (tonumber(a4) or 1.4) + 0.3}
-		elseif key == "Pick" and typeof(a1) == "Vector3" and typeof(a2) == "Vector3" then
-			st.hazards[#st.hazards + 1] = {pos = st.C + (a1 + a2) * 0.5, r = (a1 - a2).Magnitude * 0.5 + 8, till = now + (tonumber(a4) or 1) * 2 + 0.4}
-		elseif key == "Shot" and typeof(a1) == "Vector3" and typeof(a2) == "Vector3" then
-			st.shots[#st.shots + 1] = {p0 = st.C + a1, vel = a2, t0 = tonumber(a3) or workspace:GetServerTimeNow(), till = now + 4}
-		elseif key == "Dark" then st.dark = a1 == true; if not st.dark then table.clear(st.lit) end
-		elseif key == "Lit" and a1 then st.lit[a1] = true
-		elseif key == "Copies" and type(a1) == "table" and tonumber(a2) and a1[a2] then st.realAt = st.C + a1[a2]
-		elseif key == "CopiesGone" then st.realAt = nil
-		elseif key == "Cage" and typeof(a2) == "Vector3" then st.cages[#st.cages + 1] = {at = st.C + a2, till = now + 8}
-		elseif key == "CageGone" and typeof(a1) == "Vector3" then
-			for i = #st.cages, 1, -1 do if (st.cages[i].at - (st.C + a1)).Magnitude < 2 then table.remove(st.cages, i) end end
-		elseif key == "Death" then
-			st.dead = true; if S.bowDrawAt > 0 then R.Combat:FireServer("draw", false); S.bowDrawAt = 0 end
-		elseif key == "Exit" then
-			st.dead = true; st.exitAt = st.C
+			S.lastRkAct = 0; S.lastEndAct = 0
 			if S.bowDrawAt > 0 then R.Combat:FireServer("draw", false); S.bowDrawAt = 0 end
 		end
 	end)
@@ -588,7 +563,7 @@ function F.initCaches()
 			end
 			return
 		elseif key == "Invite" and type(a1) == "string" then
-			if S.syncOn and S.syncRole ~= "Leader" and not S.mine and not S.pvp and not S.dunRun and not S.rkRun and not S.hkRun and not S.endRun and not S.bfLobby and F.syncCanAccept(a1) then
+			if S.syncOn and S.syncRole ~= "Leader" and not S.mine and not S.pvp and not S.dunRun and not S.rkRun and not S.endRun and not S.bfLobby and F.syncCanAccept(a1) then
 				R.BossFight:FireServer("Accept")
 			end
 			return
@@ -721,12 +696,25 @@ function F.sellWildSigns(allowMove)
 	for _, brd in ipairs(K.wildSigns) do if brd.Parent then R.Act:FireServer("SellSign", brd) end end
 	if moved and hrp.Parent then task.wait(0.08); F.walkTo(hrp, prevBody) end
 end
+function F.sellFast(now)
+	if S.chestBusy then return end
+	R.Act:FireServer("SellAll")
+	if F.attr("BackpackStored", 0) > 0 then R.Act:FireServer("BagSell", "*") end
+	if S.wildSellMode == "Remote Signs (No Move)" and F.wantWild() and F.hasSellableOres() then
+		for _, brd in ipairs(K.wildSigns) do if brd.Parent then R.Act:FireServer("SellSign", brd) end end
+	end
+	S.lastFastSell = now
+end
 function F.sell(forceMove)
 	if S.selling or S.chestBusy then return end
 	S.selling = true
 	pcall(function()
-		R.Act:FireServer("SellAll")
-		if F.attr("BackpackStored", 0) > 0 then R.Act:FireServer("BagSell", "*") end
+		local now = os.clock()
+		if forceMove or now - S.lastFastSell >= 0.05 then
+			R.Act:FireServer("SellAll")
+			if F.attr("BackpackStored", 0) > 0 then R.Act:FireServer("BagSell", "*") end
+			S.lastFastSell = now
+		end
 		if F.wantWild() and F.hasSellableOres() then F.sellWildSigns(forceMove or S.wildSellMode == "Step to Signs + Sell") end
 		if S.shopSell then F.sellShopDrops() end
 		S.lastSell = os.clock()
@@ -858,13 +846,13 @@ function F.pvRunPage(page, stats)
 	return true
 end
 function F.pvStep(force)
-	if S.pvBusy or S.chestBusy or S.dunRun or S.rkRun or S.hkRun or S.endRun or S.bfLobby or S.pvpTarget or S.mobTarget then return end
+	if S.pvBusy or S.chestBusy or S.dunRun or S.rkRun or S.endRun or S.bfLobby or S.pvpTarget or S.mobTarget then return end
 	if F.attr("InPvP", false) == true or (not force and not F.hasSpawners()) then return end
 	S.pvBusy = true; S.invLockUntil = os.clock() + 10
 	local c = { pg = S.pvMode == "PV 1" and { 1 } or (S.pvMode == "PV 2" and { 2 } or (S.pvMode == "PV 3" and { 3 } or (S.pvMode == "PV 4" and { 4 } or { 1, 2, 3, 4 }))), st = { moved = 0, merged = 0, sorted = 0, opened = 0 } }
 	pcall(function()
 		for i, pg in ipairs(c.pg) do
-			if not S.alive or S.dunRun or S.rkRun or S.hkRun or S.endRun or S.pvpTarget then break end
+			if not S.alive or S.dunRun or S.rkRun or S.endRun or S.pvpTarget then break end
 			if not force and i > 1 and not F.hasSpawners() then break end
 			if i > 1 then task.wait(0.85) end
 			if F.pvRunPage(pg, c.st) then c.st.opened += 1 end
@@ -973,7 +961,7 @@ function F.equipBestTool(item, wantTool)
 	return true
 end
 function F.autoToolStep()
-	if not S.autoTool or S.chestBusy or S.pvBusy or S.dunRun or S.rkRun or S.hkRun or S.endRun or S.bfLobby or S.pvpTarget or S.mobTarget then return end
+	if not S.autoTool or S.chestBusy or S.pvBusy or S.dunRun or S.rkRun or S.endRun or S.bfLobby or S.pvpTarget or S.mobTarget then return end
 	if os.clock() - S.lastToolChk < 0.06 or not F.hotbarFree() then return end
 	S.lastToolChk = os.clock()
 	if not K.toolRP then K.toolRP = RaycastParams.new(); K.toolRP.FilterType = Enum.RaycastFilterType.Exclude end
@@ -986,8 +974,10 @@ function F.autoToolStep()
 		if type(S.tmpRs.Instance:GetAttribute("Item")) == "string" then F.equipBestTool(S.tmpRs.Instance:GetAttribute("Item")) end
 	end
 end
-function F.findClrTarget(ep, hp, auraOnly)
-	S.tmpBP, S.tmpBI, S.tmpBPos, S.tmpBSc, S.tmpFP, S.tmpFI, S.tmpFPos, S.tmpFSc = nil, nil, nil, math.huge, nil, nil, nil, math.huge
+function F.buildClrQueue(ep, hp, auraOnly)
+	table.clear(S.clrQueue)
+	S.tmpFP, S.tmpFI, S.tmpFPos, S.tmpFSc = nil, nil, nil, math.huge
+	S.tmpQ = {}
 	for c, it in pairs(S.plotPlaced) do
 		if c.Parent then
 			if F.isClrAllowed(it) then
@@ -995,7 +985,8 @@ function F.findClrTarget(ep, hp, auraOnly)
 				if not F.isProtectedCell(S.tmpP.X, S.tmpP.Y, S.tmpP.Z, hp) then
 					S.tmpD2 = (S.tmpP.X - ep.X) ^ 2 + (S.tmpP.Y - ep.Y) ^ 2 + (S.tmpP.Z - ep.Z) ^ 2
 					S.tmpSc = S.tmpD2 - S.tmpP.Y * 40
-					if S.tmpD2 <= 225 and S.tmpSc < S.tmpBSc then S.tmpBSc, S.tmpBP, S.tmpBI, S.tmpBPos = S.tmpSc, c, it, S.tmpP
+					if S.tmpD2 <= 234 then
+						S.tmpQ[#S.tmpQ + 1] = { part = c, item = it, pos = S.tmpP, sc = S.tmpSc }
 					elseif not auraOnly and S.tmpSc < S.tmpFSc then S.tmpFSc, S.tmpFP, S.tmpFI, S.tmpFPos = S.tmpSc, c, it, S.tmpP end
 				end
 			end
@@ -1007,24 +998,35 @@ function F.findClrTarget(ep, hp, auraOnly)
 				S.tmpO = p:GetAttribute("Origin")
 				if S.tmpO then
 					S.tmpH = p.Size * 0.5 - Vector3.new(0.05, 0.05, 0.05); S.tmpPp = p.Position
+					S.tmpIn = math.abs(S.tmpPp.X - ep.X) <= S.tmpH.X + 15.5 and math.abs(S.tmpPp.Y - ep.Y) <= S.tmpH.Y + 15.5 and math.abs(S.tmpPp.Z - ep.Z) <= S.tmpH.Z + 15.5
 					S.tmpX0, S.tmpX1 = math.floor((S.tmpPp.X - S.tmpH.X - S.tmpO.X) / 3.4), math.floor((S.tmpPp.X + S.tmpH.X - S.tmpO.X) / 3.4)
 					S.tmpY0, S.tmpY1 = math.floor((S.tmpPp.Y - S.tmpH.Y - S.tmpO.Y) / 3.4), math.floor((S.tmpPp.Y + S.tmpH.Y - S.tmpO.Y) / 3.4)
 					S.tmpZ0, S.tmpZ1 = math.floor((S.tmpPp.Z - S.tmpH.Z - S.tmpO.Z) / 3.4), math.floor((S.tmpPp.Z + S.tmpH.Z - S.tmpO.Z) / 3.4)
-					for iy = math.min(S.tmpY1, math.floor((ep.Y + 15 - S.tmpO.Y) / 3.4)), math.max(S.tmpY0, math.floor((ep.Y - 15 - S.tmpO.Y) / 3.4)), -1 do
-						S.tmpCY = S.tmpO.Y + (iy + 0.5) * 3.4
-						for ix = math.max(S.tmpX0, math.floor((ep.X - 15 - S.tmpO.X) / 3.4)), math.min(S.tmpX1, math.floor((ep.X + 15 - S.tmpO.X) / 3.4)) do
-							S.tmpCX = S.tmpO.X + (ix + 0.5) * 3.4
-							for iz = math.max(S.tmpZ0, math.floor((ep.Z - 15 - S.tmpO.Z) / 3.4)), math.min(S.tmpZ1, math.floor((ep.Z + 15 - S.tmpO.Z) / 3.4)) do
-								S.tmpCZ = S.tmpO.Z + (iz + 0.5) * 3.4
-								S.tmpD2 = (S.tmpCX - ep.X) ^ 2 + (S.tmpCY - ep.Y) ^ 2 + (S.tmpCZ - ep.Z) ^ 2
-								if S.tmpD2 <= 225 and not F.isProtectedCell(S.tmpCX, S.tmpCY, S.tmpCZ, hp) then
-									S.tmpSc = S.tmpD2 - S.tmpCY * 40
-									if S.tmpSc < S.tmpBSc then S.tmpBSc, S.tmpBP, S.tmpBI, S.tmpBPos = S.tmpSc, p, it, Vector3.new(S.tmpCX, S.tmpCY, S.tmpCZ) end
+					if S.tmpIn then
+						for iy = math.min(S.tmpY1, math.floor((ep.Y + 15.3 - S.tmpO.Y) / 3.4)), math.max(S.tmpY0, math.floor((ep.Y - 15.3 - S.tmpO.Y) / 3.4)), -1 do
+							S.tmpCY = S.tmpO.Y + (iy + 0.5) * 3.4
+							S.tmpDY = (S.tmpCY - ep.Y) ^ 2
+							if S.tmpDY <= 234 then
+								for ix = math.max(S.tmpX0, math.floor((ep.X - 15.3 - S.tmpO.X) / 3.4)), math.min(S.tmpX1, math.floor((ep.X + 15.3 - S.tmpO.X) / 3.4)) do
+									S.tmpCX = S.tmpO.X + (ix + 0.5) * 3.4
+									S.tmpDX = S.tmpDY + (S.tmpCX - ep.X) ^ 2
+									if S.tmpDX <= 234 then
+										for iz = math.max(S.tmpZ0, math.floor((ep.Z - 15.3 - S.tmpO.Z) / 3.4)), math.min(S.tmpZ1, math.floor((ep.Z + 15.3 - S.tmpO.Z) / 3.4)) do
+											S.tmpCZ = S.tmpO.Z + (iz + 0.5) * 3.4
+											S.tmpD2 = S.tmpDX + (S.tmpCZ - ep.Z) ^ 2
+											if S.tmpD2 <= 234 and not F.isProtectedCell(S.tmpCX, S.tmpCY, S.tmpCZ, hp) then
+												S.tmpQ[#S.tmpQ + 1] = { part = p, item = it, pos = Vector3.new(S.tmpCX, S.tmpCY, S.tmpCZ), sc = S.tmpD2 - S.tmpCY * 40 }
+												if #S.tmpQ >= 96 then break end
+											end
+										end
+									end
+									if #S.tmpQ >= 96 then break end
 								end
 							end
+							if #S.tmpQ >= 96 then break end
 						end
 					end
-					if not auraOnly and not S.tmpBP then
+					if not auraOnly and #S.tmpQ == 0 then
 						S.tmpFX = S.tmpO.X + (math.clamp(math.floor((ep.X - S.tmpO.X) / 3.4), S.tmpX0, S.tmpX1) + 0.5) * 3.4
 						S.tmpFY = S.tmpO.Y + (S.tmpY1 + 0.5) * 3.4
 						S.tmpFZ = S.tmpO.Z + (math.clamp(math.floor((ep.Z - S.tmpO.Z) / 3.4), S.tmpZ0, S.tmpZ1) + 0.5) * 3.4
@@ -1037,34 +1039,59 @@ function F.findClrTarget(ep, hp, auraOnly)
 			end
 		else S.plotFloor[p] = nil; S.plotFloorN -= 1 end
 	end
-	if S.tmpBP then return S.tmpBP, S.tmpBI, S.tmpBPos, true end
+	if #S.tmpQ > 1 then table.sort(S.tmpQ, function(a, b) return a.sc < b.sc end) end
+	for i = 1, #S.tmpQ do S.clrQueue[i] = S.tmpQ[i] end
+	S.clrQueueAt, S.clrQueuePos = os.clock(), ep
+	if #S.clrQueue > 0 then return S.clrQueue[1].part, S.clrQueue[1].item, S.clrQueue[1].pos, true end
 	if S.tmpFP then return S.tmpFP, S.tmpFI, S.tmpFPos, false end
 	return nil
 end
 function F.plotClearStep()
-	if not S.clrOn or S.mine or S.chestBusy or S.pvBusy or S.dunRun or S.rkRun or S.hkRun or S.endRun or S.bfLobby or S.pvpTarget or S.mobTarget or F.attr("InSpawn", false) == true or F.attr("InPvP", false) == true then return end
+	if not S.clrOn or S.mine or S.chestBusy or S.pvBusy or S.dunRun or S.rkRun or S.endRun or S.bfLobby or S.pvpTarget or S.mobTarget or F.attr("InSpawn", false) == true or F.attr("InPvP", false) == true then return end
 	S.tmpHrp, S.tmpHum, S.tmpNow = F.hrp(), F.hum(), os.clock()
 	if not S.tmpHrp or not S.tmpHum or S.tmpHum.Health <= 0 or S.tmpNow - S.lastClr < S.clrDelay then return end
 	if S.tmpHum.MoveDirection.Magnitude > 0.05 then S.manualMoveUntil = S.tmpNow + 0.4 end
-	S.tmpAura = S.clrMode == "Reach Aura"
-	S.tmpPart, S.tmpIt, S.tmpPos, S.tmpIn = F.findClrTarget(S.tmpHrp.Position + K.eyeOff, S.tmpHrp.Position, S.tmpAura)
-	if not S.tmpPart then S.clrCell = nil; return end
-	if not S.tmpIn then
-		if not S.tmpAura and S.tmpNow >= S.manualMoveUntil then F.stepTo(S.tmpHrp, Vector3.new(S.tmpPos.X, S.tmpPos.Y + 6.5, S.tmpPos.Z), 95, false) end
-		return
+	S.tmpAura, S.tmpEy = S.clrMode == "Reach Aura", S.tmpHrp.Position + K.eyeOff
+	while #S.clrQueue > 0 do
+		S.tmpEn = S.clrQueue[1]
+		if not S.tmpEn.part.Parent or not F.isClrAllowed(S.tmpEn.item) or (S.tmpEn.pos - S.tmpEy).Magnitude > 15.5 then
+			table.remove(S.clrQueue, 1)
+		else break end
 	end
-	if S.autoTool then F.equipBestTool(S.tmpIt) end
-	if not F.hotbarFree() then return end
-	S.tmpCs = R.CS.slots and R.CS.slots[R.CS.selected or 1]
-	S.tmpBs = R.PB.breakSeconds(S.tmpIt, type(S.tmpCs) == "table" and S.tmpCs.id, type(S.tmpCs) == "table" and S.tmpCs.e)
-	if not S.clrCell or S.clrCell.part ~= S.tmpPart or (S.clrCell.pos - S.tmpPos).Magnitude > 0.5 then
-		S.clrCell = { part = S.tmpPart, item = S.tmpIt, pos = S.tmpPos }; S.clrCellAt = S.tmpNow
+	if #S.clrQueue == 0 or (S.tmpEy - S.clrQueuePos).Magnitude > 5 or S.tmpNow - S.clrQueueAt >= 0.45 then
+		S.tmpPart, S.tmpIt, S.tmpPos, S.tmpIn = F.buildClrQueue(S.tmpEy, S.tmpHrp.Position, S.tmpAura)
+		if not S.tmpPart then S.clrCell = nil; return end
+		if not S.tmpIn then
+			if not S.tmpAura and S.tmpNow >= S.manualMoveUntil then F.stepTo(S.tmpHrp, Vector3.new(S.tmpPos.X, S.tmpPos.Y + 6.5, S.tmpPos.Z), 115, false) end
+			return
+		end
 	end
-	R.Build:FireServer("Break", S.tmpPart, S.tmpPos); S.lastClr = S.tmpNow
-	if S.tmpBs <= 0 or S.tmpNow - S.clrCellAt >= S.tmpBs + 0.04 then S.clrBroke += 1; S.clrCellAt = S.tmpNow end
+	S.tmpSent = 0
+	S.tmpLim = S.tmpAura and math.max(1, S.clrBurst or 3) or 1
+	while #S.clrQueue > 0 and S.tmpSent < S.tmpLim do
+		S.tmpEn = S.clrQueue[1]
+		if not S.tmpEn.part.Parent or not F.isClrAllowed(S.tmpEn.item) then table.remove(S.clrQueue, 1)
+		else
+			if S.tmpSent == 0 then
+				if S.autoTool then F.equipBestTool(S.tmpEn.item) end
+				if not F.hotbarFree() then return end
+				S.tmpCs = R.CS.slots and R.CS.slots[R.CS.selected or 1]
+				S.tmpBs = R.PB.breakSeconds(S.tmpEn.item, type(S.tmpCs) == "table" and S.tmpCs.id, type(S.tmpCs) == "table" and S.tmpCs.e)
+			end
+			R.Build:FireServer("Break", S.tmpEn.part, S.tmpEn.pos)
+			S.tmpSent += 1
+			if S.tmpBs <= 0.05 then table.remove(S.clrQueue, 1); S.clrBroke += 1
+			elseif not S.clrCell or S.clrCell.part ~= S.tmpEn.part or (S.clrCell.pos - S.tmpEn.pos).Magnitude > 0.5 then
+				S.clrCell = S.tmpEn; S.clrCellAt = S.tmpNow
+			elseif S.tmpNow - S.clrCellAt >= S.tmpBs + 0.04 then
+				table.remove(S.clrQueue, 1); S.clrBroke += 1; S.clrCellAt = S.tmpNow
+			else break end
+		end
+	end
+	S.lastClr = S.tmpNow
 end
 function F.sellChestDrops(forceAll)
-	if S.chestBusy or S.dunRun or S.rkRun or S.hkRun or S.endRun or S.bfLobby or S.pvpTarget or S.mobTarget then return end
+	if S.chestBusy or S.dunRun or S.rkRun or S.endRun or S.bfLobby or S.pvpTarget or S.mobTarget then return end
 	if F.attr("InPvP", false) == true or (not forceAll and F.attr("InSpawn", false) == true) then return end
 	local hrp, hum, now = F.hrp(), F.hum(), os.clock()
 	if not hrp or not hum or hum.Health <= 0 then return end
@@ -1109,7 +1136,7 @@ function F.sellChestDrops(forceAll)
 			ctx.t0 = os.clock()
 			while S.alive and F.attr("Held", "") ~= "sell_wand" and os.clock() - ctx.t0 < 0.35 do task.wait(0.03) end
 			for i = 1, #list do
-				if not S.alive or S.dunRun or S.rkRun or S.hkRun or S.endRun or S.pvpTarget then break end
+				if not S.alive or S.dunRun or S.rkRun or S.endRun or S.pvpTarget then break end
 				if not (R.CS.slots and R.CS.slots[ctx.hs] and R.CS.slots[ctx.hs].id == "sell_wand" and (R.CS.slots[ctx.hs].d == nil or R.CS.slots[ctx.hs].d < (R.IC.WAND_USES or 2500))) then
 					ctx.ws = F.findWand()
 					if not ctx.ws then break end
@@ -1150,7 +1177,7 @@ function F.sellChestDrops(forceAll)
 			return
 		end
 		for _, c in ipairs(list) do
-			if not S.alive or S.dunRun or S.rkRun or S.hkRun or S.endRun or S.pvpTarget or not c.Parent then break end
+			if not S.alive or S.dunRun or S.rkRun or S.endRun or S.pvpTarget or not c.Parent then break end
 			if (hrp.Position - c.Position).Magnitude > 13 then
 				F.walkTo(hrp, c.Position + K.up3)
 				moved = true
@@ -1270,12 +1297,13 @@ function F.anchorFor(pos, wantK)
 	if wantK == 3 or wantK == 4 then
 		return Vector3.new(pos.X, math.clamp(pos.Y - 1.5, 4.0, 14.0), pos.Z)
 	end
+	if wantK == 5 then return Vector3.new(pos.X, pos.Y + 5.23, pos.Z) end
 	return Vector3.new(pos.X, pos.Y + math.min(S.flyHeight, 3.0), pos.Z)
 end
 function F.refreshBatch(eyePos, wantK)
 	table.clear(S.nearBatch)
 	S.tmpSp = wantK == 3 or wantK == 4
-	S.tmpNow, S.tmpPrio, S.tmpNorm, S.tmpR2 = os.clock(), {}, {}, (S.tmpSp and 316 or 280)
+	S.tmpNow, S.tmpPrio, S.tmpNorm, S.tmpR2 = os.clock(), {}, {}, (S.tmpSp and 316 or 230)
 	S.tmpBest, S.tmpBSc, S.tmpPN, S.tmpPND, S.tmpPF, S.tmpPFD, S.tmpNN, S.tmpNNS, S.tmpFarN, S.tmpFarND = nil, math.huge, nil, math.huge, nil, math.huge, nil, math.huge, nil, math.huge
 	S.reachCnt, S.prioInReach = 0, false
 	if S.minePrio then
@@ -1325,27 +1353,38 @@ function F.refreshBatch(eyePos, wantK)
 	S.lastBatch, S.batchPos = S.tmpNow, eyePos
 end
 function F.mineStep()
-	if not S.mine or S.chestBusy or S.dunRun or S.rkRun or S.hkRun or S.endRun or S.bfLobby or S.pvpTarget or S.mobTarget or F.attr("InSpawn", false) == true then return end
+	if not S.mine or S.chestBusy or S.dunRun or S.rkRun or S.endRun or S.bfLobby or S.pvpTarget or S.mobTarget then return end
+	if F.attr("InSpawn", false) == true and not (S.mineMode == "Admin" and F.adminMineInfo()) then return end
 	local hrp, hum, wild = F.hrp(), F.hum(), F.wantWild()
 	if not hrp then return end
 	S.tmpNow = os.clock()
+	if (S.sell and S.tmpNow - S.lastFastSell >= math.max(0.05, S.sellDelay)) or (S.sellFull and F.invCount() >= S.sellFullSlots and S.tmpNow - S.lastFastSell >= 0.05) then F.sellFast(S.tmpNow) end
 	if hum and hum.MoveDirection.Magnitude > 0.05 then S.manualMoveUntil = S.tmpNow + 0.5; S.mineAnchor = nil end
 	S.tmpWK = S.mineMode == "Essence" and 3 or (S.mineMode == "Void" and 4 or (S.mineMode == "Admin" and 5 or (S.mineMode == "Auto" and F.attr("InAdminMine", false) == true and 5 or (wild and 2 or 1))))
 	S.tmpSp = S.tmpWK == 3 or S.tmpWK == 4
-	S.tmpR2 = S.tmpSp and 316 or 280
+	S.tmpR2 = S.tmpSp and 316 or 230
+	if S.tmpWK == 4 and S.voidCount == 0 and G.RS.PPPrison:GetAttribute("VoidOpen") == true then
+		if not F.attr("InVoid", false) then
+			if S.tmpNow - S.lastVoidPortal >= 1.5 then
+				S.lastVoidPortal = S.tmpNow; S.mineAnchor = nil
+				F.dunHoldFloat(hrp, K.voidPortal.Y, false, K.voidPortal)
+				hrp.CFrame = CFrame.new(K.voidPortal)
+			end
+			return
+		elseif (hrp.Position - K.voidCenter).Magnitude > 140 then
+			S.mineAnchor = K.voidCenter
+			F.dunHoldFloat(hrp, K.voidCenter.Y, false, K.voidCenter)
+			hrp.CFrame = CFrame.new(K.voidCenter)
+			S.lastHop = S.tmpNow; S.mineAnchorAt = S.tmpNow; return
+		end
+	end
 	if S.tmpWK == 3 and S.essenceCount == 0 and (hrp.Position - K.essCenter).Magnitude > 120 then
 		S.mineAnchor = K.essCenter
 		F.dunHoldFloat(hrp, K.essCenter.Y, false, K.essCenter)
 		hrp.CFrame = CFrame.new(K.essCenter)
 		S.lastHop = S.tmpNow; S.mineAnchorAt = S.tmpNow; return
 	end
-	if S.tmpWK == 4 and S.voidCount == 0 and (hrp.Position - K.voidCenter).Magnitude > 120 then
-		S.mineAnchor = K.voidCenter
-		F.dunHoldFloat(hrp, K.voidCenter.Y, false, K.voidCenter)
-		hrp.CFrame = CFrame.new(K.voidCenter)
-		S.lastHop = S.tmpNow; S.mineAnchorAt = S.tmpNow; return
-	end
-	if S.tmpWK == 5 and G.RS.PPPrison:GetAttribute("AdminMine") and S.adminCount == 0 and (hrp.Position - K.adminCenter).Magnitude > 140 then
+	if S.tmpWK == 5 and F.adminMineInfo() and S.adminCount == 0 and (hrp.Position - K.adminCenter).Magnitude > 140 then
 		S.mineAnchor = K.adminArrive
 		F.dunHoldFloat(hrp, K.adminArrive.Y, false, K.adminArrive)
 		hrp.CFrame = CFrame.new(K.adminArrive)
@@ -1355,6 +1394,7 @@ function F.mineStep()
 	if S.tmpWK == 1 and S.mineMode == "Private" and F.attr("InMine", false) == false and S.blockCount == 0 and not (F.attr("InPvP", false) or F.attr("NearWild", false) or F.attr("InAdminMine", false)) then
 		S.mineAnchor = nil; R.Act:FireServer("MineHome"); return
 	end
+	if S.mineAnchor and S.tmpNow - S.mineAnchorAt >= 0.08 and (hrp.Position - S.mineAnchor).Magnitude > 2.5 then S.mineAnchor = nil; S.lastBatch = 0 end
 	if S.mineAnchor and S.tmpNow >= S.manualMoveUntil then
 		F.dunHoldFloat(hrp, S.mineAnchor.Y, false, S.mineAnchor)
 		hrp.CFrame = CFrame.new(S.mineAnchor)
@@ -1369,7 +1409,7 @@ function F.mineStep()
 		if S.stallCnt >= 2 and S.target then S.badBlk[S.target] = S.tmpNow + 3; S.target = nil; S.mineAnchor = nil; S.stallCnt = 0 end
 		S.lastBlkAt = S.tmpNow
 	end
-	S.tmpNeed = #S.nearBatch == 0 or (S.tmpNow - S.lastBatch >= 0.12) or (S.tmpPos - S.batchPos).Magnitude > 2.5
+	S.tmpNeed = #S.nearBatch == 0 or (S.tmpNow - S.lastBatch >= 0.20) or (S.tmpPos - S.batchPos).Magnitude > 3.0
 	if not S.tmpNeed then
 		for i = #S.nearBatch, 1, -1 do
 			if not S.nearBatch[i].Parent or S.blocks[S.nearBatch[i]] ~= S.tmpWK or (S.minedAt[S.nearBatch[i]] and S.tmpNow < S.minedAt[S.nearBatch[i]]) then table.remove(S.nearBatch, i) end
@@ -1780,7 +1820,7 @@ function F.syncPayload()
 	return {
 		u = G.LP.UserId, n = G.LP.Name, j = game.JobId, t = os.time(), rk = F.attr("RankIndex", 1),
 		role = S.syncRole, dun = S.dunAuto, df = S.dunFarm, rkAuto = S.rkAuto, ed = S.endAuto,
-		idle = not S.mine and not S.pvp and not S.mobChase and not S.dunRun and not S.rkRun and not S.hkRun and not S.endRun and not S.bfLobby and F.attr("InPvP", false) == false,
+		idle = not S.mine and not S.pvp and not S.mobChase and not S.dunRun and not S.rkRun and not S.endRun and not S.bfLobby and F.attr("InPvP", false) == false,
 		lob = (S.dunRun and S.dunRun.phase == "lobby") or (S.bfLobby ~= nil),
 		run = (S.dunRun and S.dunRun.id) or (S.bfLobby and S.bfLobby.id) or (S.rkRun and "rk") or (S.endRun and "end") or "",
 	}
@@ -1865,9 +1905,9 @@ function F.dunAutoLoop()
 			end
 		elseif S.dunPortal and run.phase == "running" and (run.souls or 0) >= (run.portalCost or 50) then R.Dungeon:FireServer("Buy", "portal")
 		elseif (S.dunAuto or (S.syncOn and (run.total or 1) > 1)) and (run.phase == "over" or F.attr("PPDungeonOut", false) == true) and now - S.lastDunStart >= 2 then S.lastDunStart = now; R.Dungeon:FireServer("Leave") end
-	elseif S.dunAuto and not S.rkRun and not S.hkRun and not S.endRun and not S.bfLobby and now - S.lastDunCreate >= 3.5 and F.attr("InPvP", false) == false then
+	elseif S.dunAuto and not S.rkRun and not S.endRun and not S.bfLobby and now - S.lastDunCreate >= 3.5 and F.attr("InPvP", false) == false then
 		if S.mine and S.schedMode == "Mine First" then return end
-		if S.schedMode == "Boss First" and ((S.rkAuto and G.RS.PPPrison:GetAttribute("ReaperKingOpen") == true) or (S.hkAuto and G.RS.PPPrison:GetAttribute("HollowOpen") == true)) then return end
+		if S.schedMode == "Boss First" and (S.rkAuto and G.RS.PPPrison:GetAttribute("ReaperKingOpen") == true) then return end
 		if S.dunShopPending and now - S.lastDunShop < 5 then return end
 		if S.dunCoop and not F.syncGroup("dun") then return end
 		S.lastDunCreate = now; R.Dungeon:FireServer("Create", "starter")
@@ -1980,93 +2020,6 @@ function F.reaperStep()
 		if S.rkModel or useBow then F.bossAttack(hrp, now, S.rkModel, useBow, tPos, tTopY, st.weakTill, "lastRkAct") end
 	elseif S.bowDrawAt > 0 then R.Combat:FireServer("draw", false); S.bowDrawAt = 0 end
 end
-function F.hollowStep()
-	local run, st, now = S.hkRun, S.hkState, os.clock()
-	if not run or not st or not S.hkFarm then return end
-	if run.state ~= "fight" and run.state ~= "won" then
-		if S.bowDrawAt > 0 then R.Combat:FireServer("draw", false); S.bowDrawAt = 0 end
-		return
-	end
-	local hrp, hum = F.hrp(), F.hum()
-	if not hrp or not hum or hum.Health <= 0 then return end
-	if run.state == "won" or st.exitAt then
-		if S.bowDrawAt > 0 then R.Combat:FireServer("draw", false); S.bowDrawAt = 0 end
-		F.stepTo(hrp, (st.exitAt or st.C) + K.up36, 120, false); return
-	end
-	if st.dead then
-		if S.bowDrawAt > 0 then R.Combat:FireServer("draw", false); S.bowDrawAt = 0 end
-		return
-	end
-	if (hum.Health / math.max(1, hum.MaxHealth)) * 100 <= 78 and F.eatBestFood(now) then
-		if S.bowDrawAt > 0 then R.Combat:FireServer("draw", false); S.bowDrawAt = 0 end
-		return
-	end
-	if st.dark then
-		if S.bowDrawAt > 0 then R.Combat:FireServer("draw", false); S.bowDrawAt = 0 end
-		local bestL, bestD = nil, math.huge
-		for k = 1, 4 do
-			if not st.lit[k] then
-				local lp = st.C + R.HkFight.lanternAt(k)
-				local d = (lp - hrp.Position).Magnitude
-				if d < bestD then bestD, bestL = d, lp end
-			end
-		end
-		if bestL then F.stepTo(hrp, bestL + K.up36, 120, false); return end
-	end
-	local hasCrew = false
-	for m in pairs(S.dunMobs) do
-		if m.Parent and m:GetAttribute("Dungeon") == run.id and m:GetAttribute("Dead") ~= true then hasCrew = true; break end
-	end
-	if hasCrew then
-		if S.bowDrawAt > 0 then R.Combat:FireServer("draw", false); S.bowDrawAt = 0 end
-		F.mobCombatStep(S.dunMobs, true, true, S.dunHoverY - 2.8, S.dunDelay, math.huge, st.C.Y - 15, st.C.Y + 4, st.C.Y + 42, nil)
-		return
-	end
-	if not (S.hkModel and S.hkModel.Parent) then
-		local fld = workspace:FindFirstChild("PPHollowDeep_" .. tostring(st.slot or 1))
-		S.hkModel = fld and fld:FindFirstChild("HollowMiner") or nil
-	end
-	local hmBody, srvNow, useBow = S.hkModel and S.hkModel:FindFirstChild("Body"), workspace:GetServerTimeNow(), F.bossUseBow()
-	local tPos, tTopY = (hmBody and hmBody.Position) or st.realAt or (st.C + R.HkFight.pose(st.st, srvNow)), (hmBody and (hmBody.Position.Y + hmBody.Size.Y * 0.5)) or (st.C.Y + 9)
-	local orbR = useBow and 18 or (((now >= S.eatUntil and F.hotbarFree() and (now - S.lastHkAct >= 0.45)) and S.hkModel) and 3.5 or 16)
-	local ang = now * ((run.part or 1) >= 3 and 10.5 or 8) + S.syncOff
-	local sx, sy, sz = tPos.X + math.cos(ang) * orbR, math.max(st.C.Y + (orbR > 10 and 15 or 13.2), tTopY + (orbR > 10 and 7.5 or 4.8)), tPos.Z + math.sin(ang) * orbR
-	if ((sx - st.C.X) ^ 2 + (sz - st.C.Z) ^ 2) > 9604 then
-		local sc = 92 / math.max(0.1, math.sqrt((sx - st.C.X) ^ 2 + (sz - st.C.Z) ^ 2))
-		sx, sz = st.C.X + (sx - st.C.X) * sc, st.C.Z + (sz - st.C.Z) * sc
-	end
-	for i = #st.hazards, 1, -1 do
-		if now >= st.hazards[i].till then table.remove(st.hazards, i)
-		elseif orbR > 10 then
-			local hx, hz = sx - st.hazards[i].pos.X, sz - st.hazards[i].pos.Z
-			local hd = math.sqrt(hx * hx + hz * hz)
-			if hd < st.hazards[i].r then
-				sx, sz = st.hazards[i].pos.X + (hd > 0.1 and (hx / hd) or 1) * (st.hazards[i].r + 3), st.hazards[i].pos.Z + (hd > 0.1 and (hz / hd) or 0) * (st.hazards[i].r + 3)
-			end
-		end
-	end
-	for i = #st.cages, 1, -1 do
-		if now >= st.cages[i].till then table.remove(st.cages, i)
-		else
-			local cx, cz = sx - st.cages[i].at.X, sz - st.cages[i].at.Z
-			local cd = math.sqrt(cx * cx + cz * cz)
-			if cd < 9 then sx, sz = st.cages[i].at.X + (cd > 0.1 and (cx / cd) or 1) * 10, st.cages[i].at.Z + (cd > 0.1 and (cz / cd) or 0) * 10 end
-		end
-	end
-	for i = #st.shots, 1, -1 do
-		if now >= st.shots[i].till then table.remove(st.shots, i)
-		else
-			local sp = st.shots[i].p0 + st.shots[i].vel * (srvNow - st.shots[i].t0)
-			if math.abs(sp.Y - sy) < 10 then
-				local qx, qz = sx - sp.X, sz - sp.Z
-				local qd = math.sqrt(qx * qx + qz * qz)
-				if qd < 8 then sx, sz = sp.X + (qd > 0.1 and (qx / qd) or 1) * 10, sp.Z + (qd > 0.1 and (qz / qd) or 0) * 10 end
-			end
-		end
-	end
-	F.stepTo(hrp, Vector3.new(sx, sy, sz), 120, S.rkAlwaysCrit and not useBow)
-	if S.hkModel or useBow then F.bossAttack(hrp, now, S.hkModel, useBow, tPos, tTopY, st.weakTill, "lastHkAct") end
-end
 function F.endStep()
 	local run, st, now = S.endRun, S.endState, os.clock()
 	if not run or not st or not S.endFarm then return end
@@ -2148,7 +2101,7 @@ function F.reaperAutoLoop()
 		end
 		return
 	end
-	if not S.rkRun and not S.hkRun and not S.endRun and not S.dunRun and not S.bfLobby and F.attr("InPvP", false) == false and F.attr("PPEvent", "") == "" then
+	if not S.rkRun and not S.endRun and not S.dunRun and not S.bfLobby and F.attr("InPvP", false) == false and F.attr("PPEvent", "") == "" then
 		if (S.mine and S.schedMode == "Mine First") or (S.dunAuto and S.schedMode == "Dungeon First") then return end
 		local isLead, exp = false, 1
 		if S.rkAuto and G.RS.PPPrison:GetAttribute("ReaperKingOpen") == true and now - S.lastRkJoin >= 4 then
@@ -2156,8 +2109,6 @@ function F.reaperAutoLoop()
 			if S.syncOn and S.rkCoop and (S.syncRole == "Follower" or exp > 1) then
 				if isLead then S.lastRkJoin = now; S.bfMode = "rk"; R.BossFight:FireServer("Create") end
 			else S.lastRkJoin = now; R.Reaper:FireServer("Solo", S.rkDiff) end
-		elseif S.hkAuto and G.RS.PPPrison:GetAttribute("HollowOpen") == true and now - S.lastHkJoin >= 4 then
-			S.lastHkJoin = now; R.Hollow:FireServer("Solo")
 		elseif S.endAuto and G.RS.PPPrison:GetAttribute("ReaperKingOpen") ~= true and G.RS.PPPrison:GetAttribute("DragonRevealed") == true and (tonumber(F.attr("EndFightAt", 0)) or 0) + R.EndMod.COOLDOWN <= os.time() and now - S.lastEndJoin >= 4 then
 			isLead, exp = F.syncGroup("end")
 			if S.syncOn and S.endCoop and (S.syncRole == "Follower" or exp > 1) then
@@ -2295,18 +2246,29 @@ function F.canUpgradePick()
 	if F.attr("PickFortune", 1) < 50 and S.tmpLv >= F.attr("PickFortune", 1) + 1 then return true end
 	if F.attr("PickSpeed", 1) < 50 and S.tmpLv >= F.attr("PickSpeed", 1) + 1 then return true end
 	if F.attr("PickTokenDetector", 0) < 10 and S.tmpLv >= 20 + F.attr("PickTokenDetector", 0) * 5 then return true end
-	for _, k in ipairs(K.pickOrder) do
-		S.tmpPi = R.Perks.LIST[k]
-		if S.tmpPi and not S.tmpPi.robux then
-			S.tmpPc = F.attr(S.tmpPi.attr, 0)
-			if S.tmpPc < (S.tmpPi.max or 10) and S.tmpPp >= (S.tmpPi.prestige or 0) and S.tmpLv >= (S.tmpPi.need and S.tmpPi.need(S.tmpPc + 1) or (S.tmpPi.unlock or 999)) then return true end
+	for _, info in pairs(R.Perks.LIST or {}) do
+		if type(info) == "table" and not info.robux and S.tmpPp >= (info.prestige or 0) then
+			S.tmpPc = F.attr(info.attr, info.start or 0)
+			if S.tmpPc < (info.max or 0) and S.tmpLv >= (info.need and info.need(S.tmpPc + 1) or (info.unlock or (S.tmpPc + 1))) then return true end
 		end
 	end
 	return false
 end
+function F.tryPickPrestige()
+	if not S.pickPres then return end
+	S.tmpPp, S.tmpLv, S.tmpPm = F.attr("PickPrestige", 0), F.attr("PickLevel", 1), (R.Perks.PRESTIGE_MAX or 105000)
+	if S.tmpPp >= S.tmpPm then return end
+	S.tmpCnt = S.tmpPp
+	while S.tmpCnt < S.tmpPm do
+		S.tmpNd = R.Perks.prestigeNeed and R.Perks.prestigeNeed(S.tmpCnt + 1) or ((S.tmpCnt + 1) * 100)
+		if S.tmpNd <= S.tmpLv then S.tmpCnt += 1 else break end
+	end
+	if S.tmpCnt > S.tmpPp + 1 then R.Act:FireServer("PickPrestige", "all")
+	elseif S.tmpCnt == S.tmpPp + 1 then R.Act:FireServer("PickPrestige") end
+end
 function F.tryUpgrades()
 	if S.pickUp and F.canUpgradePick() then R.Act:FireServer("PickUpgradeAll") end
-	if S.pickPres and F.attr("PickPrestige", 0) < (R.Perks.PRESTIGE_MAX or 5000) and F.attr("PickLevel", 1) >= (F.attr("PickPrestige", 0) + 1) * 100 then R.Act:FireServer("PickPrestige") end
+	if S.pickPres then F.tryPickPrestige() end
 	if S.mineUp then
 		for _, k in ipairs(K.mineOrder) do
 			S.tmpMi = R.MineOpt.UPGRADES[k]
@@ -2356,6 +2318,42 @@ function F.equipBestPet()
 	if not R.Pets then return nil end
 	S.tmpPk, S.tmpPn = F.bestPet()
 	if S.tmpPk and F.attr("PetOn", "") ~= S.tmpPk then R.Pets:FireServer("Wear", S.tmpPk); return S.tmpPn and S.tmpPn.name or S.tmpPk end
+	return nil
+end
+function F.buySelectedPet(force)
+	if not R.Pets or not S.petSelKey then return nil, false end
+	S.tmpP = R.PetList.byKey[S.petSelKey]
+	if not S.tmpP or not S.tmpP.cost then return nil, false end
+	S.tmpOk, S.tmpPo = pcall(function() return G.HTTP:JSONDecode(F.attr("PetsOwned", "[]")) end)
+	if S.tmpOk and type(S.tmpPo) == "table" and table.find(S.tmpPo, S.petSelKey) then return S.tmpP.name .. " (Owned)", false end
+	if (tonumber(F.attr("Tokens", 0)) or 0) < S.tmpP.cost then
+		if force then return string.format("%s (Need %s Tok)", S.tmpP.name, F.fmt(S.tmpP.cost)), false end
+		return nil, false
+	end
+	S.lastPetBuy = os.clock()
+	R.Pets:FireServer("Buy", S.petSelKey)
+	if S.bestPetAuto then task.delay(0.4, F.equipBestPet) end
+	return S.tmpP.name, true
+end
+function F.tryBmBuy(force)
+	if not R.BMRemote then return nil end
+	S.tmpOk, S.tmpBm = pcall(function() return G.HTTP:JSONDecode(F.attr("BMBought", "{}")) end)
+	S.tmpRot = math.floor(workspace:GetServerTimeNow() / (R.BM.ROTATE or 21600))
+	S.tmpBn = (S.tmpOk and type(S.tmpBm) == "table" and S.tmpBm.r == S.tmpRot and type(S.tmpBm.n) == "table") and S.tmpBm.n or {}
+	S.tmpCn = F.ls("Coins")
+	for _, k in ipairs(S.bmBuyList) do
+		S.tmpIt = nil
+		for _, it in ipairs(R.BM.ITEMS or {}) do if it.key == k then S.tmpIt = it; break end end
+		if S.tmpIt and (tonumber(S.tmpBn[k]) or 0) < (S.tmpIt.limit or 1) and S.tmpCn >= (S.tmpIt.price or 1e18) then
+			if k == "bm_crystal" and not F.hotbarFree() then
+				continue
+			end
+			S.lastBmBuy = os.clock()
+			R.BMRemote:FireServer("Buy", k)
+			return S.tmpIt.name
+		end
+	end
+	if force then return nil end
 	return nil
 end
 function F.tryMerchant()
@@ -2511,13 +2509,19 @@ function F.tryCurrencyShop(cfg, waitConfirm)
 end
 K.essCfg = { mod = R.EssShop, rem = R.Essence, balAttr = "EssenceNow", list = "essBuyList", cap = "essBoostCap", skip = "essSkip", pend = "essPending", pendAt = "essPendAt", boughtAt = "essBoughtAt", boughtKey = "essBoughtKey", last = "lastEssBuy" }
 K.voidCfg = { mod = R.VoidShop, rem = R.VoidMine, balAttr = "VoidNow", list = "voidBuyList", cap = "voidBoostCap", skip = "voidSkip", pend = "voidPending", pendAt = "voidPendAt", boughtAt = "voidBoughtAt", boughtKey = "voidBoughtKey", last = "lastVoidBuy" }
-K.embCfg = { mod = R.EmberShop, rem = R.Ember, balAttr = "HollowEmbers", list = "embBuyList", cap = "embBoostCap", skip = "embSkip", pend = "embPending", pendAt = "embPendAt", boughtAt = "embBoughtAt", boughtKey = "embBoughtKey", last = "lastEmbBuy" }
 function F.tryEssBuy(w) return F.tryCurrencyShop(K.essCfg, w) end
 function F.tryVoidBuy(w) return F.tryCurrencyShop(K.voidCfg, w) end
-function F.tryEmbBuy(w) return F.tryCurrencyShop(K.embCfg, w) end
 function F.applyEssList(l) F.applyShopList(K.essMap, "essBuyList", "essBuyNames", "essSkip", "essPending", "lastEssBuy", l) end
 function F.applyVoidList(l) F.applyShopList(K.voidMap, "voidBuyList", "voidBuyNames", "voidSkip", "voidPending", "lastVoidBuy", l) end
-function F.applyEmbList(l) F.applyShopList(K.embMap, "embBuyList", "embBuyNames", "embSkip", "embPending", "lastEmbBuy", l) end
+function F.applyBmList(l)
+	table.clear(S.bmBuyList); table.clear(S.bmBuyNames)
+	if type(l) == "table" then
+		for _, nm in ipairs(l) do
+			S.tmpEk = K.bmMap[tostring(nm)]
+			if S.tmpEk and not table.find(S.bmBuyList, S.tmpEk) then S.bmBuyNames[#S.bmBuyNames + 1] = tostring(nm); S.bmBuyList[#S.bmBuyList + 1] = S.tmpEk end
+		end
+	elseif type(l) == "string" and K.bmMap[l] then S.bmBuyNames[1] = l; S.bmBuyList[1] = K.bmMap[l] end
+end
 function F.applyMerchList(l) F.applyShopList(K.merchMap, "merchBuyList", "merchBuyNames", "merchSkip", "merchPending", "lastMerch", l) end
 function F.fmt(n)
 	if n >= 1e12 then return string.format("%.2fT", n / 1e12)
@@ -2540,7 +2544,7 @@ W:CreateSection({ name = "Combat & Bosses" })
 T.PvP = W:CreateTab({ name = "PvP & Mobs", icon = "swords" })
 T.Dun = W:CreateTab({ name = "Dungeons", icon = "castle" })
 T.Reap = W:CreateTab({ name = "Reaper Event", icon = "skull" })
-T.Boss = W:CreateTab({ name = "Hollow & Dragon", icon = "flame" })
+T.Boss = W:CreateTab({ name = "Void Dragon", icon = "flame" })
 W:CreateSection({ name = "Utility" })
 T.Inv = W:CreateTab({ name = "Inventory & Sell", icon = "backpack" })
 T.Rew = W:CreateTab({ name = "Keys & Rewards", icon = "gift" })
@@ -2566,7 +2570,9 @@ U.G1:CreateButton({ name = "Void", callback = function()
 	F.tpTo(K.voidArrive + K.up4, "Void Mine", G.RS.PPPrison:GetAttribute("VoidOpen") == true and "Teleported to Void Mine." or "Void Mine (preview - officially opens Dec 31 8 AM CST).")
 end })
 U.G1:CreateButton({ name = "Admin", callback = function()
-	F.tpTo(K.adminArrive, "Admin Mine", G.RS.PPPrison:GetAttribute("AdminMine") and "Teleported to Admin Mine." or "Admin Mine (preview - no active event right now).")
+	local am = F.adminMineInfo()
+	local left = am and math.max(0, math.floor((tonumber(am.ends) or 0) - os.time())) or 0
+	F.tpTo(K.adminArrive, "Admin Mine", am and string.format("%s | %sx Sell / %sx Blks / %sx XP | %d:%02d left", tostring(am.block or "Ore"), tostring(am.sell or 1), tostring(am.blocks or 1), tostring(am.xp or 1), left // 60, left % 60) or "Admin Mine (preview - no active event right now).")
 end })
 U.G1:CreateButton({ name = "Spawn", callback = function() R.Act:FireServer("Spawn") end })
 U.G1B = T.Dash:CreateGroup({ direction = "row" })
@@ -2624,7 +2630,13 @@ U.MineR:CreateToggle({ name = "Crystal Hop", flag = "EssHop", value = true, call
 T.Farm:CreateToggle({ name = "Instant Anchor TP (No Stall)", flag = "EssInstant", value = true, callback = function(v) S.essInstant = v; S.mineAnchor = nil end })
 U.MineSRow = T.Farm:CreateGroup({ direction = "row" })
 U.MineSRow:CreateSlider({ name = "Mine Delay", flag = "MineDelayV2", range = { 0, 0.30 }, increment = 0.01, value = 0.05, suffix = "s", callback = function(v) S.mineDelay = v end })
-U.MineSRow:CreateSlider({ name = "Burst Targets", flag = "MultiMineV2", range = { 1, 8 }, increment = 1, value = 2, suffix = " blks", callback = function(v) S.multiMine = v end })
+U.MineSRow:CreateSlider({ name = "Burst Targets", flag = "MultiMineV2", range = { 1, 50 }, increment = 1, value = 2, suffix = " blks", callback = function(v) S.multiMine = v end })
+T.Farm:CreateButton({ name = "Max Speed + Zero-Lag Preset", callback = function()
+	S.mineDelay, S.multiMine, S.autoPace, S.essInstant, S.noVfx, S.sellDelay = 0, 50, false, true, true, 0.1
+	if (F.attr("PPNoVfx", false) == true) ~= true then R.Act:FireServer("Vfx") end
+	R.Setting:FireServer("Fx", 0)
+	W:Notify({ title = "Max Speed", content = "0s delay, 50 burst, 0.1s sell, Instant Hop, and Server FX=0 enabled!" })
+end })
 
 T.Farm:CreateSection({ name = "Glide & Movement", collapsible = true, collapsed = true, flag = "SecGlide" })
 T.Farm:CreateToggle({ name = "Surface Glide Roam", flag = "FlyRoam", value = true, callback = function(v) S.flyRoam = v end })
@@ -2640,7 +2652,7 @@ U.Sell = U.SellL:CreateToggle({ name = "Auto Sell", flag = "AutoSell", value = f
 U.SellFull = U.SellL:CreateToggle({ name = "Sell When Full", flag = "AutoSellFull", value = true, callback = function(v) S.sellFull = v end })
 U.Reset = U.SellL:CreateToggle({ name = "Auto Reset", flag = "AutoReset", value = false, callback = function(v) S.reset = v end })
 U.SellR = U.SellGrid:CreateGroup({ direction = "column" })
-U.SellR:CreateSlider({ name = "Sell Interval", flag = "SellDelay", range = { 0.5, 15 }, increment = 0.5, value = 2, suffix = "s", callback = function(v) S.sellDelay = v end })
+U.SellR:CreateSlider({ name = "Sell Interval", flag = "SellDelay", range = { 0.05, 15 }, increment = 0.05, value = 0.5, suffix = "s", callback = function(v) S.sellDelay = v end })
 U.SellR:CreateSlider({ name = "Full Bag Slots", flag = "SellFullSlots", range = { 10, 36 }, increment = 1, value = 28, suffix = " slots", callback = function(v) S.sellFullSlots = v end })
 U.SellR:CreateSlider({ name = "Reset Threshold", flag = "ResetPct", range = { 0, 50 }, increment = 5, value = 10, suffix = "%", callback = function(v) S.resetPct = v end })
 T.Farm:CreateDropdown({ name = "Wilderness Sell Method", flag = "WildSellMode", options = { "Step to Signs + Sell", "Remote Signs (No Move)" }, value = "Step to Signs + Sell", callback = function(v) S.wildSellMode = F.pick1(v, "Step to Signs + Sell") end })
@@ -2660,7 +2672,9 @@ U.ClrR:CreateToggle({ name = "Break Cobble", flag = "ClrCobble", value = true, c
 U.ClrR:CreateToggle({ name = "Protect Chests/Farms", flag = "ClrProtect", value = true, callback = function(v) S.clrProtect = v end })
 U.ClrR:CreateToggle({ name = "Ignore Under Feet", flag = "ClrSkipUnder", value = true, callback = function(v) S.clrSkipUnder = v end })
 U.ClrR:CreateToggle({ name = "Break Dirt/Gravel", flag = "ClrDirtGravel", value = false, callback = function(v) S.clrDirt = v; S.clrGravel = v end })
-T.Farm:CreateSlider({ name = "Break Pulse", flag = "ClrDelay", range = { 0.02, 0.25 }, increment = 0.01, value = 0.05, suffix = "s", callback = function(v) S.clrDelay = v end })
+U.ClrSRow = T.Farm:CreateGroup({ direction = "row" })
+U.ClrSRow:CreateSlider({ name = "Break Pulse", flag = "ClrDelay", range = { 0.02, 0.25 }, increment = 0.01, value = 0.05, suffix = "s", callback = function(v) S.clrDelay = v end })
+U.ClrSRow:CreateSlider({ name = "Aura Burst", flag = "ClrBurst", range = { 1, 6 }, increment = 1, value = 3, suffix = " blks", callback = function(v) S.clrBurst = v end })
 
 U.ProgGrid = T.Prog:CreateGroup({ direction = "row" })
 U.ProgL = U.ProgGrid:CreateGroup({ direction = "column" })
@@ -2677,6 +2691,26 @@ U.PickPres = U.ProgR:CreateToggle({ name = "Pick Prestige", flag = "AutoPickPres
 U.MineUp = U.ProgR:CreateToggle({ name = "Mine Upgrades", flag = "AutoMineUp", value = false, callback = function(v) S.mineUp = v end })
 U.MineSize = U.ProgR:CreateToggle({ name = "Mine Size", flag = "AutoMineSize", value = false, callback = function(v) S.mineSize = v end })
 U.ProgR:CreateToggle({ name = "Auto Best Pet", flag = "BestPetAuto", value = false, callback = function(v) S.bestPetAuto = v; if v then F.equipBestPet() end end })
+
+T.Prog:CreateSection({ name = "Buy Selected Pet (Tokens)" })
+T.Prog:CreateDropdown({ name = "Select Pet", flag = "PetBuyTarget", options = K.petOpts, value = K.petOpts[#K.petOpts], callback = function(v)
+	S.tmpNm = F.pick1(v, "")
+	if K.petMap[S.tmpNm] then S.petSelKey = K.petMap[S.tmpNm]; S.petSelName = S.tmpNm end
+end })
+U.PetRow = T.Prog:CreateGroup({ direction = "row" })
+U.PetRow:CreateToggle({ name = "Auto Buy Pet", flag = "PetAutoBuy", value = false, callback = function(v) S.petAutoBuy = v; if v then F.buySelectedPet(false) end end })
+U.PetRow:CreateButton({ name = "Buy Selected Pet Now", callback = function()
+	S.tmpBought, S.tmpOk = F.buySelectedPet(true)
+	W:Notify({ title = "Pets", content = S.tmpOk and ("Purchased: " .. S.tmpBought) or (S.tmpBought or "Select a Token pet first.") })
+end })
+T.Prog:CreateSection({ name = "BlackMarket Auto-Buy" })
+U.BmRow = T.Prog:CreateGroup({ direction = "row" })
+U.BmRow:CreateToggle({ name = "Auto Buy BlackMarket", flag = "AutoBmBuy", value = false, callback = function(v) S.bmAutoBuy = v; if v then F.tryBmBuy(false) end end })
+U.BmRow:CreateButton({ name = "Buy Next BM Item", callback = function()
+	S.tmpBought = F.tryBmBuy(true)
+	W:Notify({ title = "BlackMarket", content = S.tmpBought and ("Purchased: " .. S.tmpBought) or "No selected BM item ready." })
+end })
+T.Prog:CreateDropdown({ name = "BlackMarket Items", multiSelect = true, options = K.bmOpts, value = S.bmBuyNames, placeholder = "Select BM items", flag = "BmBuyTargets", callback = F.applyBmList })
 
 T.Prog:CreateSection({ name = "Bank Safe & Passive" })
 U.BankInfo = T.Prog:CreateText({ name = "Bank Status", text = "Bank: $0 | Next Prestige: - | Pet: -" })
@@ -2816,16 +2850,8 @@ U.GRk:CreateButton({ name = "Skip Cutscene", callback = function() R.Reaper:Fire
 U.GRk:CreateButton({ name = "Leave Boss", callback = function() R.Reaper:FireServer("Leave") end })
 U.GRk:CreateButton({ name = "Souls Shop UI", callback = function() if R.CS.openKitFrame then R.CS.openKitFrame("SoulsShop") end end })
 
-U.BossInfo = T.Boss:CreateText({ name = "Boss Status", text = "Hollow Open: - | Embers: 0 | Dragon Rev: -" })
-U.BossGrid = T.Boss:CreateGroup({ direction = "row" })
-U.BossL = U.BossGrid:CreateGroup({ direction = "column" })
-U.BossL:CreateSection({ name = "Hollow Miner" })
-U.BossL:CreateToggle({ name = "Auto Hollow", flag = "HkAuto", value = false, callback = function(v) S.hkAuto = v end })
-U.BossL:CreateToggle({ name = "Auto Fight", flag = "HkFarm", value = true, callback = function(v) S.hkFarm = v end })
-U.BossL:CreateButton({ name = "Join Hollow Miner", callback = function() R.Hollow:FireServer("Solo") end })
-U.BossL:CreateButton({ name = "Leave Hollow Miner", callback = function() R.Hollow:FireServer("Leave") end })
-U.BossL:CreateButton({ name = "Open Ember Shop UI", callback = function() if R.CS.openKitFrame then R.CS.openKitFrame("HollowShop") end end })
-U.BossR = U.BossGrid:CreateGroup({ direction = "column" })
+U.BossInfo = T.Boss:CreateText({ name = "Boss Status", text = "Dragon Rev: -" })
+U.BossR = T.Boss:CreateGroup({ direction = "column" })
 U.BossR:CreateSection({ name = "Void Dragon (End Fight)" })
 U.BossR:CreateToggle({ name = "Auto Dragon", flag = "EndAuto", value = false, callback = function(v) S.endAuto = v end })
 U.BossR:CreateToggle({ name = "Co-Op Party", flag = "EndCoop", value = true, callback = function(v) S.endCoop = v; F.syncStep(true) end })
@@ -2833,16 +2859,6 @@ U.BossR:CreateToggle({ name = "Auto Fight", flag = "EndFarm", value = true, call
 U.BossR:CreateButton({ name = "Create Dragon Co-Op", callback = function() S.bfMode = "end"; R.BossFight:FireServer("Create") end })
 U.BossR:CreateButton({ name = "Join Void Dragon", callback = function() R.BossFight:FireServer("Solo") end })
 U.BossR:CreateButton({ name = "Leave / Boss UI", callback = function() if S.endRun then R.BossFight:FireServer("Leave") elseif R.CS.openKitFrame then R.CS.openKitFrame("BossFight") end end })
-T.Boss:CreateSection({ name = "Ember Shop Auto-Buy (Before Dec 31)", collapsible = true, collapsed = true, flag = "SecEmbShop" })
-U.EmbRow = T.Boss:CreateGroup({ direction = "row" })
-U.EmbRow:CreateToggle({ name = "Auto Buy Embers", flag = "AutoEmbBuy", value = false, callback = function(v)
-	S.embAutoBuy = v; if v then table.clear(S.embSkip); S.lastEmbBuy = 0; S.embPending = nil; F.tryEmbBuy() end
-end })
-U.EmbRow:CreateButton({ name = "Buy Next Ember Item", callback = function()
-	S.tmpBought, S.tmpOk = F.tryEmbBuy(true)
-	W:Notify({ title = "Ember Shop", content = S.tmpOk and ("Purchased: " .. S.tmpBought) or (S.tmpBought and ("Rejected: " .. S.tmpBought) or "No selected Ember item ready.") })
-end })
-T.Boss:CreateDropdown({ name = "Ember Shop Items", multiSelect = true, options = K.embOpts, value = S.embBuyNames, placeholder = "Select Ember items", flag = "EmbBuyTargets", callback = F.applyEmbList })
 
 T.Inv:CreateSection({ name = "Player Vault Spawners" })
 U.PvInfo = T.Inv:CreateText({ name = "Vault Status", text = "Idle | Target: Auto (PV 1-4)" })
@@ -2898,8 +2914,10 @@ U.MiscL = U.MiscGrid:CreateGroup({ direction = "column" })
 U.MiscL:CreateToggle({ name = "Anti-AFK", flag = "AntiAFK", value = true, callback = function(v) S.antiAfk = v end })
 U.MiscL:CreateToggle({ name = "Auto Rejoin", flag = "AutoRejoin", value = true, callback = function(v) S.autoRejoin = v end })
 U.MiscR = U.MiscGrid:CreateGroup({ direction = "column" })
-U.NoVfx = U.MiscR:CreateToggle({ name = "No Ability VFX", flag = "NoVfx", value = false, callback = function(v)
-	S.noVfx = v; if (F.attr("PPNoVfx", false) == true) ~= v then R.Act:FireServer("Vfx") end
+U.NoVfx = U.MiscR:CreateToggle({ name = "No Ability VFX (Server FX=0)", flag = "NoVfx", value = false, callback = function(v)
+	S.noVfx = v
+	if (F.attr("PPNoVfx", false) == true) ~= v then R.Act:FireServer("Vfx") end
+	R.Setting:FireServer("Fx", v and 0 or 33)
 end })
 U.MiscR:CreateToggle({ name = "No 3D Render", flag = "No3D", value = false, forgetState = true, callback = function(v)
 	S.no3d = v; G.Run:Set3dRenderingEnabled(not v)
@@ -2946,16 +2964,6 @@ if R.VoidMine then
 		end
 	end)
 end
-if R.Ember then
-	F.conn(R.Ember.OnClientEvent, function(a, v)
-		if a == "Bought" then
-			S.embBoughtKey, S.embBoughtAt = v, os.clock()
-			if S.embPending == v then S.embPending = nil end
-			if v then S.embSkip[v] = nil end
-			S.lastEmbBuy = 0
-		end
-	end)
-end
 if R.Welcome then
 	F.conn(R.Welcome.OnClientEvent, function(data)
 		if S.welcomeAuto and type(data) == "table" and type(data.minions) == "table" and (tonumber(data.minions.worth) or 0) > 0 and not data.minions.sold then
@@ -2965,7 +2973,7 @@ if R.Welcome then
 end
 task.defer(function() S.essReady = true; if S.essAutoBuy then S.lastEssBuy = 0 end end)
 F.conn(K.deathFolder.ChildRemoved, function(drop)
-	if S.autoLoot and not S.dunRun and not S.rkRun and not S.hkRun and not S.endRun then
+	if S.autoLoot and not S.dunRun and not S.rkRun and not S.endRun then
 		local hrp = F.hrp()
 		local toPos = drop:GetAttribute("To")
 		if hrp and typeof(toPos) == "Vector3" and (toPos - hrp.Position).Magnitude <= 25 then
@@ -2991,7 +2999,6 @@ F.conn(G.Run.Heartbeat, function()
 	if not S.alive then return end
 	pcall(function()
 		if S.rkRun then S.pvpTarget = nil; F.reaperStep(); return end
-		if S.hkRun then S.pvpTarget = nil; F.hollowStep(); return end
 		if S.endRun then S.pvpTarget = nil; F.endStep(); return end
 		if S.dunRun then S.pvpTarget = nil; F.dunStep(); return end
 		if S.pvp then F.pvpStep() else S.pvpTarget = nil end
@@ -3005,9 +3012,9 @@ F.spawn(function()
 		pcall(function()
 			local now = os.clock()
 			F.syncStep(false)
-			if not S.dunRun and not S.rkRun and not S.hkRun and not S.endRun and not S.bfLobby then
-				if (S.sell and now - S.lastSell >= S.sellDelay) or (S.sellFull and F.invCount() >= S.sellFullSlots and now - S.lastSell >= 0.8) then
-					F.sell(S.sellFull and F.invCount() >= S.sellFullSlots)
+			if not S.dunRun and not S.rkRun and not S.endRun and not S.bfLobby then
+				if (S.sell and now - S.lastSell >= math.max(0.05, S.sellDelay)) or (S.sellFull and F.invCount() >= S.sellFullSlots and now - S.lastSell >= 0.1) then
+					F.sell(false)
 				end
 			if S.reset and not F.wantWild() and S.mineMode ~= "Essence" and S.mineMode ~= "Void" and S.mineMode ~= "Admin" and F.attr("InSpawn", false) == false and now - S.lastReset >= 3 and S.blockCount <= math.max(5, S.resetPct * 14) then
 				R.Act:FireServer("MineReset")
@@ -3015,7 +3022,7 @@ F.spawn(function()
 			end
 			end
 		end)
-		task.wait(0.08)
+		task.wait(0.04)
 	end
 end)
 F.spawn(function()
@@ -3037,16 +3044,17 @@ F.spawn(function()
 				R.ContractSync:FireServer("Claim", "bonus")
 			end
 			if S.bestPetAuto then F.equipBestPet() end
+			if S.petAutoBuy and now - S.lastPetBuy >= 3 then F.buySelectedPet(false) end
+			if S.bmAutoBuy and now - S.lastBmBuy >= 5 then F.tryBmBuy(false) end
 			if S.merchAuto and now - S.lastMerch >= 4 then F.tryMerchant() end
 			if S.essAutoBuy and (S.essPending or now - S.lastEssBuy >= 0.9) then F.tryEssBuy() end
 			if S.voidAutoBuy and G.RS.PPPrison:GetAttribute("VoidOpen") == true and (S.voidPending or now - S.lastVoidBuy >= 0.9) then F.tryVoidBuy() end
-			if S.embAutoBuy and (S.embPending or now - S.lastEmbBuy >= 0.9) then F.tryEmbBuy() end
 			F.tryPrestige()
 			if S.rankup then F.tryRankup() elseif S.mineSelect then F.selectBestMine() end
 			if (S.rewards or S.keys) and now - S.lastReward >= 3 then F.tryRewards(); S.lastReward = now end
-			if (S.pickUp or S.pickPres or S.mineUp or S.mineSize) and now - S.lastUp >= 2 then F.tryUpgrades(); S.lastUp = now end
+			if (S.pickUp or S.pickPres or S.mineUp or S.mineSize) and now - S.lastUp >= 0.5 then F.tryUpgrades(); S.lastUp = now end
 			if S.kits and now - S.lastKit >= 30 then F.tryKits(); S.lastKit = now end
-			if not S.dunRun and not S.rkRun and not S.hkRun and not S.endRun and not S.bfLobby and not S.pvpTarget and not S.mobTarget and now - S.lastInv >= 2 then
+			if not S.dunRun and not S.rkRun and not S.endRun and not S.bfLobby and not S.pvpTarget and not S.mobTarget and now - S.lastInv >= 2 then
 				if S.useItems then F.tryUseItems() end
 				if S.autoArmor then F.equipBestArmor() end
 				if S.shopSell then F.sellShopDrops() end
@@ -3066,15 +3074,12 @@ F.spawn(function()
 				U.RkInfo:Set(string.format("Idle | Open: %s | Souls: %s | Soul Keys: %d",
 					tostring(G.RS.PPPrison:GetAttribute("ReaperKingOpen") == true), F.fmt(F.attr("ReaperSouls", 0)), F.attr("SoulKeys", 0)))
 			end
-			if S.hkRun then
-				U.BossInfo:Set(string.format("Hollow: %s (P%d) | HP: %s/%s | Embers: %d",
-					tostring(S.hkRun.state), S.hkRun.part or 1, F.fmt(S.hkRun.hp or 0), F.fmt(S.hkRun.maxHp or 0), F.attr("HollowEmbers", 0)))
-			elseif S.endRun then
+			if S.endRun then
 				U.BossInfo:Set(string.format("Dragon: %s | Crystals: %d/%d | HP: %s/%s",
 					tostring(S.endRun.phase), S.endRun.crystals or 0, S.endRun.crystalsTotal or 10, F.fmt(S.endRun.hp or 0), F.fmt(S.endRun.maxHp or 0)))
 			else
-				U.BossInfo:Set(string.format("Hollow Open: %s | Embers: %d | Dragon Rev: %s",
-					tostring(G.RS.PPPrison:GetAttribute("HollowOpen") == true), F.attr("HollowEmbers", 0), tostring(G.RS.PPPrison:GetAttribute("DragonRevealed") == true)))
+				U.BossInfo:Set(string.format("Dragon Rev: %s | Void Open: %s",
+					tostring(G.RS.PPPrison:GetAttribute("DragonRevealed") == true), tostring(G.RS.PPPrison:GetAttribute("VoidOpen") == true)))
 			end
 			if S.dunRun then
 				U.DunInfo:Set(string.format("Phase: %s | Wave %d (Zone %d) | Mobs:%d Souls:%d/%d | Alive:%d/%d",
@@ -3154,15 +3159,16 @@ function E._PP_STOP()
 	table.clear(S.syncPickList)
 	table.clear(S.essSkip)
 	table.clear(S.voidSkip)
-	table.clear(S.embSkip)
 	table.clear(S.merchSkip)
+	table.clear(S.clrQueue)
 	S.essPending = nil
 	S.voidPending = nil
-	S.embPending = nil
 	S.merchPending = nil
 	S.bankWithdraw = false
 	S.bankState = "idle"
 	S.bankTargetP = nil
+	S.amRaw = nil
+	S.amInfo = nil
 	S.essReady = false
 	if type(writefile) == "function" then pcall(writefile, "_pp_sync_" .. G.LP.UserId .. ".json", "{}") end
 	S.mobTarget = nil
@@ -3174,9 +3180,6 @@ function E._PP_STOP()
 	S.rkRun = nil
 	S.rkState = nil
 	S.rkModel = nil
-	S.hkRun = nil
-	S.hkState = nil
-	S.hkModel = nil
 	S.endRun = nil
 	S.endState = nil
 	S.endModel = nil
